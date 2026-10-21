@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import html
 import json
 import logging
 import re
@@ -393,12 +394,17 @@ def render_steam_success_html(
     bot_username: str = "aitu_gaming_bot",
 ) -> str:
     """Renders a sleek, dark-themed responsive HTML page confirming Steam linking."""
-    tg_url = f"https://t.me/{bot_username}"
-    tg_app_url = f"tg://resolve?domain={bot_username}"
+    safe_persona = html.escape(persona_name, quote=True)
+    safe_steam_id = html.escape(str(steam_id), quote=True)
+    safe_bot = html.escape(bot_username, quote=True)
+    safe_avatar = html.escape(str(avatar_url), quote=True) if avatar_url else None
+
+    tg_url = f"https://t.me/{safe_bot}"
+    tg_app_url = f"tg://resolve?domain={safe_bot}"
 
     avatar_markup = (
-        f'<img src="{avatar_url}" alt="{persona_name}" class="avatar" />'
-        if avatar_url
+        f'<img src="{safe_avatar}" alt="{safe_persona}" class="avatar" />'
+        if safe_avatar
         else '<div class="avatar-placeholder"><svg viewBox="0 0 24 24" width="28" height="28" fill="#818cf8"><path d="M12 2C6.48 2 2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1V12h3v3h-3v6.95C18.05 21.45 22 17.19 22 12c0-5.52-4.48-10-10-10z"/></svg></div>'
     )
 
@@ -561,8 +567,8 @@ def render_steam_success_html(
     <div class="profile-box">
       {avatar_markup}
       <div class="profile-info">
-        <div class="persona">{persona_name}</div>
-        <div class="steamid">SteamID: {steam_id}</div>
+        <div class="persona">{safe_persona}</div>
+        <div class="steamid">SteamID: {safe_steam_id}</div>
         {ban_badge}
       </div>
     </div>
@@ -583,14 +589,17 @@ def render_steam_error_html(
     bot_username: str = "aitu_gaming_bot",
 ) -> str:
     """Renders a sleek dark error page for Steam OpenID failures or cancellations."""
-    tg_url = f"https://t.me/{bot_username}"
+    safe_title = html.escape(title, quote=True)
+    safe_message = html.escape(message, quote=True)
+    safe_bot = html.escape(bot_username, quote=True)
+    tg_url = f"https://t.me/{safe_bot}"
 
     return f"""<!DOCTYPE html>
 <html lang="ru">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AITU Gaming Hub — {title}</title>
+  <title>AITU Gaming Hub — {safe_title}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -667,8 +676,8 @@ def render_steam_error_html(
     <div class="badge-icon">
       <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
     </div>
-    <h1>{title}</h1>
-    <p class="sub">{message}</p>
+    <h1>{safe_title}</h1>
+    <p class="sub">{safe_message}</p>
     <a href="{tg_url}" class="btn-tg">
       <span>Вернуться в Telegram</span>
     </a>

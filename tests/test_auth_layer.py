@@ -1021,4 +1021,23 @@ async def test_auth_service_resend_dns_or_network_failure_clears_rate_limit(in_m
     assert await mock_redis.get("otp:230105") is None
 
 
+def test_steam_html_escaping():
+    from services.steam_service import render_steam_success_html, render_steam_error_html
+    
+    malicious_persona = "<script>window.XSS=1</script>"
+    html_out = render_steam_success_html(
+        persona_name=malicious_persona,
+        steam_id="76561198000000000",
+    )
+    assert "<script>" not in html_out
+    assert "&lt;script&gt;window.XSS=1&lt;/script&gt;" in html_out
+
+    err_out = render_steam_error_html(
+        title="<img src=x onerror=alert(1)>",
+        message="<b>Danger</b>",
+    )
+    assert "<img" not in err_out
+    assert "&lt;img src=x onerror=alert(1)&gt;" in err_out
+
+
 
