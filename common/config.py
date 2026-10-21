@@ -50,6 +50,12 @@ class Settings(BaseSettings):
     HELPDESK_ADMIN_CHAT_ID: int | None = None
     TOURNAMENT_ADMIN_CHAT_ID: int | None = None
 
+    # Official Club System Chats
+    SMM_CHAT_ID: int | None = None
+    MANAGERS_CHAT_ID: int | None = None
+    STAFF_MAIN_CHAT_ID: int | None = None
+    ADMINISTRATION_CHAT_ID: int | None = None
+
     # Web Admin Auth
     JWT_SECRET: str = Field(default="dev_secret_key_change_in_production")
     JWT_SECRET_KEY: str | None = None

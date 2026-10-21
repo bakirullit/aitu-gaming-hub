@@ -278,6 +278,25 @@ async def test_chats_api_endpoints(in_memory_db):
             # 5. POST invite-link on inactive chat should fail 400
             err_resp = await ac.post("/api/admin/chats/-100222/invite-link")
             assert err_resp.status_code == 400
+
+            # 6. GET /api/admin/chats/system-bindings
+            sys_resp = await ac.get("/api/admin/chats/system-bindings")
+            assert sys_resp.status_code == 200
+            assert "bindings" in sys_resp.json()
+
+            # 7. POST /api/admin/chats/system-bindings
+            update_sys_resp = await ac.post(
+                "/api/admin/chats/system-bindings",
+                json={
+                    "smm_chat_id": -100111,
+                    "managers_chat_id": -100111,
+                    "staff_main_chat_id": -100111,
+                    "administration_chat_id": -100111,
+                }
+            )
+            assert update_sys_resp.status_code == 200
+            assert update_sys_resp.json()["status"] == "ok"
+            assert update_sys_resp.json()["bindings"]["smm_chat_id"] == -100111
     finally:
         app.dependency_overrides.clear()
         runtime.bot = None

@@ -3,7 +3,7 @@ import asyncio
 from datetime import datetime, timedelta, timezone
 import jwt
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from common.config import settings
@@ -47,7 +47,7 @@ async def request_otp(
     
     stmt = select(User)
     if identifier.startswith("@"):
-        stmt = stmt.where(User.username == identifier[1:])
+        stmt = stmt.where(func.lower(User.username) == identifier[1:].lower())
     else:
         try:
             telegram_id = int(identifier)

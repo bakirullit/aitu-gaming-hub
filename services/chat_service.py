@@ -14,6 +14,8 @@ logger = logging.getLogger("services.chat_service")
 class ChatService:
     """Service handling Telegram chat identification, persistence, sync, and invite generation."""
 
+    _memory_system_chats: dict = {}
+
     def __init__(self, session: AsyncSession) -> None:
         self.session = session
 
@@ -241,3 +243,96 @@ class ChatService:
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail=f"Telegram API error: {str(exc)}",
             )
+
+    async def get_system_chat_bindings(self, redis_client=None) -> dict:
+        """
+        Retrieves the configured official system chats (smm, managers, staff_main, administration).
+        Returns both the IDs and the mapped TelegramChat objects if found in DB.
+        """
+        import json
+        from common.config import settings
+
+        raw = None
+        if redis_client:
+            try:
+                raw = await redis_client.get("club:system_chats")
+            except Exception as exc:
+                logger.warning(f"Failed to read system chats from Redis: {exc}")
+
+        data = {}
+        if raw:
+            try:
+                data = json.loads(raw)
+            except Exception:
+                data = {}
+        elif ChatService._memory_system_chats:
+            data = dict(ChatService._memory_system_chats)
+
+        smm_id = data.get("smm_chat_id") or getattr(settings, "SMM_CHAT_ID", None)
+        managers_id = data.get("managers_chat_id") or getattr(settings, "MANAGERS_CHAT_ID", None)
+        staff_main_id = data.get("staff_main_chat_id") or getattr(settings, "STAFF_MAIN_CHAT_ID", None)
+        administration_id = data.get("administration_chat_id") or getattr(settings, "ADMINISTRATION_CHAT_ID", None)
+
+        chat_ids = [c for c in [smm_id, managers_id, staff_main_id, administration_id] if c]
+        chats_by_id = {}
+        if chat_ids:
+            stmt = select(TelegramChat).where(TelegramChat.chat_id.in_(chat_ids))
+            res = await self.session.execute(stmt)
+            for ch in res.scalars().all():
+                chats_by_id[ch.chat_id] = ch
+
+        def _format_chat(c_id):
+            if not c_id:
+                return None
+            chat = chats_by_id.get(c_id)
+            if not chat:
+                return {"chat_id": c_id, "title": f"Chat {c_id}", "is_active": True}
+            return {
+                "chat_id": chat.chat_id,
+                "title": chat.title,
+                "username": chat.username,
+                "chat_type": chat.chat_type,
+                "member_count": chat.member_count,
+                "can_invite_users": chat.can_invite_users,
+                "is_active": chat.is_active,
+            }
+
+        return {
+            "smm_chat_id": smm_id,
+            "managers_chat_id": managers_id,
+            "staff_main_chat_id": staff_main_id,
+            "administration_chat_id": administration_id,
+            "bindings": {
+                "smm_chat": _format_chat(smm_id),
+                "managers_chat": _format_chat(managers_id),
+                "staff_main_chat": _format_chat(staff_main_id),
+                "administration_chat": _format_chat(administration_id),
+            }
+        }
+
+    async def set_system_chat_bindings(
+        self,
+        smm_chat_id: int | None,
+        managers_chat_id: int | None,
+        staff_main_chat_id: int | None,
+        administration_chat_id: int | None,
+        redis_client=None,
+    ) -> dict:
+        """Saves system chat assignments to Redis and returns the updated bindings."""
+        import json
+
+        data = {
+            "smm_chat_id": smm_chat_id,
+            "managers_chat_id": managers_chat_id,
+            "staff_main_chat_id": staff_main_chat_id,
+            "administration_chat_id": administration_chat_id,
+        }
+        ChatService._memory_system_chats = dict(data)
+        if redis_client:
+            try:
+                await redis_client.set("club:system_chats", json.dumps(data))
+            except Exception as exc:
+                logger.error(f"Failed to persist system chats to Redis: {exc}")
+
+        return await self.get_system_chat_bindings(redis_client=redis_client)
+

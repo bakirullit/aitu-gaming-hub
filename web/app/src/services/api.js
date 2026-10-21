@@ -47,6 +47,8 @@ export const chatApi = {
   getChats: (params) => api.get('/admin/chats', { params }),
   syncChat: (chatId) => api.post(`/admin/chats/${chatId}/sync`),
   createInviteLink: (chatId, data) => api.post(`/admin/chats/${chatId}/invite-link`, data),
+  getSystemChats: () => api.get('/admin/chats/system-bindings'),
+  updateSystemChats: (data) => api.post('/admin/chats/system-bindings', data),
 }
 
 export const authApi = {

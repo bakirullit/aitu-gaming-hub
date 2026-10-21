@@ -72,3 +72,42 @@ async def create_chat_invite_link(
         member_limit=member_limit,
     )
     return InviteLinkResponse(invite_link=link)
+
+
+from pydantic import BaseModel
+
+
+class SystemChatsUpdateRequest(BaseModel):
+    smm_chat_id: int | None = None
+    managers_chat_id: int | None = None
+    staff_main_chat_id: int | None = None
+    administration_chat_id: int | None = None
+
+
+@chats_router.get("/system-bindings")
+async def get_system_chats(
+    session: AsyncSession = Depends(get_db_session),
+    admin: User = Depends(get_current_admin),
+):
+    """Returns official system chat mappings (smm-chat, managers-chat, staff-main-chat, administration-chat)."""
+    service = ChatService(session=session)
+    return await service.get_system_chat_bindings(redis_client=runtime.redis)
+
+
+@chats_router.post("/system-bindings")
+async def update_system_chats(
+    payload: SystemChatsUpdateRequest,
+    session: AsyncSession = Depends(get_db_session),
+    admin: User = Depends(get_current_admin),
+):
+    """Updates official system chat assignments."""
+    service = ChatService(session=session)
+    updated = await service.set_system_chat_bindings(
+        smm_chat_id=payload.smm_chat_id,
+        managers_chat_id=payload.managers_chat_id,
+        staff_main_chat_id=payload.staff_main_chat_id,
+        administration_chat_id=payload.administration_chat_id,
+        redis_client=runtime.redis,
+    )
+    return {"status": "ok", "bindings": updated}
+

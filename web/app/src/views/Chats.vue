@@ -11,10 +11,163 @@
     </transition>
 
     <main class="page-body">
+      <!-- Official System Chats Configuration Card -->
+      <div class="system-chats-panel">
+        <div class="panel-header">
+          <div class="panel-header-left">
+            <div class="panel-pill">Роли и назначение чатов</div>
+            <h3>Официальные служебные чаты</h3>
+            <p class="panel-desc">
+              Выберите Telegram-чаты из выпадающего списка для каждого служебного направления. Бот должен быть предварительно добавлен в группу/супергруппу.
+            </p>
+          </div>
+          <div class="panel-header-actions">
+            <button 
+              @click="saveSystemBindings" 
+              :disabled="savingBindings" 
+              class="btn-save-bindings"
+            >
+              <span v-if="savingBindings">💾 Сохранение...</span>
+              <span v-else>💾 Сохранить назначения</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="system-chats-grid">
+          <!-- 1. smm-chat -->
+          <div class="sys-chat-card">
+            <div class="sys-card-top">
+              <div class="sys-icon smm">📱</div>
+              <div class="sys-meta">
+                <span class="sys-code mono">smm-chat</span>
+                <span class="sys-role-badge smm">SMM Отдел</span>
+              </div>
+            </div>
+            <p class="sys-desc">Координация публикаций, подготовка постов и медиа-анонсов турниров</p>
+            
+            <div class="sys-select-wrap">
+              <label class="sys-label">Назначенный чат:</label>
+              <select v-model="systemBindings.smm_chat_id" class="sys-dropdown">
+                <option :value="null">— Не назначен —</option>
+                <option v-for="c in chats" :key="c.chat_id" :value="c.chat_id">
+                  {{ c.title }} ({{ c.member_count || 0 }} уч.) [ID: {{ c.chat_id }}]
+                </option>
+              </select>
+            </div>
+
+            <div v-if="getBoundChatInfo(systemBindings.smm_chat_id)" class="sys-bound-info">
+              <span class="status-pulse active"></span>
+              <span class="sys-bound-title">{{ getBoundChatInfo(systemBindings.smm_chat_id).title }}</span>
+              <span class="sys-bound-id mono">{{ systemBindings.smm_chat_id }}</span>
+            </div>
+            <div v-else class="sys-bound-info unassigned">
+              <span class="status-pulse empty"></span>
+              <span class="sys-bound-text">Чат не выбран</span>
+            </div>
+          </div>
+
+          <!-- 2. managers-chat -->
+          <div class="sys-chat-card">
+            <div class="sys-card-top">
+              <div class="sys-icon managers">💼</div>
+              <div class="sys-meta">
+                <span class="sys-code mono">managers-chat</span>
+                <span class="sys-role-badge managers">Менеджеры</span>
+              </div>
+            </div>
+            <p class="sys-desc">Чат турнирных менеджеров, обработка заявок команд и организация сеток</p>
+
+            <div class="sys-select-wrap">
+              <label class="sys-label">Назначенный чат:</label>
+              <select v-model="systemBindings.managers_chat_id" class="sys-dropdown">
+                <option :value="null">— Не назначен —</option>
+                <option v-for="c in chats" :key="c.chat_id" :value="c.chat_id">
+                  {{ c.title }} ({{ c.member_count || 0 }} уч.) [ID: {{ c.chat_id }}]
+                </option>
+              </select>
+            </div>
+
+            <div v-if="getBoundChatInfo(systemBindings.managers_chat_id)" class="sys-bound-info">
+              <span class="status-pulse active"></span>
+              <span class="sys-bound-title">{{ getBoundChatInfo(systemBindings.managers_chat_id).title }}</span>
+              <span class="sys-bound-id mono">{{ systemBindings.managers_chat_id }}</span>
+            </div>
+            <div v-else class="sys-bound-info unassigned">
+              <span class="status-pulse empty"></span>
+              <span class="sys-bound-text">Чат не выбран</span>
+            </div>
+          </div>
+
+          <!-- 3. staff-main-chat -->
+          <div class="sys-chat-card">
+            <div class="sys-card-top">
+              <div class="sys-icon staff">👥</div>
+              <div class="sys-meta">
+                <span class="sys-code mono">staff-main-chat</span>
+                <span class="sys-role-badge staff">Главный Staff</span>
+              </div>
+            </div>
+            <p class="sys-desc">Единая генеральная беседа всего организационного состава и судей</p>
+
+            <div class="sys-select-wrap">
+              <label class="sys-label">Назначенный чат:</label>
+              <select v-model="systemBindings.staff_main_chat_id" class="sys-dropdown">
+                <option :value="null">— Не назначен —</option>
+                <option v-for="c in chats" :key="c.chat_id" :value="c.chat_id">
+                  {{ c.title }} ({{ c.member_count || 0 }} уч.) [ID: {{ c.chat_id }}]
+                </option>
+              </select>
+            </div>
+
+            <div v-if="getBoundChatInfo(systemBindings.staff_main_chat_id)" class="sys-bound-info">
+              <span class="status-pulse active"></span>
+              <span class="sys-bound-title">{{ getBoundChatInfo(systemBindings.staff_main_chat_id).title }}</span>
+              <span class="sys-bound-id mono">{{ systemBindings.staff_main_chat_id }}</span>
+            </div>
+            <div v-else class="sys-bound-info unassigned">
+              <span class="status-pulse empty"></span>
+              <span class="sys-bound-text">Чат не выбран</span>
+            </div>
+          </div>
+
+          <!-- 4. administration-chat -->
+          <div class="sys-chat-card">
+            <div class="sys-card-top">
+              <div class="sys-icon admin">👑</div>
+              <div class="sys-meta">
+                <span class="sys-code mono">administration-chat</span>
+                <span class="sys-role-badge admin">Администрация</span>
+              </div>
+            </div>
+            <p class="sys-desc">Закрытый канал руководства: критические системные логи, безопасность и решения</p>
+
+            <div class="sys-select-wrap">
+              <label class="sys-label">Назначенный чат:</label>
+              <select v-model="systemBindings.administration_chat_id" class="sys-dropdown">
+                <option :value="null">— Не назначен —</option>
+                <option v-for="c in chats" :key="c.chat_id" :value="c.chat_id">
+                  {{ c.title }} ({{ c.member_count || 0 }} уч.) [ID: {{ c.chat_id }}]
+                </option>
+              </select>
+            </div>
+
+            <div v-if="getBoundChatInfo(systemBindings.administration_chat_id)" class="sys-bound-info">
+              <span class="status-pulse active"></span>
+              <span class="sys-bound-title">{{ getBoundChatInfo(systemBindings.administration_chat_id).title }}</span>
+              <span class="sys-bound-id mono">{{ systemBindings.administration_chat_id }}</span>
+            </div>
+            <div v-else class="sys-bound-info unassigned">
+              <span class="status-pulse empty"></span>
+              <span class="sys-bound-text">Чат не выбран</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- Toolbar -->
       <div class="toolbar">
         <div class="toolbar-title">
-          <h2>Telegram Chats</h2>
+          <h2>Все обнаруженные чаты бота</h2>
           <span class="count-badge">{{ filteredChats.length }} identified</span>
         </div>
 
@@ -408,9 +561,52 @@ const formatChatType = (type) => {
   }
 }
 
+// System chats bindings
+const systemBindings = ref({
+  smm_chat_id: null,
+  managers_chat_id: null,
+  staff_main_chat_id: null,
+  administration_chat_id: null,
+})
+const savingBindings = ref(false)
+
+const getBoundChatInfo = (chatId) => {
+  if (!chatId) return null
+  return chats.value.find(c => c.chat_id === chatId)
+}
+
+const fetchSystemBindings = async () => {
+  try {
+    const res = await chatApi.getSystemChats()
+    if (res.data) {
+      systemBindings.value = {
+        smm_chat_id: res.data.smm_chat_id || null,
+        managers_chat_id: res.data.managers_chat_id || null,
+        staff_main_chat_id: res.data.staff_main_chat_id || null,
+        administration_chat_id: res.data.administration_chat_id || null,
+      }
+    }
+  } catch (err) {
+    console.warn('Could not load system chat bindings:', err)
+  }
+}
+
+const saveSystemBindings = async () => {
+  savingBindings.value = true
+  try {
+    await chatApi.updateSystemChats(systemBindings.value)
+    showToast('Назначения служебных чатов успешно сохранены!', 'success')
+  } catch (err) {
+    showToast(err.response?.data?.detail || 'Ошибка сохранения служебных чатов', 'error')
+  } finally {
+    savingBindings.value = false
+  }
+}
+
 onMounted(() => {
   loadCurrentUser()
   fetchChats()
+  fetchSystemBindings()
 })
 </script>
 
@@ -420,6 +616,247 @@ onMounted(() => {
   background-color: var(--bg-color, #090a0f);
   color: var(--text-primary, #f8fafc);
   padding-bottom: 5rem;
+}
+
+/* =========================================================
+   OFFICIAL SYSTEM CHATS PANEL
+   ========================================================= */
+.system-chats-panel {
+  background: linear-gradient(180deg, rgba(18, 22, 34, 0.85) 0%, rgba(13, 16, 26, 0.95) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  padding: 1.75rem;
+  margin-bottom: 2.25rem;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+.panel-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.panel-pill {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ef4444;
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.25);
+  padding: 0.2rem 0.6rem;
+  border-radius: 9999px;
+  margin-bottom: 0.4rem;
+}
+
+.panel-header h3 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0 0 0.35rem 0;
+}
+
+.panel-desc {
+  font-size: 0.88rem;
+  color: #94a3b8;
+  margin: 0;
+  max-width: 720px;
+  line-height: 1.45;
+}
+
+.btn-save-bindings {
+  padding: 0.65rem 1.4rem;
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  color: #ffffff;
+  font-size: 0.88rem;
+  font-weight: 600;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(239, 68, 68, 0.35);
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.btn-save-bindings:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(239, 68, 68, 0.5);
+  filter: brightness(1.1);
+}
+
+.btn-save-bindings:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.system-chats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.25rem;
+}
+
+.sys-chat-card {
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  transition: all 0.2s ease;
+}
+
+.sys-chat-card:hover {
+  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.sys-card-top {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-bottom: 0.5rem;
+}
+
+.sys-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+
+.sys-icon.smm { background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.25); }
+.sys-icon.managers { background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.25); }
+.sys-icon.staff { background: rgba(168, 85, 247, 0.15); border: 1px solid rgba(168, 85, 247, 0.25); }
+.sys-icon.admin { background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.25); }
+
+.sys-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.sys-code {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.sys-role-badge {
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 0.1rem 0.45rem;
+  border-radius: 4px;
+  width: fit-content;
+  text-transform: uppercase;
+}
+
+.sys-role-badge.smm { background: rgba(56, 189, 248, 0.2); color: #38bdf8; }
+.sys-role-badge.managers { background: rgba(245, 158, 11, 0.2); color: #f59e0b; }
+.sys-role-badge.staff { background: rgba(168, 85, 247, 0.2); color: #a855f7; }
+.sys-role-badge.admin { background: rgba(239, 68, 68, 0.2); color: #ef4444; }
+
+.sys-desc {
+  font-size: 0.78rem;
+  color: #94a3b8;
+  margin: 0.25rem 0 0.85rem 0;
+  line-height: 1.35;
+  min-height: 34px;
+}
+
+.sys-select-wrap {
+  margin-bottom: 0.75rem;
+}
+
+.sys-label {
+  display: block;
+  font-size: 0.72rem;
+  color: #64748b;
+  margin-bottom: 0.35rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.sys-dropdown {
+  width: 100%;
+  padding: 0.6rem 0.85rem;
+  background: #0f121d;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  color: #ffffff;
+  font-size: 0.82rem;
+  cursor: pointer;
+  outline: none;
+  transition: all 0.15s;
+}
+
+.sys-dropdown:focus {
+  border-color: #ef4444;
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.2);
+}
+
+.sys-dropdown option {
+  background: #111422;
+  color: #ffffff;
+}
+
+.sys-bound-info {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.65rem;
+  background: rgba(16, 185, 129, 0.08);
+  border: 1px solid rgba(16, 185, 129, 0.2);
+  border-radius: 6px;
+  font-size: 0.75rem;
+}
+
+.sys-bound-info.unassigned {
+  background: rgba(100, 116, 139, 0.08);
+  border-color: rgba(100, 116, 139, 0.2);
+}
+
+.status-pulse {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.status-pulse.active {
+  background: #10b981;
+  box-shadow: 0 0 6px #10b981;
+}
+
+.status-pulse.empty {
+  background: #64748b;
+}
+
+.sys-bound-title {
+  color: #f1f3f9;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+
+.sys-bound-id {
+  color: #64748b;
+  font-size: 0.7rem;
+}
+
+.sys-bound-text {
+  color: #64748b;
+  font-style: italic;
 }
 
 /* Header */
