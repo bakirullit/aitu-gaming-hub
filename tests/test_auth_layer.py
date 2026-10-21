@@ -1040,4 +1040,20 @@ def test_steam_html_escaping():
     assert "&lt;img src=x onerror=alert(1)&gt;" in err_out
 
 
+@pytest.mark.asyncio
+async def test_jwt_decode_requires_exp_claim(in_mem_db_session):
+    from fastapi.security import HTTPAuthorizationCredentials
+    from web.api.dependencies import get_current_admin
+    from common.config import settings
+    import jwt
+
+    # Token without 'exp' claim
+    token_without_exp = jwt.encode({"sub": "9999"}, settings.JWT_SECRET, algorithm="HS256")
+    creds = HTTPAuthorizationCredentials(scheme="Bearer", credentials=token_without_exp)
+
+    with pytest.raises(HTTPException) as exc_info:
+        await get_current_admin(credentials=creds, session=in_mem_db_session)
+    assert exc_info.value.status_code == 401
+
+
 

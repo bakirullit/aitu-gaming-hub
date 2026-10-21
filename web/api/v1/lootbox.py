@@ -32,7 +32,12 @@ async def resolve_tma_or_bearer_user(
     """
     if credentials and credentials.credentials:
         try:
-            payload = jwt.decode(credentials.credentials, settings.JWT_SECRET, algorithms=["HS256"])
+            payload = jwt.decode(
+                credentials.credentials,
+                settings.JWT_SECRET,
+                algorithms=["HS256"],
+                options={"require": ["exp", "sub"]},
+            )
             telegram_id_str = payload.get("sub")
             if telegram_id_str:
                 user = await user_service.get_by_telegram_id(int(telegram_id_str))

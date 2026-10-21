@@ -2,6 +2,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 import asyncio
 import logging
+import secrets
 from typing import Any
 from fastapi import FastAPI, HTTPException, Request, Response, status
 from fastapi.responses import JSONResponse
@@ -216,13 +217,16 @@ def register_ingress_routes(app: FastAPI) -> None:
     @app.post(settings.WEBHOOK_PATH, summary="Telegram Webhook Ingress")
     async def telegram_webhook(request: Request) -> Response:
         """Ingress endpoint for Telegram updates via Webhook."""
+        if not settings.USE_WEBHOOK:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Webhook endpoint disabled in polling mode")
+
         if not runtime.bot or not runtime.dp:
             raise HTTPException(status_code=503, detail="Core runtime not initialized")
 
         # Verify secret token if configured
         if settings.WEBHOOK_SECRET:
             token = request.headers.get("X-Telegram-Bot-Api-Secret-Token")
-            if token != settings.WEBHOOK_SECRET:
+            if not token or not secrets.compare_digest(token, settings.WEBHOOK_SECRET):
                 raise HTTPException(status_code=401, detail="Invalid secret token")
 
         data = await request.json()

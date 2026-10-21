@@ -22,7 +22,12 @@ async def get_current_admin(
     """Dependency to validate JWT and ensure the user is an active admin."""
     token = credentials.credentials
     try:
-        payload = jwt.decode(token, settings.JWT_SECRET, algorithms=["HS256"])
+        payload = jwt.decode(
+            token,
+            settings.JWT_SECRET,
+            algorithms=["HS256"],
+            options={"require": ["exp", "sub"]},
+        )
         telegram_id_str = payload.get("sub")
         if telegram_id_str is None:
             raise HTTPException(
@@ -74,7 +79,12 @@ async def get_current_user(
     # 1. Check Bearer token
     if credentials and credentials.credentials:
         try:
-            payload = jwt.decode(credentials.credentials, settings.JWT_SECRET, algorithms=["HS256"])
+            payload = jwt.decode(
+                credentials.credentials,
+                settings.JWT_SECRET,
+                algorithms=["HS256"],
+                options={"require": ["exp", "sub"]},
+            )
             telegram_id_str = payload.get("sub")
             if telegram_id_str is not None:
                 telegram_id = int(telegram_id_str)
