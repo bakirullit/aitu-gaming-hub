@@ -3,7 +3,7 @@ import asyncio
 from datetime import datetime, timedelta, timezone
 import jwt
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select, func
+from sqlalchemy import select, func, or_
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from common.config import settings
@@ -45,15 +45,14 @@ async def request_otp(
     """Generates an OTP, saves it in Redis, and sends it via Telegram bot."""
     identifier = payload.identifier.strip()
     
+    clean_user = identifier.lstrip("@").lower()
+    variants = list({clean_user, clean_user.replace("o", "0"), clean_user.replace("0", "o")})
+    
     stmt = select(User)
-    if identifier.startswith("@"):
-        stmt = stmt.where(func.lower(User.username) == identifier[1:].lower())
+    if identifier.isdigit():
+        stmt = stmt.where(or_(User.telegram_id == int(identifier), func.lower(User.username).in_(variants)))
     else:
-        try:
-            telegram_id = int(identifier)
-            stmt = stmt.where(User.telegram_id == telegram_id)
-        except ValueError:
-            raise HTTPException(status_code=400, detail="Invalid identifier format")
+        stmt = stmt.where(func.lower(User.username).in_(variants))
     
     result = await session.execute(stmt)
     user = result.scalar_one_or_none()
@@ -112,12 +111,21 @@ async def verify_otp(
     otp_key = f"auth:otp:{payload.telegram_id}"
     msg_key = f"auth:otp:msg:{payload.telegram_id}"
     
+    attempts_key = f"auth:otp:attempts:{payload.telegram_id}"
+    attempts = await runtime.redis.incr(attempts_key)
+    if attempts == 1:
+        await runtime.redis.expire(attempts_key, 180)
+    if attempts > 5:
+        await runtime.redis.delete(otp_key, msg_key)
+        raise HTTPException(status_code=429, detail="Too many invalid attempts. Code invalidated.")
+
     saved_code = await runtime.redis.get(otp_key)
     
     if not saved_code or saved_code != payload.code:
         raise HTTPException(status_code=400, detail="Invalid or expired code")
         
-    # Valid code: delete message immediately
+    # Valid code: delete message immediately and clear attempt counter
+    await runtime.redis.delete(attempts_key)
     msg_id = await runtime.redis.get(msg_key)
     if msg_id:
         try:
@@ -132,12 +140,15 @@ async def verify_otp(
     result = await session.execute(stmt)
     user = result.scalar_one_or_none()
     
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+        
     is_admin = (
         user.is_discipline_admin
         or user.has_role("head_admin", "discipline_admin", "admin", "staff")
         or str(user.role).lower() in ["head_admin", "discipline_admin", "admin", "staff"]
     )
-    if not user or not is_admin:
+    if not is_admin:
         raise HTTPException(status_code=403, detail="Forbidden")
 
     # Generate JWT
