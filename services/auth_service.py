@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import secrets
 import logging
 from redis.asyncio import Redis
@@ -83,9 +84,11 @@ class AuthService:
         # 3. Generate cryptographically secure 6-digit OTP code
         otp_code = f"{secrets.randbelow(1_000_000):06d}"
         otp_key = f"otp:{barcode}"
+        otp_user_key = f"otp:user:{barcode}"
         attempts_key = f"attempts:otp:{barcode}"
 
         await self.redis.set(otp_key, otp_code, ex=self.OTP_TTL_SECONDS)
+        await self.redis.set(otp_user_key, str(telegram_id), ex=self.OTP_TTL_SECONDS)
         await self.redis.delete(attempts_key)
 
         # 4. Format destination address
@@ -166,6 +169,7 @@ class AuthService:
         3. On success, deletes OTP and attempts keys and returns True.
         """
         otp_key = f"otp:{barcode}"
+        otp_user_key = f"otp:user:{barcode}"
         attempts_key = f"attempts:otp:{barcode}"
 
         # 1. Check current attempts count
@@ -173,7 +177,7 @@ class AuthService:
         attempts_count = int(raw_attempts) if raw_attempts else 0
 
         if attempts_count >= self.MAX_VERIFY_ATTEMPTS:
-            await self.redis.delete(otp_key)
+            await self.redis.delete(otp_key, otp_user_key)
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Maximum OTP verification attempts exceeded. Code has been invalidated.",
@@ -187,6 +191,14 @@ class AuthService:
                 detail="OTP code expired or not found. Please request a new verification code.",
             )
 
+        # 2b. Check that OTP belongs to the user requesting verification
+        stored_user = await self.redis.get(otp_user_key)
+        if stored_user and int(stored_user) != int(telegram_id):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="OTP code belongs to a different Telegram account.",
+            )
+
         # 3. Compare OTP
         if otp_code != saved_otp:
             new_attempts = await self.redis.incr(attempts_key)
@@ -195,7 +207,7 @@ class AuthService:
                 await self.redis.expire(attempts_key, max(ttl, 60))
 
             if new_attempts >= self.MAX_VERIFY_ATTEMPTS:
-                await self.redis.delete(otp_key)
+                await self.redis.delete(otp_key, otp_user_key)
                 raise HTTPException(
                     status_code=status.HTTP_403_FORBIDDEN,
                     detail="Maximum OTP verification attempts exceeded. Code has been invalidated.",
@@ -208,6 +220,6 @@ class AuthService:
             )
 
         # 4. Success: clear temporary state
-        await self.redis.delete(otp_key, attempts_key)
+        await self.redis.delete(otp_key, attempts_key, otp_user_key)
         logger.info(f"Successfully verified OTP for student barcode {barcode} (telegram_id={telegram_id})")
         return True

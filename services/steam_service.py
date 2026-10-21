@@ -84,11 +84,14 @@ class SteamService:
             return None
 
         key = f"{self.STATE_PREFIX}{state.strip()}"
-        raw_val = await redis.get(key)
+        if hasattr(redis, "getdel"):
+            raw_val = await redis.getdel(key)
+        else:
+            raw_val = await redis.get(key)
+            if raw_val:
+                await redis.delete(key)
         if not raw_val:
             return None
-
-        await redis.delete(key)
         try:
             data = json.loads(raw_val)
             if isinstance(data, dict):

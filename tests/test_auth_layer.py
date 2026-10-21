@@ -33,6 +33,11 @@ class MockRedis:
     async def get(self, key: str):
         return self.data.get(key)
 
+    async def getdel(self, key: str):
+        val = self.data.pop(key, None)
+        self.ttls.pop(key, None)
+        return val
+
     async def set(self, key: str, value: str, ex: int | None = None):
         self.data[key] = str(value)
         if ex is not None:
@@ -1054,6 +1059,29 @@ async def test_jwt_decode_requires_exp_claim(in_mem_db_session):
     with pytest.raises(HTTPException) as exc_info:
         await get_current_admin(credentials=creds, session=in_mem_db_session)
     assert exc_info.value.status_code == 401
+
+
+@pytest.mark.asyncio
+async def test_student_otp_user_binding(in_mem_db_session):
+    mock_redis = MockRedis()
+    custom_settings = Settings(RESEND_API_KEY="")
+    auth_service = AuthService(session=in_mem_db_session, redis=mock_redis, settings_obj=custom_settings)
+
+    # User 1001 requests OTP
+    await auth_service.send_student_otp(telegram_id=1001, barcode="230888", target_email="u1@astanait.edu.kz")
+
+    valid_code = await mock_redis.get("otp:230888")
+    assert len(valid_code) == 6
+
+    # User 1002 attempts to verify with user 1001's OTP -> 403 Forbidden
+    with pytest.raises(HTTPException) as exc_info:
+        await auth_service.verify_student_otp(telegram_id=1002, barcode="230888", otp_code=valid_code)
+    assert exc_info.value.status_code == 403
+    assert "belongs to a different Telegram account" in exc_info.value.detail
+
+    # User 1001 verifies successfully
+    res = await auth_service.verify_student_otp(telegram_id=1001, barcode="230888", otp_code=valid_code)
+    assert res is True
 
 
 
