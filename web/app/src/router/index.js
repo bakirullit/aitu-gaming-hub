@@ -1,6 +1,8 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { authApi } from '../services/api'
 
+import Home from '../views/Home.vue'
+import About from '../views/About.vue'
 import Admin from '../views/Admin.vue'
 import Chats from '../views/Chats.vue'
 import Disciplines from '../views/Disciplines.vue'
@@ -20,7 +22,8 @@ import Settings from '../views/Settings.vue'
 import AdminLayout from '../layouts/AdminLayout.vue'
 
 const routes = [
-  { path: '/', redirect: '/tournaments' },
+  { path: '/', component: Home },
+  { path: '/about', component: About },
   { path: '/tournaments', component: Tournaments },
   { path: '/tournaments/cs2-2v2', component: TournamentHub },
   { path: '/tournaments/open-sunday', component: TournamentHub },

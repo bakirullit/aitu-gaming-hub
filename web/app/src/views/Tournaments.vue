@@ -4,14 +4,16 @@
     <header class="header">
       <div class="header-inner">
         <div class="header-left">
-          <router-link to="/tournaments" class="logo">
+          <router-link to="/" class="logo">
             <img src="/logo.png" alt="AITU Gaming" class="brand-logo" />
             <span class="logo-pill">Hub</span>
           </router-link>
           <nav class="nav">
-            <router-link to="/tournaments" class="nav-item active">Tournaments</router-link>
-            <router-link v-if="isAuthenticated" to="/admin" class="nav-item">Members</router-link>
-            <router-link v-if="isAuthenticated" to="/admin/disciplines" class="nav-item">Disciplines</router-link>
+            <router-link to="/" class="nav-item">Главная</router-link>
+            <router-link to="/tournaments" class="nav-item active">Турниры</router-link>
+            <router-link to="/about" class="nav-item">О клубе</router-link>
+            <router-link to="/lootbox" class="nav-item">Staff Box</router-link>
+            <router-link v-if="isAuthenticated" to="/admin" class="nav-item">Админка</router-link>
           </nav>
         </div>
 
