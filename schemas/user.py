@@ -70,6 +70,14 @@ class UserCreate(UserBase):
     student_barcode: str | None = None
     steam_id: str | None = None
 
+    @field_validator("role")
+    @classmethod
+    def validate_public_role(cls, v: UserRole) -> UserRole:
+        allowed = {UserRole.guest, UserRole.student, UserRole.verified_guest}
+        if v not in allowed:
+            raise ValueError("Privileged roles cannot be assigned via public registration")
+        return v
+
     @field_validator("student_barcode")
     @classmethod
     def validate_student_barcode(cls, v: str | None) -> str | None:

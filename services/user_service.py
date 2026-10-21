@@ -80,7 +80,13 @@ class UserService:
         last_name = parts[1] if len(parts) > 1 else ""
 
         role_str = data.role.value if hasattr(data.role, "value") else str(data.role)
-        is_verified = (role_str == UserRole.student.value)
+        allowed_roles = {"guest", "student", "verified_guest"}
+        if role_str.lower() not in allowed_roles:
+            logger.warning(
+                f"Privilege escalation attempt blocked for telegram_id={data.telegram_id}: role '{role_str}' defaulted to 'guest'."
+            )
+            role_str = "guest"
+        is_verified = (role_str == "student")
 
         user = User(
             telegram_id=data.telegram_id,

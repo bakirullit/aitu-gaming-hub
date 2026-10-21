@@ -181,6 +181,18 @@ def test_user_create_defaults():
     assert user.steam_id is None
 
 
+def test_user_create_rejects_privileged_roles():
+    from pydantic import ValidationError
+    with pytest.raises(ValidationError):
+        UserCreate(
+            telegram_id=999,
+            full_name="Attacker",
+            phone_number="+77019876543",
+            gmail="attacker@gmail.com",
+            role=UserRole.head_admin,
+        )
+
+
 def test_student_verify_request_validation():
     req = StudentVerifyRequest(telegram_id=10, barcode="  230101  ")
     assert req.barcode == "230101"
