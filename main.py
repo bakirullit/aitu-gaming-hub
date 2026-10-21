@@ -46,6 +46,7 @@ app.include_router(v1_auth_router)
 
 # Mount Vue SPA Frontend
 import os
+from pathlib import Path
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from fastapi import HTTPException, Request, Depends
@@ -68,7 +69,10 @@ async def auth_steam_bridge_alias(
 
 dist_path = os.path.join(os.path.dirname(__file__), "web", "app", "dist")
 if os.path.exists(dist_path):
-    app.mount("/assets", StaticFiles(directory=os.path.join(dist_path, "assets")), name="assets")
+    dist_root = Path(dist_path).resolve()
+    assets_dir = dist_root / "assets"
+    if assets_dir.exists():
+        app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="assets")
 
     @app.get("/{full_path:path}")
     async def serve_vue_app(full_path: str):
@@ -81,11 +85,17 @@ if os.path.exists(dist_path):
         ):
             raise HTTPException(status_code=404, detail="Not found")
         
-        file_path = os.path.join(dist_path, full_path)
-        if os.path.isfile(file_path):
-            return FileResponse(file_path)
+        candidate = (dist_root / full_path).resolve()
+        if not candidate.is_relative_to(dist_root):
+            raise HTTPException(status_code=404, detail="Not found")
             
-        return FileResponse(os.path.join(dist_path, "index.html"))
+        if candidate.is_file():
+            return FileResponse(str(candidate))
+            
+        index_file = dist_root / "index.html"
+        if index_file.is_file():
+            return FileResponse(str(index_file))
+        raise HTTPException(status_code=404, detail="Index not found")
 
 
 def start() -> None:
