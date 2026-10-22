@@ -9,6 +9,7 @@ from common.texts import get_text
 FORMAT_LOC_LABELS = {
     "online": "🌐 Онлайн",
     "lan": "🏢 LAN",
+    "hybrid": "🌐🏢 Hybrid",
 }
 
 BRACKET_LABELS = {

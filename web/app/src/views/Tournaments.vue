@@ -48,11 +48,11 @@
         <div class="breadcrumb">
           <span>AITU Gaming Hub</span>
           <span class="sep">›</span>
-          <span class="curr">Upcoming esports events</span>
+          <span class="curr">{{ pageHeadingTitle }}</span>
         </div>
 
         <div class="title-row">
-          <h1 class="main-title">Upcoming Esports Events</h1>
+          <h1 class="main-title">{{ pageHeadingTitle }}</h1>
           <div class="title-actions">
             <a 
               :href="`https://t.me/${botUsername}`" 
@@ -61,78 +61,6 @@
               class="btn-red-action"
             >
               <span>+ Register Team</span>
-            </a>
-          </div>
-        </div>
-      </section>
-
-      <!-- Featured Title Card: Open Sunday Tournament CS2 2v2 -->
-      <section class="cs2-title-card" id="cs2-open-sunday-card">
-        <div class="card-glow-layer"></div>
-        <div class="card-inner">
-          <div class="card-header-line">
-            <div class="game-disc-tag">
-              <GameLogo discipline="CS2" :size="24" />
-              <span class="disc-txt">Counter-Strike 2</span>
-              <span class="wingman-txt">Напарники 2v2</span>
-            </div>
-            <div class="format-pill-tag">
-              <span>Two-Day Hybrid Stage</span>
-            </div>
-          </div>
-
-          <div class="card-main-info">
-            <div class="card-text-block">
-              <h2 class="card-main-title" @click="goToCs2Hub">Open Sunday Tournament CS2 2v2</h2>
-              <p class="card-subtitle">Fastcup (Astana) • AITU Gaming Club</p>
-            </div>
-
-            <!-- Stage Indicator Badges -->
-            <div class="card-stage-badges" id="card-stage-badges">
-              <div class="stage-chip chip-live">
-                <span class="pulse-emerald"></span>
-                <span class="chip-label">Сегодня: Онлайн-квалификация (до топ-8)</span>
-              </div>
-              <div class="stage-chip chip-lan">
-                <span class="lan-icon">🏢</span>
-                <span class="chip-label">Завтра: Оффлайн-финал (Top 8 LAN @ C.1.3.267P)</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="card-details-grid">
-            <div class="detail-cell">
-              <span class="cell-label">Команды:</span>
-              <span class="cell-val">74 команды (Single Elim)</span>
-            </div>
-            <div class="detail-cell">
-              <span class="cell-label">Day 1 (Суббота / Сегодня):</span>
-              <span class="cell-val">Online Fastcup (раунды 1/64, 1/32, 1/16 BO1)</span>
-            </div>
-            <div class="detail-cell">
-              <span class="cell-label">Day 2 (Воскресенье / Завтра):</span>
-              <span class="cell-val">LAN Top 8 @ C.1.3.267P Esport Club</span>
-            </div>
-          </div>
-
-          <div class="card-actions-row">
-            <router-link to="/tournaments/cs2-2v2" class="btn-card-hub" id="btn-open-cs2-hub">
-              <span>Открыть страницу турнира & сетку Challonge ↗</span>
-            </router-link>
-            <button @click="openModal(openSundayTournament)" class="btn-card-quick" id="btn-quick-view-cs2">
-              <svg viewBox="0 0 20 20" width="15" height="15" fill="currentColor">
-                <path d="M10 12a2 2 0 100-4 2 2 0 000 4z" />
-                <path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd" />
-              </svg>
-              <span>Быстрый просмотр</span>
-            </button>
-            <a 
-              href="https://challonge.com/aitu_gaming" 
-              target="_blank" 
-              rel="noopener noreferrer" 
-              class="btn-card-challonge"
-            >
-              <span>Сетка на Challonge ↗</span>
             </a>
           </div>
         </div>
@@ -496,14 +424,20 @@
 
                 <!-- Stage Indicator Badges -->
                 <div class="modal-stage-badges">
-                  <div class="stage-chip chip-live">
-                    <span class="pulse-emerald"></span>
-                    <span>Сегодня: Онлайн-квалификация (до топ-8)</span>
+                  <div v-if="activeModalTournament.is_past" class="stage-chip chip-completed">
+                    <span class="trophy-icon">🏆</span>
+                    <span>Турнир завершен • Результаты и сетка зафиксированы</span>
                   </div>
-                  <div class="stage-chip chip-lan">
-                    <span class="lan-icon">🏢</span>
-                    <span>Завтра: Оффлайн-финал (Top 8 LAN @ C.1.3.267P)</span>
-                  </div>
+                  <template v-else>
+                    <div class="stage-chip chip-live">
+                      <span class="pulse-emerald"></span>
+                      <span>Сегодня: Онлайн-квалификация (до топ-8)</span>
+                    </div>
+                    <div class="stage-chip chip-lan">
+                      <span class="lan-icon">🏢</span>
+                      <span>Завтра: Оффлайн-финал (Top 8 LAN @ C.1.3.267P)</span>
+                    </div>
+                  </template>
                 </div>
               </div>
 
@@ -511,17 +445,17 @@
               <div class="modal-block">
                 <h4 class="block-title">Расписание этапов</h4>
                 <div class="modal-timeline-cards">
-                  <div class="modal-stage-box active-box">
+                  <div class="modal-stage-box" :class="{ 'active-box': !activeModalTournament.is_past }">
                     <div class="box-head">
                       <span class="day-num">1</span>
                       <div>
-                        <strong>Этап 1: Online Stage (Сегодня)</strong>
+                        <strong>Этап 1: Online Stage {{ activeModalTournament.is_past ? '(Завершен)' : '(Сегодня)' }}</strong>
                         <span class="box-sub">Fastcup • Single Elimination BO1</span>
                       </div>
                     </div>
                     <ul class="box-points">
                       <li><strong>Цель:</strong> Выход в топ-8.</li>
-                      <li><strong>Сетка:</strong> Останавливается после стадии 1/16 (1/64, 1/32, 1/16).</li>
+                      <li><strong>Сетка:</strong> {{ activeModalTournament.is_past ? 'Завершена после стадии 1/16.' : 'Останавливается после стадии 1/16 (1/64, 1/32, 1/16).' }}</li>
                       <li><strong>Локация:</strong> Онлайн / Дискорд AITU Gaming / Fastcup.</li>
                     </ul>
                   </div>
@@ -530,7 +464,7 @@
                     <div class="box-head">
                       <span class="day-num lan-num">2</span>
                       <div>
-                        <strong>Этап 2: Offline Playoffs (Завтра)</strong>
+                        <strong>Этап 2: Offline Playoffs {{ activeModalTournament.is_past ? '(Завершен)' : '(Завтра)' }}</strong>
                         <span class="box-sub">Esport Club (кабинет C.1.3.267P)</span>
                       </div>
                     </div>
@@ -570,8 +504,14 @@
                     </svg>
                   </div>
                   <div class="notice-text">
-                    <strong>Важное уведомление:</strong>
-                    Команды, прошедшие в 1/4 финала (топ-8), завершают матчи на сегодня и получают инвайт на оффлайн-этап в C.1.3.267P на завтра.
+                    <strong v-if="!activeModalTournament.is_past">Важное уведомление:</strong>
+                    <strong v-else>Итоги турнира:</strong>
+                    <span v-if="!activeModalTournament.is_past">
+                      Команды, прошедшие в 1/4 финала (топ-8), завершают матчи на сегодня и получают инвайт на оффлайн-этап в C.1.3.267P на завтра.
+                    </span>
+                    <span v-else>
+                      Турнир успешно завершен. Результаты матчей и сетка зафиксированы в модуле Challonge выше.
+                    </span>
                   </div>
                 </div>
               </div>
@@ -711,32 +651,20 @@ const stats = ref({
 const currentView = ref('table')
 const searchQuery = ref('')
 const selectedDiscipline = ref('ALL')
-const selectedStatus = ref('UPCOMING')
+const selectedStatus = ref('ALL')
 const sortBy = ref('date_asc')
 
 const activeModalTournament = ref(null)
 
-const openSundayTournament = ref({
-  id: 'open-sunday-cs2',
-  title: 'Open Sunday Tournament CS2 2v2',
-  discipline: 'CS2',
-  booking_date: new Date().toISOString().split('T')[0],
-  event_format: 'hybrid_single_elim_2x2',
-  format_label: 'Two-Day Hybrid • Single Elim • 2v2',
-  status: 'APPROVED',
-  creator_name: 'AITU Gaming Club',
-  bot_registration_url: 'https://t.me/aitu_gaming_bot?start=tourn_cs2_2v2',
-  is_past: false,
-  days_until: 0,
-  teams_count: 74,
-  location: 'Fastcup (Astana) & C.1.3.267P Esport Club',
-  is_special_hub: true,
-  hub_url: '/tournaments/cs2-2v2'
+const pageHeadingTitle = computed(() => {
+  if (selectedStatus.value === 'PAST') return 'Past Esports Events'
+  if (selectedStatus.value === 'UPCOMING') return 'Upcoming Esports Events'
+  return 'Esports Tournaments & Events'
 })
 
 const isOpenSunday = (t) => {
   if (!t) return false
-  return t.id === 'open-sunday-cs2' || (t.title && t.title.toLowerCase().includes('open sunday'))
+  return Boolean(t.title && t.title.toLowerCase().includes('open sunday'))
 }
 
 const goToCs2Hub = () => {
@@ -756,8 +684,8 @@ const availableDisciplines = [
 ]
 
 const statusOptions = [
-  { key: 'UPCOMING', label: 'Upcoming' },
   { key: 'ALL', label: 'All Events' },
+  { key: 'UPCOMING', label: 'Upcoming' },
   { key: 'PAST', label: 'Past Events' },
 ]
 
@@ -779,27 +707,17 @@ const fetchTournaments = async () => {
     let items = response.data.items || []
     if (response.data.bot_username) {
       botUsername.value = response.data.bot_username
-      openSundayTournament.value.bot_registration_url = `https://t.me/${response.data.bot_username}?start=tourn_cs2_2v2`
     }
     if (response.data.stats) {
       stats.value = response.data.stats
-    }
-
-    // Ensure Open Sunday Tournament is present
-    const hasOpenSunday = items.some(t => isOpenSunday(t))
-    if (!hasOpenSunday) {
-      if (!selectedDiscipline.value || selectedDiscipline.value === 'ALL' || selectedDiscipline.value === 'CS2') {
-        items.unshift({ ...openSundayTournament.value, bot_registration_url: `https://t.me/${botUsername.value}?start=tourn_cs2_2v2` })
-      }
     }
 
     tournaments.value = items
     total.value = response.data.total || items.length
   } catch (error) {
     console.error('Failed to load tournaments:', error)
-    // Fallback item so UI always has Open Sunday CS2 2v2 available
-    tournaments.value = [{ ...openSundayTournament.value, bot_registration_url: `https://t.me/${botUsername.value}?start=tourn_cs2_2v2` }]
-    total.value = 1
+    tournaments.value = []
+    total.value = 0
   } finally {
     loading.value = false
   }

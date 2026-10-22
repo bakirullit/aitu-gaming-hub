@@ -78,13 +78,13 @@
 
           <!-- Stage Indicator Badges -->
           <div class="stage-indicators-wrap" id="stage-indicators">
-            <div class="stage-badge live-stage">
-              <span class="status-pulse-dot"></span>
-              <span class="badge-text">Сегодня: Онлайн-квалификация (до топ-8)</span>
+            <div class="stage-badge completed-stage">
+              <span class="completed-icon">🏆</span>
+              <span class="badge-text">Турнир завершен • Финал сыгран в LAN @ C.1.3.267P</span>
             </div>
-            <div class="stage-badge upcoming-stage">
-              <span class="lan-icon">🏢</span>
-              <span class="badge-text">Завтра: Оффлайн-финал (Top 8 LAN @ C.1.3.267P)</span>
+            <div class="stage-badge past-bracket-stage">
+              <span class="bracket-icon">📊</span>
+              <span class="badge-text">Итоговая сетка зафиксирована на Challonge</span>
             </div>
           </div>
 
@@ -154,14 +154,13 @@
         </div>
 
         <div class="timeline-grid">
-          <!-- Этап 1: Online Stage (Сегодня) -->
-          <div class="stage-card stage-active" id="stage-1-card">
+          <!-- Этап 1: Online Stage (Завершен) -->
+          <div class="stage-card stage-completed" id="stage-1-card">
             <div class="stage-card-header">
               <div class="stage-num-badge">1</div>
               <div class="stage-title-wrap">
-                <div class="stage-day-tag active-tag">
-                  <span class="pulse-ring"></span>
-                  <span>Сегодня (Суббота) • Day 1</span>
+                <div class="stage-day-tag completed-tag">
+                  <span>Day 1 • Завершен</span>
                 </div>
                 <h3 class="stage-name">Этап 1: Online Stage</h3>
               </div>
@@ -178,7 +177,7 @@
               </div>
               <div class="stage-meta-item">
                 <span class="meta-label">Сетка:</span>
-                <span class="meta-value">Останавливается после завершения стадии 1/16 (раунды 1/64, 1/32, 1/16)</span>
+                <span class="meta-value">Завершена после стадии 1/16 (раунды 1/64, 1/32, 1/16)</span>
               </div>
               <div class="stage-meta-item">
                 <span class="meta-label">Локация:</span>
@@ -190,18 +189,18 @@
               </div>
             </div>
 
-            <div class="stage-footer active-footer">
-              <span class="stage-status-text">⚡ Текущий этап: Онлайн-игры в процессе</span>
+            <div class="stage-footer completed-footer">
+              <span class="stage-status-text">✓ Онлайн-квалификация завершена: 8 команд вышли в Top 8</span>
             </div>
           </div>
 
-          <!-- Этап 2: Offline Playoffs (Завтра) -->
-          <div class="stage-card stage-upcoming" id="stage-2-card">
+          <!-- Этап 2: Offline Playoffs (Завершен) -->
+          <div class="stage-card stage-completed" id="stage-2-card">
             <div class="stage-card-header">
               <div class="stage-num-badge offline-badge">2</div>
               <div class="stage-title-wrap">
-                <div class="stage-day-tag upcoming-tag">
-                  <span>Завтра (Воскресенье) • Day 2</span>
+                <div class="stage-day-tag completed-tag">
+                  <span>Day 2 • Завершен</span>
                 </div>
                 <h3 class="stage-name">Этап 2: Offline Playoffs</h3>
               </div>
@@ -230,8 +229,8 @@
               </div>
             </div>
 
-            <div class="stage-footer upcoming-footer">
-              <span class="stage-status-text">🏢 Оффлайн LAN финал в клубе AITU Esports</span>
+            <div class="stage-footer completed-footer">
+              <span class="stage-status-text">🏆 Оффлайн LAN финал завершен: Чемпионы определены</span>
             </div>
           </div>
         </div>
@@ -285,8 +284,8 @@
             </svg>
           </div>
           <div class="notice-text">
-            <strong>Важное уведомление:</strong>
-            Команды, прошедшие в 1/4 финала (топ-8), завершают матчи на сегодня и получают инвайт на оффлайн-этап в C.1.3.267P на завтра.
+            <strong>Итоги турнира:</strong>
+            Матчи турнира завершены. Полная итоговая сетка и распределение мест зафиксированы в модуле Challonge выше.
           </div>
         </div>
       </section>
@@ -771,6 +770,20 @@ const logout = () => {
   box-shadow: 0 0 16px rgba(239, 68, 68, 0.12);
 }
 
+.completed-stage {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.18) 0%, rgba(245, 158, 11, 0.08) 100%);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  color: #fbbf24;
+  box-shadow: 0 0 16px rgba(245, 158, 11, 0.15);
+}
+
+.past-bracket-stage {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.16) 0%, rgba(56, 189, 248, 0.06) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  color: #38bdf8;
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.12);
+}
+
 .lan-icon {
   font-size: 1rem;
 }
@@ -964,6 +977,12 @@ const logout = () => {
   box-shadow: 0 4px 20px -2px rgba(239, 68, 68, 0.1);
 }
 
+.stage-completed {
+  border-color: rgba(245, 158, 11, 0.35);
+  background: linear-gradient(180deg, rgba(245, 158, 11, 0.05) 0%, rgba(16, 20, 31, 0.9) 100%);
+  box-shadow: 0 4px 20px -2px rgba(245, 158, 11, 0.1);
+}
+
 .stage-card-header {
   display: flex;
   align-items: center;
@@ -1020,6 +1039,10 @@ const logout = () => {
 
 .upcoming-tag {
   color: #f87171;
+}
+
+.completed-tag {
+  color: #fbbf24;
 }
 
 .stage-name {
@@ -1088,6 +1111,12 @@ const logout = () => {
   background: rgba(239, 68, 68, 0.1);
   color: #fca5a5;
   border: 1px solid rgba(239, 68, 68, 0.2);
+}
+
+.completed-footer {
+  background: rgba(245, 158, 11, 0.1);
+  color: #fde68a;
+  border: 1px solid rgba(245, 158, 11, 0.25);
 }
 
 /* Bracket Section */

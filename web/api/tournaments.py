@@ -98,10 +98,8 @@ async def list_public_tournaments(
             )
         elif status_upper == "PAST":
             stmt = stmt.where(
-                or_(
-                    TournamentBooking.booking_date < today,
-                    TournamentBooking.status == TournamentStatus.APPROVED,
-                )
+                TournamentBooking.booking_date < today,
+                TournamentBooking.status == TournamentStatus.APPROVED,
             )
         elif status_upper != "ALL":
             try:
