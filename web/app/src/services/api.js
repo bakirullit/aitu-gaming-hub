@@ -87,7 +87,6 @@ export const minecraftAdminApi = {
   getWhitelist: (params) => api.get('/admin/minecraft/whitelist', { params }),
   addWhitelist: (data) => api.post('/admin/minecraft/whitelist', data),
   removeWhitelist: (id) => api.delete(`/admin/minecraft/whitelist/${id}`),
-  executeRcon: (command) => api.post('/admin/minecraft/rcon', { command }),
 }
 
 export const dashboardApi = {

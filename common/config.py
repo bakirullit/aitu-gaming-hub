@@ -31,11 +31,8 @@ class Settings(BaseSettings):
     # Redis Cache & Sessions
     REDIS_URL: str = Field(default="redis://localhost:6379/0")
 
-    # Minecraft Server Settings (RCON & Public Server Info)
+    # Minecraft Server Settings (Public Server Info)
     MINECRAFT_HOST: str = "127.0.0.1"
-    MINECRAFT_RCON_PORT: int = 25575
-    MINECRAFT_RCON_PASSWORD: str = ""
-    MINECRAFT_RCON_TIMEOUT: float = 3.0
     MINECRAFT_SERVER_IP: str = "mc.aitu-gaming.y-not-devs.com:25565"
     MINECRAFT_SERVER_NAME: str = "AITU SMP [Create 1.21.1 NeoForge]"
     MINECRAFT_SERVER_VERSION: str = "Create 1.21.1 NeoForge"
@@ -56,10 +53,11 @@ class Settings(BaseSettings):
     STAFF_MAIN_CHAT_ID: int | None = None
     ADMINISTRATION_CHAT_ID: int | None = None
 
-    # Web Admin Auth
+    # Web Admin Auth & Internal Service Auth
     JWT_SECRET: str = Field(default="dev_secret_key_change_in_production")
     JWT_SECRET_KEY: str | None = None
     JWT_EXPIRE_HOURS: int = 12
+    INTERNAL_API_KEY: str = Field(default="")
 
     # Email & Resend SDK
     RESEND_API_KEY: str = Field(default="")
@@ -86,6 +84,19 @@ class Settings(BaseSettings):
     @property
     def is_webhook_enabled(self) -> bool:
         return bool(self.WEBHOOK_URL)
+
+    @property
+    def USE_WEBHOOK(self) -> bool:
+        return self.is_webhook_enabled
+
+    def validate_production_security(self) -> None:
+        """Fail fast in production if critical security settings use insecure defaults."""
+        if not self.is_production:
+            return
+        if not self.JWT_SECRET or self.JWT_SECRET == "dev_secret_key_change_in_production":
+            raise ValueError("JWT_SECRET must be set to a secure non-default value when ENVIRONMENT=production")
+        if self.WEBHOOK_URL and not self.WEBHOOK_SECRET:
+            raise ValueError("WEBHOOK_SECRET must be set when WEBHOOK_URL is configured in production")
 
 
 settings = Settings()

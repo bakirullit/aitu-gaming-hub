@@ -55,10 +55,11 @@ async def app_lifespan(app: FastAPI) -> AsyncIterator[None]:
     Coordinates lifecycle of Database, Redis, Telegram Bot, Event Bus, and Plugins.
     """
     logger.info("Initializing AITU Gaming Hub Application Core...")
+    settings.validate_production_security()
 
     # 1. Initialize Database & Redis
     db_manager.init()
-    if db_manager._engine is not None:
+    if not settings.is_production and db_manager._engine is not None:
         async with db_manager._engine.begin() as conn:
             await conn.run_sync(Base.metadata.create_all)
         logger.info("Database schemas and tables verified/created.")
@@ -217,17 +218,17 @@ def register_ingress_routes(app: FastAPI) -> None:
     @app.post(settings.WEBHOOK_PATH, summary="Telegram Webhook Ingress")
     async def telegram_webhook(request: Request) -> Response:
         """Ingress endpoint for Telegram updates via Webhook."""
-        if not settings.USE_WEBHOOK:
+        if not settings.is_webhook_enabled:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Webhook endpoint disabled in polling mode")
-
-        if not runtime.bot or not runtime.dp:
-            raise HTTPException(status_code=503, detail="Core runtime not initialized")
 
         # Verify secret token if configured
         if settings.WEBHOOK_SECRET:
             token = request.headers.get("X-Telegram-Bot-Api-Secret-Token")
             if not token or not secrets.compare_digest(token, settings.WEBHOOK_SECRET):
                 raise HTTPException(status_code=401, detail="Invalid secret token")
+
+        if not runtime.bot or not runtime.dp:
+            raise HTTPException(status_code=503, detail="Core runtime not initialized")
 
         data = await request.json()
         update = Update.model_validate(data, context={"bot": runtime.bot})

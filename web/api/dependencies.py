@@ -1,3 +1,4 @@
+import secrets
 import jwt
 from fastapi import Depends, Header, HTTPException, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
@@ -117,6 +118,31 @@ async def get_current_user(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Could not validate credentials",
         headers={"WWW-Authenticate": "Bearer"},
+    )
+
+
+async def require_internal_or_current_user(
+    credentials: HTTPAuthorizationCredentials | None = Depends(security_optional),
+    x_telegram_init_data: str | None = Header(None, alias="X-Telegram-Init-Data"),
+    x_internal_api_key: str | None = Header(None, alias="X-Internal-API-Key"),
+    session: AsyncSession = Depends(get_db_session),
+) -> User | None:
+    """
+    Allows either an authenticated internal service (via X-Internal-API-Key)
+    or an authenticated user (via Bearer JWT or Telegram WebApp initData).
+    Returns None for internal service callers, or the User model for user callers.
+    """
+    if (
+        settings.INTERNAL_API_KEY
+        and x_internal_api_key
+        and secrets.compare_digest(x_internal_api_key, settings.INTERNAL_API_KEY)
+    ):
+        return None
+
+    return await get_current_user(
+        credentials=credentials,
+        x_telegram_init_data=x_telegram_init_data,
+        session=session,
     )
 
 

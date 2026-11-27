@@ -35,26 +35,27 @@ async def main():
             stmt = select(User).where(User.telegram_id == int(username_or_id))
         else:
             clean_username = username_or_id.lstrip("@")
-            stmt = select(User).where(User.username.ilike(clean_username))
+            stmt = select(User).where(User.username.ilike(clean_username)).order_by(User.updated_at.desc(), User.created_at.desc())
 
         result = await session.execute(stmt)
-        user = result.scalar_one_or_none()
-        if user:
-            user.role = "staff"
-            current_roles = list(user.roles or [])
-            for r in roles_to_assign:
-                clean_r = r.lower().replace(" ", "_")
-                if clean_r not in current_roles:
-                    current_roles.append(clean_r)
-            user.roles = current_roles
+        users = result.scalars().all()
+        if users:
+            for user in users:
+                user.role = "staff"
+                current_roles = list(user.roles or [])
+                for r in roles_to_assign:
+                    clean_r = r.lower().replace(" ", "_")
+                    if clean_r not in current_roles:
+                        current_roles.append(clean_r)
+                user.roles = current_roles
+                print("==================================================")
+                print(f"✅ Success! Admin rights granted to: @{user.username or user.telegram_id}")
+                print(f"• Telegram ID: {user.telegram_id}")
+                print(f"• Full Name:   {user.full_name or '—'}")
+                print(f"• Base Role:   {user.role} (Staff AITU Gaming 🛡️)")
+                print(f"• RBAC Roles:  {user.roles}")
+                print("==================================================")
             await session.commit()
-            print("==================================================")
-            print(f"✅ Success! Admin rights granted to: @{user.username or user.telegram_id}")
-            print(f"• Telegram ID: {user.telegram_id}")
-            print(f"• Full Name:   {user.full_name or '—'}")
-            print(f"• Base Role:   {user.role} (Staff AITU Gaming 🛡️)")
-            print(f"• RBAC Roles:  {user.roles}")
-            print("==================================================")
         else:
             print(f"❌ User '{username_or_id}' not found in database.")
 

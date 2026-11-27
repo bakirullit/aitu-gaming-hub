@@ -19,7 +19,6 @@ from common.models.minecraft import (
 )
 from common.models.user import User
 from core.context import CoreContext
-from plugins.minecraft.rcon_client import RCONError, execute_rcon_with_budget
 from plugins.minecraft.screens import (
     get_minecraft_add_friend_prompt_screen,
     get_minecraft_channel_screen,
@@ -32,7 +31,6 @@ from plugins.minecraft.screens import (
     get_minecraft_prompt_nickname_screen,
     get_minecraft_servers_screen,
     get_nickname_prompt_screen,
-    get_rcon_error_screen,
     get_rules_screen,
     get_whitelist_success_screen,
 )
@@ -148,23 +146,6 @@ def setup_minecraft_routes(core: CoreContext) -> Router:
 
         online = settings.MINECRAFT_DEFAULT_ONLINE
         max_players = settings.MINECRAFT_MAX_PLAYERS
-
-        # Try live query via RCON if configured
-        if settings.MINECRAFT_RCON_PASSWORD:
-            try:
-                rcon_resp = await execute_rcon_with_budget(
-                    host=settings.MINECRAFT_HOST,
-                    port=settings.MINECRAFT_RCON_PORT,
-                    password=settings.MINECRAFT_RCON_PASSWORD,
-                    command="list",
-                    total_timeout=settings.MINECRAFT_RCON_TIMEOUT,
-                )
-                match = re.search(r"(\d+)\s+of\s+a\s+max\s+of\s+(\d+)", rcon_resp, re.IGNORECASE)
-                if match:
-                    online = int(match.group(1))
-                    max_players = int(match.group(2))
-            except Exception as exc:
-                logger.debug(f"Could not fetch live server player list via RCON: {exc}")
 
         screen = get_minecraft_servers_screen(
             server_name=settings.MINECRAFT_SERVER_NAME,
@@ -339,7 +320,7 @@ def setup_minecraft_routes(core: CoreContext) -> Router:
 
         screen = get_whitelist_success_screen(
             nickname=nickname,
-            rcon_response="Успешно синхронизировано в базе данных",
+            status_message="Успешно синхронизировано в базе данных",
         )
         await core.navigator.render(
             user_id=user_id,

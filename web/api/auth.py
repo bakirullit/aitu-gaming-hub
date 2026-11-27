@@ -3,7 +3,7 @@ import asyncio
 from datetime import datetime, timedelta, timezone
 import jwt
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select, func, or_
+from sqlalchemy import select, func, or_, case
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from common.config import settings
@@ -50,28 +50,36 @@ async def request_otp(
     
     stmt = select(User)
     if identifier.isdigit():
-        stmt = stmt.where(or_(User.telegram_id == int(identifier), func.lower(User.username).in_(variants)))
+        stmt = stmt.where(User.telegram_id == int(identifier))
     else:
         stmt = stmt.where(func.lower(User.username).in_(variants))
     
+    # Prioritize users with administrative roles and newest active updates
+    stmt = stmt.order_by(
+        case(
+            (
+                func.lower(User.role).in_(["head_admin", "discipline_admin", "admin", "staff"]),
+                1,
+            ),
+            else_=0,
+        ).desc(),
+        User.updated_at.desc(),
+        User.created_at.desc(),
+    )
+    
     result = await session.execute(stmt)
-    user = result.scalar_one_or_none()
+    user = result.scalars().first()
 
     if not user:
-        raise HTTPException(status_code=404, detail="User not found")
+        raise HTTPException(status_code=404, detail="Пользователь не найден")
         
-    is_admin = (
-        user.is_discipline_admin
-        or user.has_role("head_admin", "discipline_admin", "admin", "staff")
-        or str(user.role).lower() in ["head_admin", "discipline_admin", "admin", "staff"]
-    )
-    if not is_admin:
-        raise HTTPException(status_code=403, detail="Forbidden: User is not an admin")
+    if not user.is_admin:
+        raise HTTPException(status_code=403, detail="Доступ запрещен: у вашей учетной записи нет прав администратора")
 
     # Check cooldown
     cooldown_key = f"auth:otp:cooldown:{user.telegram_id}"
     if await runtime.redis.get(cooldown_key):
-        raise HTTPException(status_code=429, detail="Please wait 60s before requesting a new code")
+        raise HTTPException(status_code=429, detail="Пожалуйста, подождите 60 секунд перед запросом нового кода")
 
     # Generate 6-digit secure code
     code = "".join(secrets.choice("0123456789") for _ in range(6))
@@ -86,7 +94,7 @@ async def request_otp(
     except Exception as e:
         # Prevent lockout if bot cannot send message
         await runtime.redis.delete(cooldown_key)
-        raise HTTPException(status_code=500, detail=f"Failed to send Telegram message: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Не удалось отправить сообщение в Telegram: {str(e)}")
 
     # Save to Redis
     otp_key = f"auth:otp:{user.telegram_id}"
@@ -143,13 +151,10 @@ async def verify_otp(
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
         
-    is_admin = (
-        user.is_discipline_admin
-        or user.has_role("head_admin", "discipline_admin", "admin", "staff")
-        or str(user.role).lower() in ["head_admin", "discipline_admin", "admin", "staff"]
-    )
-    if not is_admin:
-        raise HTTPException(status_code=403, detail="Forbidden")
+    if not user.is_admin:
+        raise HTTPException(status_code=403, detail="Доступ запрещен: у вашей учетной записи нет прав администратора")
+
+    is_admin = True
 
     # Generate JWT
     expire = datetime.now(timezone.utc) + timedelta(hours=settings.JWT_EXPIRE_HOURS)

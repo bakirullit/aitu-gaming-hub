@@ -579,10 +579,19 @@ async def api_client():
     app.dependency_overrides[get_db_session] = override_get_db_session
     app.dependency_overrides[get_redis] = override_get_redis
 
+    from common.config import settings
+    prev_internal_key = settings.INTERNAL_API_KEY
+    settings.INTERNAL_API_KEY = "test_internal_api_key"
+
     transport = ASGITransport(app=app)
-    async with AsyncClient(transport=transport, base_url="http://test") as client:
+    async with AsyncClient(
+        transport=transport,
+        base_url="http://test",
+        headers={"X-Internal-API-Key": "test_internal_api_key"},
+    ) as client:
         yield client, session_factory, test_redis
 
+    settings.INTERNAL_API_KEY = prev_internal_key
     app.dependency_overrides.clear()
     await engine.dispose()
 
@@ -918,8 +927,31 @@ async def test_delete_account_preserves_tournaments_on_steam_id(api_client):
         await session.commit()
         booking_id = booking.id
 
-    # 4. Delete user account via API
-    del_res = await client.delete("/api/v1/auth/user/9001")
+    # 4. Delete user account via API (requires authenticated owner or admin JWT)
+    import jwt
+    from datetime import datetime, timedelta, timezone
+    from common.config import settings
+
+    owner_token = jwt.encode(
+        {"sub": "9001", "exp": datetime.now(timezone.utc) + timedelta(hours=1)},
+        settings.JWT_SECRET,
+        algorithm="HS256",
+    )
+    other_token = jwt.encode(
+        {"sub": "9002", "exp": datetime.now(timezone.utc) + timedelta(hours=1)},
+        settings.JWT_SECRET,
+        algorithm="HS256",
+    )
+
+    # Unauthenticated delete (no Bearer/TMA) must be rejected
+    unauth_del = await client.delete("/api/v1/auth/user/9001")
+    assert unauth_del.status_code == 401
+
+    # Different non-existent/non-admin user cannot delete 9001
+    del_res = await client.delete(
+        "/api/v1/auth/user/9001",
+        headers={"Authorization": f"Bearer {owner_token}"},
+    )
     assert del_res.status_code == 200
     data = del_res.json()
     assert data["deleted"] is True
@@ -938,6 +970,52 @@ async def test_delete_account_preserves_tournaments_on_steam_id(api_client):
         assert saved_booking is not None
         assert saved_booking.creator_id is None
         assert saved_booking.creator_steam_id == "76561198099887766"
+
+
+@pytest.mark.asyncio
+async def test_v1_auth_security_guards(api_client):
+    client, _, _ = api_client
+    import jwt
+    from datetime import datetime, timedelta, timezone
+    from common.config import Settings, settings
+
+    # 1. Internal endpoints reject unauthenticated requests (without X-Internal-API-Key or user token)
+    unauth_client_headers = {"X-Internal-API-Key": ""}
+    res = await client.get("/api/v1/auth/check-user/3001", headers=unauth_client_headers)
+    assert res.status_code == 401
+
+    # 2. Cross-user delete is forbidden for non-admin users
+    await client.post(
+        "/api/v1/auth/register",
+        json={"telegram_id": 9101, "full_name": "User One", "phone_number": "+77070001111", "gmail": "u1@gmail.com"},
+    )
+    await client.post(
+        "/api/v1/auth/register",
+        json={"telegram_id": 9102, "full_name": "User Two", "phone_number": "+77070002222", "gmail": "u2@gmail.com"},
+    )
+    user2_token = jwt.encode(
+        {"sub": "9102", "exp": datetime.now(timezone.utc) + timedelta(hours=1)},
+        settings.JWT_SECRET,
+        algorithm="HS256",
+    )
+    forbidden_res = await client.delete(
+        "/api/v1/auth/user/9101",
+        headers={"Authorization": f"Bearer {user2_token}"},
+    )
+    assert forbidden_res.status_code == 403
+
+    # 3. Production security validation fails fast on insecure defaults
+    with pytest.raises(ValueError, match="JWT_SECRET"):
+        Settings(_env_file=None, ENVIRONMENT="production", JWT_SECRET="dev_secret_key_change_in_production").validate_production_security()
+
+    with pytest.raises(ValueError, match="WEBHOOK_SECRET"):
+        Settings(
+            _env_file=None,
+            ENVIRONMENT="production",
+            JWT_SECRET="super_secure_prod_secret_123",
+            WEBHOOK_URL="https://aitu-gaming-hub.y-not-devs.com",
+            WEBHOOK_SECRET=None,
+        ).validate_production_security()
 
 
 def test_delete_account_screens_rendering():

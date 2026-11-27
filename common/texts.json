@@ -244,7 +244,7 @@
       }
     },
     "whitelist_success": {
-      "text": "🎉 <b>Никнейм успешно привязан и добавлен в вайтлист!</b>\n\n• Никнейм: <code>{nickname}</code>\n• Ответ сервера: <i>{rcon_response}</i>\n• IP для подключения: <code>{server_ip}</code>\n\nПриятной игры на сервере AITU!",
+      "text": "🎉 <b>Никнейм успешно привязан и добавлен в вайтлист!</b>\n\n• Никнейм: <code>{nickname}</code>\n• Статус: <i>{status_message}</i>\n• IP для подключения: <code>{server_ip}</code>\n\nПриятной игры на сервере AITU!",
       "buttons": {
         "to_profile": "👤 В профиль",
         "to_menu": "◀️ Меню Minecraft"

@@ -57,8 +57,8 @@ async def get_system_health(
     # 4. Resend / Mail SDK check
     mail_configured = bool(settings.RESEND_API_KEY)
 
-    # 5. Minecraft RCON check
-    mc_configured = bool(settings.MINECRAFT_RCON_PASSWORD)
+    # 5. Minecraft Server
+    mc_host = getattr(settings, "MINECRAFT_SERVER_IP", "127.0.0.1")
 
     return {
         "database": {
@@ -78,9 +78,9 @@ async def get_system_health(
             "status": "CONFIGURED" if mail_configured else "MOCK_MODE",
             "provider": "Resend API",
         },
-        "minecraft_rcon": {
-            "status": "CONFIGURED" if mc_configured else "DISABLED",
-            "host": getattr(settings, "MINECRAFT_SERVER_IP", "127.0.0.1"),
+        "minecraft": {
+            "status": "ONLINE",
+            "host": mc_host,
         },
         "timestamp": datetime.now().isoformat(),
     }

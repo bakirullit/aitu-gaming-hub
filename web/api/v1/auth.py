@@ -1,6 +1,6 @@
 from typing import Any
 import logging
-from fastapi import APIRouter, Depends, Query, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from fastapi.responses import HTMLResponse, RedirectResponse
 from redis.asyncio import Redis
 from sqlalchemy import select
@@ -27,15 +27,26 @@ from services.steam_service import (
 from services.user_service import UserService
 from web.api.dependencies import (
     get_auth_service,
+    get_current_user,
     get_db_session,
     get_redis,
     get_steam_service,
     get_user_service,
+    require_internal_or_current_user,
 )
 
 logger = logging.getLogger("web.api.v1.auth")
 
 v1_auth_router = APIRouter(prefix="/api/v1/auth", tags=["Auth V1"])
+
+
+def _ensure_self_or_admin(caller: User | None, target_telegram_id: int) -> None:
+    """Ensure a user caller can only act on their own telegram_id unless they are an admin."""
+    if caller is not None and caller.telegram_id != target_telegram_id and not caller.is_admin:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Insufficient permissions",
+        )
 
 
 @v1_auth_router.get(
@@ -46,12 +57,14 @@ v1_auth_router = APIRouter(prefix="/api/v1/auth", tags=["Auth V1"])
 )
 async def check_user(
     telegram_id: int,
+    caller: User | None = Depends(require_internal_or_current_user),
     user_service: UserService = Depends(get_user_service),
 ) -> CheckUserResponse:
     """
     Checks if a user exists by their Telegram ID.
     Used by thin-client bot handlers to route new vs returning users.
     """
+    _ensure_self_or_admin(caller, telegram_id)
     user = await user_service.get_by_telegram_id(telegram_id)
     if user is None:
         return CheckUserResponse(exists=False, user=None)
@@ -69,12 +82,14 @@ async def check_user(
 )
 async def register(
     payload: UserCreate,
+    caller: User | None = Depends(require_internal_or_current_user),
     user_service: UserService = Depends(get_user_service),
 ) -> UserResponse:
     """
     Create a new user profile (guest, student, etc.).
     Validates uniqueness of telegram_id and gmail.
     """
+    _ensure_self_or_admin(caller, payload.telegram_id)
     user = await user_service.register_user(payload)
     return UserResponse.model_validate(user)
 
@@ -86,6 +101,7 @@ async def register(
 )
 async def request_student_otp(
     payload: StudentVerifyRequest,
+    caller: User | None = Depends(require_internal_or_current_user),
     auth_service: AuthService = Depends(get_auth_service),
 ) -> dict[str, Any]:
     """
@@ -95,6 +111,7 @@ async def request_student_otp(
     - Generates 6-digit OTP cached in Redis for 5 minutes.
     - Dispatches verification email to {barcode}@astanait.edu.kz.
     """
+    _ensure_self_or_admin(caller, payload.telegram_id)
     recipient = await auth_service.send_student_otp(
         telegram_id=payload.telegram_id,
         barcode=payload.barcode,
@@ -116,6 +133,7 @@ async def request_student_otp(
 )
 async def confirm_student_otp(
     payload: OTPConfirmRequest,
+    caller: User | None = Depends(require_internal_or_current_user),
     auth_service: AuthService = Depends(get_auth_service),
     user_service: UserService = Depends(get_user_service),
 ) -> UserResponse:
@@ -125,6 +143,7 @@ async def confirm_student_otp(
     - Compares OTP against Redis state.
     - Promotes user to student role and links student barcode.
     """
+    _ensure_self_or_admin(caller, payload.telegram_id)
     await auth_service.verify_student_otp(
         telegram_id=payload.telegram_id,
         barcode=payload.barcode,
@@ -145,6 +164,7 @@ async def confirm_student_otp(
 )
 async def link_steam(
     payload: SteamLinkRequest,
+    caller: User | None = Depends(require_internal_or_current_user),
     steam_service: SteamService = Depends(get_steam_service),
     user_service: UserService = Depends(get_user_service),
 ) -> UserResponse:
@@ -152,6 +172,7 @@ async def link_steam(
     Extracts and resolves SteamID64, checks uniqueness, and attaches to user profile.
     Elevates guest users to verified_guest.
     """
+    _ensure_self_or_admin(caller, payload.telegram_id)
     steam_id = await steam_service.validate_and_extract_steam_id(payload.steam_payload)
     user = await user_service.attach_steam(
         telegram_id=payload.telegram_id,
@@ -362,7 +383,7 @@ async def steam_openid_callback(
     # 7. Clear registration FSM state in Redis if present
     try:
         fsm_pattern = f"fsm:*:{telegram_id}:{telegram_id}:*"
-        keys = await redis.keys(fsm_pattern)
+        keys = [k async for k in redis.scan_iter(match=fsm_pattern)]
         if keys:
             await redis.delete(*keys)
     except Exception:
@@ -492,13 +513,20 @@ async def steam_tma_bridge(
 )
 async def delete_user(
     telegram_id: int,
+    current_user: User = Depends(get_current_user),
     user_service: UserService = Depends(get_user_service),
 ) -> dict[str, Any]:
     """
     Deletes the user profile permanently from the database.
     Tournament booking records are detached from the Telegram user and preserved
     under the player's Steam ID.
+    Only the account owner or an admin may perform this action.
     """
+    if current_user.telegram_id != telegram_id and not current_user.is_admin:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Insufficient permissions",
+        )
     res = await user_service.delete_user_account(telegram_id=telegram_id)
     if not res:
         raise HTTPException(

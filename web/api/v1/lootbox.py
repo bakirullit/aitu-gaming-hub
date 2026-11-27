@@ -1,68 +1,18 @@
 import logging
 from typing import Any
-from fastapi import APIRouter, Depends, Header, HTTPException, status
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-import jwt
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from common.config import settings
 from common.enums import STAFF_ROLE_TITLES, StaffRole
 from common.models.discipline import Discipline
 from common.models.user import User
-from common.utils.telegram_auth import validate_telegram_init_data
 from services.user_service import UserService
 from web.api.dependencies import get_current_user, get_db_session, get_user_service
 
 logger = logging.getLogger("web.api.v1.lootbox")
 
 lootbox_router = APIRouter(prefix="/v1/lootbox", tags=["Lootbox"])
-
-security_optional = HTTPBearer(auto_error=False)
-
-
-async def resolve_tma_or_bearer_user(
-    credentials: HTTPAuthorizationCredentials | None = Depends(security_optional),
-    x_telegram_init_data: str | None = Header(None, alias="X-Telegram-Init-Data"),
-    session: AsyncSession = Depends(get_db_session),
-    user_service: UserService = Depends(get_user_service),
-) -> User:
-    """
-    Resolves user either from Bearer JWT or cryptographically validated Telegram WebApp initData.
-    """
-    if credentials and credentials.credentials:
-        try:
-            payload = jwt.decode(
-                credentials.credentials,
-                settings.JWT_SECRET,
-                algorithms=["HS256"],
-                options={"require": ["exp", "sub"]},
-            )
-            telegram_id_str = payload.get("sub")
-            if telegram_id_str:
-                user = await user_service.get_by_telegram_id(int(telegram_id_str))
-                if user:
-                    return user
-        except Exception as exc:
-            logger.debug(f"Bearer token decode failed: {exc}")
-
-    if x_telegram_init_data:
-        try:
-            parsed = validate_telegram_init_data(x_telegram_init_data, settings.BOT_TOKEN)
-            tg_user = parsed.get("user")
-            if tg_user and isinstance(tg_user, dict):
-                tg_id = tg_user.get("id")
-                if tg_id:
-                    user = await user_service.get_by_telegram_id(int(tg_id))
-                    if user:
-                        return user
-        except Exception as exc:
-            logger.debug(f"validate_telegram_init_data failed: {exc}")
-
-    raise HTTPException(
-        status_code=status.HTTP_401_UNAUTHORIZED,
-        detail="Требуется авторизация (Bearer токен или Telegram WebApp)",
-    )
 
 
 @lootbox_router.get("/status")

@@ -18,8 +18,8 @@
           <div class="server-info">
             <div class="server-title-row">
               <h2>AITU Minecraft Network</h2>
-              <span class="status-indicator" :class="serverStatus?.rcon_online ? 'online' : 'offline'">
-                {{ serverStatus?.rcon_online ? '🟢 RCON Online' : '🔴 RCON Offline' }}
+              <span class="status-indicator" :class="serverStatus?.online ? 'online' : 'offline'">
+                {{ serverStatus?.online ? '🟢 Сервер в сети' : '⚪ Статус неизвестен' }}
               </span>
             </div>
             <p class="server-host">
@@ -44,7 +44,7 @@
         </div>
       </div>
 
-      <!-- Two-Panel Grid: Whitelist on Left, RCON Console on Right -->
+      <!-- Two-Panel Grid: Whitelist on Left, Server Details on Right -->
       <div class="minecraft-grid">
         <!-- Left: Whitelist Table -->
         <div class="panel">
@@ -117,42 +117,62 @@
           </div>
         </div>
 
-        <!-- Right: Interactive RCON Terminal -->
-        <div class="panel">
+        <!-- Right: Server Details & Management Panel -->
+        <div class="panel server-details-panel">
           <div class="panel-header">
-            <h3>⚡ Веб-консоль RCON</h3>
-            <div class="quick-rcon-btns">
-              <button @click="runRcon('list')" class="btn-rcon-chip">list</button>
-              <button @click="runRcon('whitelist reload')" class="btn-rcon-chip">whitelist reload</button>
-              <button @click="runRcon('tps')" class="btn-rcon-chip">tps</button>
+            <div class="header-title-wrap">
+              <h3>🌐 Параметры сервера</h3>
+              <span class="badge">Campus SMP</span>
             </div>
           </div>
 
-          <div class="terminal-body" ref="terminalBody">
-            <div class="terminal-welcome">
-              [SYSTEM] AITU Gaming Hub RCON CLI connected to {{ serverStatus?.server_host }}
-              <br/>[READY] Введите команду Minecraft (например: whitelist list, say Внимание, kick Player)
+          <div class="server-details-body">
+            <div class="detail-block">
+              <span class="detail-label">Адрес подключения (Java Edition)</span>
+              <div class="copy-field">
+                <code>{{ serverStatus?.server_host || 'mc.aitu-gaming.y-not-devs.com:25565' }}</code>
+                <button @click="copyIp" class="btn-copy">
+                  {{ copied ? 'Скопировано ✓' : 'Копировать' }}
+                </button>
+              </div>
             </div>
-            <div v-for="(log, idx) in rconLogs" :key="idx" class="terminal-line" :class="log.type">
-              <span class="term-time">[{{ log.time }}]</span>
-              <span class="term-prefix">{{ log.type === 'cmd' ? '> /' : '< ' }}</span>
-              <span class="term-text">{{ log.text }}</span>
+
+            <div class="detail-grid">
+              <div class="detail-item">
+                <span class="detail-label">Версия сборки</span>
+                <span class="detail-val">{{ serverStatus?.server_version || 'Create 1.21.1 NeoForge' }}</span>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">Игроков онлайн</span>
+                <span class="detail-val">{{ serverStatus?.players_online || 0 }} / {{ serverStatus?.max_players || 50 }}</span>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">Вайтлист</span>
+                <span class="detail-val text-green">{{ total }} игроков</span>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">Активных сессий</span>
+                <span class="detail-val text-blue">{{ serverStatus?.active_sessions_count || 0 }}</span>
+              </div>
+            </div>
+
+            <div class="bot-sync-card">
+              <div class="sync-icon">🤖</div>
+              <div class="sync-text">
+                <strong>Студенческий вайтлист</strong>
+                <p>Студенты AITU привязывают игровые никнеймы напрямую через Telegram-бота <code>@aitu_gaming_bot</code> по команде <code>/minecraft</code>.</p>
+              </div>
+            </div>
+
+            <div class="quick-admin-actions">
+              <button @click="showAddModal = true" class="btn-primary-action">
+                + Добавить ник вручную
+              </button>
+              <button @click="fetchWhitelist(); fetchStatus()" class="btn-secondary-action">
+                🔄 Обновить список
+              </button>
             </div>
           </div>
-
-          <form @submit.prevent="submitRcon" class="terminal-input-bar">
-            <span class="prompt-symbol">/</span>
-            <input 
-              v-model="rconCommand" 
-              type="text" 
-              placeholder="Введите RCON команду..." 
-              class="terminal-input"
-              :disabled="executingRcon"
-            />
-            <button type="submit" :disabled="executingRcon || !rconCommand.trim()" class="btn-exec">
-              {{ executingRcon ? '...' : 'Выполнить' }}
-            </button>
-          </form>
         </div>
       </div>
     </main>
@@ -202,10 +222,7 @@ const showAddModal = ref(false)
 const adding = ref(false)
 const addForm = ref({ nickname: '', barcode: '' })
 
-const rconCommand = ref('')
-const executingRcon = ref(false)
-const rconLogs = ref([])
-const terminalBody = ref(null)
+const copied = ref(false)
 
 const toast = ref({ message: '', type: 'info' })
 const showToast = (message, type = 'info') => {
@@ -291,35 +308,15 @@ const deleteWhitelist = async (w) => {
   }
 }
 
-const runRcon = async (cmd) => {
-  rconCommand.value = cmd
-  await submitRcon()
-}
-
-const submitRcon = async () => {
-  const cmd = rconCommand.value.trim()
-  if (!cmd) return
-
-  const now = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
-  rconLogs.value.push({ type: 'cmd', text: cmd, time: now })
-  rconCommand.value = ''
-  executingRcon.value = true
-
+const copyIp = async () => {
+  const ip = serverStatus.value?.server_host || 'mc.aitu-gaming.y-not-devs.com:25565'
   try {
-    const res = await minecraftAdminApi.executeRcon(cmd)
-    rconLogs.value.push({ type: 'res', text: res.data.response, time: now })
+    await navigator.clipboard.writeText(ip)
+    copied.value = true
+    setTimeout(() => { copied.value = false }, 2000)
+    showToast('IP адрес сервера скопирован!', 'info')
   } catch (err) {
-    rconLogs.value.push({
-      type: 'err',
-      text: err.response?.data?.detail || 'RCON ошибка выполнения',
-      time: now,
-    })
-  } finally {
-    executingRcon.value = false
-    await nextTick()
-    if (terminalBody.value) {
-      terminalBody.value.scrollTop = terminalBody.value.scrollHeight
-    }
+    showToast('Не удалось скопировать IP', 'error')
   }
 }
 
@@ -580,106 +577,157 @@ onMounted(() => {
   background: rgba(239, 68, 68, 0.15);
 }
 
-.quick-rcon-btns {
+.server-details-body {
+  padding: 1.25rem;
   display: flex;
-  gap: 0.35rem;
+  flex-direction: column;
+  gap: 1.25rem;
 }
 
-.btn-rcon-chip {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #cbd5e1;
-  font-size: 0.72rem;
-  padding: 0.2rem 0.5rem;
-  border-radius: 4px;
-  cursor: pointer;
-  font-family: monospace;
-}
-
-.btn-rcon-chip:hover {
-  background: rgba(255, 255, 255, 0.12);
-  color: #22c55e;
-}
-
-.terminal-body {
-  background: #06080d;
-  font-family: 'JetBrains Mono', 'Fira Code', monospace;
-  font-size: 0.78rem;
-  padding: 1rem;
-  height: 380px;
-  overflow-y: auto;
-  color: #cbd5e1;
-}
-
-.terminal-welcome {
-  color: #64748b;
-  margin-bottom: 0.75rem;
-  line-height: 1.4;
-}
-
-.terminal-line {
-  margin-bottom: 0.35rem;
-  line-height: 1.4;
-  word-break: break-all;
-}
-
-.terminal-line.cmd {
-  color: #38bdf8;
-}
-
-.terminal-line.res {
-  color: #22c55e;
-}
-
-.terminal-line.err {
-  color: #ef4444;
-}
-
-.term-time {
-  color: #475569;
-  margin-right: 0.4rem;
-}
-
-.terminal-input-bar {
+.detail-block {
   display: flex;
-  align-items: center;
-  background: #0b0f17;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  padding: 0.5rem 0.75rem;
+  flex-direction: column;
   gap: 0.4rem;
 }
 
-.prompt-symbol {
+.detail-label {
+  font-size: 0.72rem;
+  color: #64748b;
+  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.copy-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #06080d;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 0.5rem 0.85rem;
+  font-family: monospace;
+  font-size: 0.85rem;
+  color: #38bdf8;
+}
+
+.btn-copy {
+  background: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  color: #38bdf8;
+  font-size: 0.72rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-copy:hover {
+  background: rgba(56, 189, 248, 0.25);
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.85rem;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+
+.detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.detail-val {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #f1f5f9;
+}
+
+.detail-val.text-green {
   color: #22c55e;
-  font-family: monospace;
-  font-weight: 700;
-  font-size: 0.9rem;
 }
 
-.terminal-input {
-  flex: 1;
-  background: transparent;
-  border: none;
-  color: #ffffff;
-  font-family: monospace;
+.detail-val.text-blue {
+  color: #38bdf8;
+}
+
+.bot-sync-card {
+  display: flex;
+  gap: 0.85rem;
+  align-items: flex-start;
+  background: rgba(34, 197, 94, 0.05);
+  border: 1px solid rgba(34, 197, 94, 0.15);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+
+.sync-icon {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.sync-text strong {
+  display: block;
   font-size: 0.82rem;
-  outline: none;
+  color: #22c55e;
+  margin-bottom: 0.25rem;
 }
 
-.btn-exec {
+.sync-text p {
+  margin: 0;
+  font-size: 0.76rem;
+  color: #94a3b8;
+  line-height: 1.4;
+}
+
+.sync-text code {
+  color: #38bdf8;
+  background: rgba(0, 0, 0, 0.3);
+  padding: 0.1rem 0.3rem;
+  border-radius: 3px;
+}
+
+.quick-admin-actions {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.btn-primary-action {
+  flex: 1;
   background: #22c55e;
   border: none;
   color: #ffffff;
   font-weight: 600;
-  font-size: 0.76rem;
-  padding: 0.35rem 0.85rem;
-  border-radius: 4px;
+  font-size: 0.8rem;
+  padding: 0.6rem 1rem;
+  border-radius: 6px;
   cursor: pointer;
+  transition: all 0.2s ease;
 }
 
-.btn-exec:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
+.btn-primary-action:hover {
+  background: #16a34a;
+}
+
+.btn-secondary-action {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #f1f5f9;
+  font-size: 0.8rem;
+  padding: 0.6rem 0.85rem;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-secondary-action:hover {
+  background: rgba(255, 255, 255, 0.1);
 }
 
 /* Modals */

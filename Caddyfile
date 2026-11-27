@@ -1,0 +1,5 @@
+aitu-gaming-hub.y-not-devs.com {
+	encode gzip zstd
+	reverse_proxy app:5000
+}
+

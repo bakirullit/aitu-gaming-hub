@@ -164,12 +164,12 @@ def get_nickname_prompt_screen() -> Screen:
 get_minecraft_prompt_nickname_screen = get_nickname_prompt_screen
 
 
-def get_whitelist_success_screen(nickname: str, rcon_response: str) -> Screen:
+def get_whitelist_success_screen(nickname: str, status_message: str = "Успешно синхронизировано в базе данных") -> Screen:
     """Screen shown upon successful whitelist addition."""
     text = get_text(
         "minecraft.whitelist_success.text",
         nickname=nickname,
-        rcon_response=rcon_response,
+        status_message=status_message,
         server_ip=settings.MINECRAFT_SERVER_IP,
     )
     keyboard = InlineKeyboardMarkup(
@@ -350,33 +350,16 @@ def get_minecraft_channel_screen(channel_url: str, chat_url: str) -> Screen:
 
 
 def get_minecraft_status_screen(status_text: str) -> Screen:
-    """Server status screen returning RCON player list and ping info."""
+    """Server status screen returning player list and ping info."""
     text = (
         "📊 <b>Статус сервера Minecraft</b>\n\n"
         f"{status_text}\n\n"
-        "<i>Информация обновлена в реальном времени через RCON.</i>"
+        "<i>Информация о сервере AITU Gaming Hub.</i>"
     )
     keyboard = InlineKeyboardMarkup(
         inline_keyboard=[
             [InlineKeyboardButton(text="🔄 Обновить", callback_data="cb_mc_servers")],
             [InlineKeyboardButton(text="◀️ Назад в Minecraft", callback_data="nav:minecraft")],
-        ]
-    )
-    return Screen(text=text, reply_markup=keyboard)
-
-
-def get_rcon_error_screen(error_detail: str) -> Screen:
-    """Graceful failure screen when Minecraft server is offline or RCON timed out."""
-    text = (
-        "⚠️ <b>Сервер Minecraft временно недоступен</b>\n\n"
-        "Не удалось связаться с игровым сервером в пределах лимита времени (3.0 сек).\n\n"
-        f"<b>Причина:</b> <i>{error_detail}</i>\n\n"
-        "Возможно, сервер перезагружается или проводятся техработы. Попробуйте снова через минуту."
-    )
-    keyboard = InlineKeyboardMarkup(
-        inline_keyboard=[
-            [InlineKeyboardButton(text="🔄 Повторить попытку", callback_data="cb_mc_servers")],
-            [InlineKeyboardButton(text="◀️ В меню Minecraft", callback_data="nav:minecraft")],
         ]
     )
     return Screen(text=text, reply_markup=keyboard)

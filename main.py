@@ -25,10 +25,15 @@ app = FastAPI(
     redirect_slashes=False,
 )
 
+if settings.is_production:
+    cors_origins = [settings.WEBAPP_URL.rstrip("/")] if settings.WEBAPP_URL else []
+else:
+    cors_origins = ["*"]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    allow_origins=cors_origins,
+    allow_credentials=settings.is_production,
     allow_methods=["*"],
     allow_headers=["*"],
 )

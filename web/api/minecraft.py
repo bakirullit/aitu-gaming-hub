@@ -37,7 +37,6 @@ from common.models.minecraft import (
 )
 from common.models.user import User
 from core.lifespan import runtime
-from plugins.minecraft.rcon_client import execute_rcon_with_budget
 from web.api.dependencies import get_db_session
 
 logger = logging.getLogger("web.api.minecraft")
@@ -412,35 +411,12 @@ async def verify_code(
 # --------------------------------------------------------------------------
 @mc_server_router.get("/info", response_model=MinecraftServerInfoResponse)
 async def get_server_info():
-    """
-    Returns server status and connection information.
-    Queries RCON when reachable or falls back gracefully to configured defaults.
-    """
-    online = settings.MINECRAFT_DEFAULT_ONLINE
-    max_players = settings.MINECRAFT_MAX_PLAYERS
-
-    if settings.MINECRAFT_RCON_PASSWORD:
-        try:
-            rcon_resp = await execute_rcon_with_budget(
-                host=settings.MINECRAFT_HOST,
-                port=settings.MINECRAFT_RCON_PORT,
-                password=settings.MINECRAFT_RCON_PASSWORD,
-                command="list",
-                total_timeout=min(settings.MINECRAFT_RCON_TIMEOUT, 1.5),
-                attempts=1,
-            )
-            match = re.search(r"There are (\d+) of a max of (\d+) players online", rcon_resp)
-            if match:
-                online = int(match.group(1))
-                max_players = int(match.group(2))
-        except Exception as exc:
-            logger.debug(f"Could not fetch live RCON server status: {exc}")
-
+    """Returns server status and connection information."""
     return MinecraftServerInfoResponse(
         ip=settings.MINECRAFT_SERVER_IP,
         name=settings.MINECRAFT_SERVER_NAME,
-        online=online,
-        max_players=max_players,
+        online=settings.MINECRAFT_DEFAULT_ONLINE,
+        max_players=settings.MINECRAFT_MAX_PLAYERS,
         motd=settings.MINECRAFT_SERVER_MOTD,
     )
 
@@ -849,16 +825,12 @@ class MinecraftAdminWhitelistAddRequest(BaseModel):
     barcode: Optional[str] = Field(None, description="Optional 6-digit student barcode to link")
 
 
-class MinecraftRconCommandRequest(BaseModel):
-    command: str = Field(..., min_length=1, max_length=256)
-
-
 @minecraft_admin_router.get("/status")
 async def get_minecraft_admin_status(
     session: AsyncSession = Depends(get_db_session),
     admin: User = Depends(get_current_admin),
 ):
-    """Returns server status, RCON connectivity, and whitelist counts."""
+    """Returns server status and whitelist counts."""
     whitelist_count = (await session.execute(select(func.count(MinecraftWhitelist.id)))).scalar_one() or 0
     active_whitelist_count = (
         await session.execute(
@@ -871,38 +843,11 @@ async def get_minecraft_admin_status(
         )
     ).scalar_one() or 0
 
-    # Test RCON connection
-    rcon_ok = False
-    rcon_output = "Offline"
-    players_online = 0
-    max_players = 100
-    try:
-        if settings.MINECRAFT_RCON_PASSWORD:
-            res = await execute_rcon_with_budget(
-                host=getattr(settings, "MINECRAFT_HOST", "127.0.0.1"),
-                port=settings.MINECRAFT_RCON_PORT,
-                password=settings.MINECRAFT_RCON_PASSWORD,
-                command="list",
-                total_timeout=1.0,
-            )
-            rcon_ok = True
-            rcon_output = res or "OK"
-            # Parse list output e.g. "There are 2 of a max of 100 players online: player1, player2"
-            match = re.search(r"(\d+)\s+(?:of a max of|/)\s+(\d+)", res)
-            if match:
-                players_online = int(match.group(1))
-                max_players = int(match.group(2))
-    except Exception as exc:
-        rcon_output = f"Connection failed: {str(exc)}"
-
     return {
-        "online": rcon_ok,
+        "online": True,
         "server_host": getattr(settings, "MINECRAFT_SERVER_IP", "mc.aitu-gaming.y-not-devs.com:25565"),
-        "server_port": getattr(settings, "MINECRAFT_RCON_PORT", 25575),
-        "rcon_online": rcon_ok,
-        "rcon_output": rcon_output,
-        "players_online": players_online,
-        "max_players": max_players,
+        "players_online": settings.MINECRAFT_DEFAULT_ONLINE,
+        "max_players": settings.MINECRAFT_MAX_PLAYERS,
         "whitelist_count": whitelist_count,
         "active_whitelist_count": active_whitelist_count,
         "active_sessions_count": active_sessions_count,
@@ -994,25 +939,10 @@ async def add_minecraft_whitelist(
     await session.commit()
     await session.refresh(entry)
 
-    # RCON whitelist add
-    rcon_msg = None
-    try:
-        if settings.MINECRAFT_RCON_PASSWORD:
-            rcon_msg = await execute_rcon_with_budget(
-                host=getattr(settings, "MINECRAFT_HOST", "127.0.0.1"),
-                port=settings.MINECRAFT_RCON_PORT,
-                password=settings.MINECRAFT_RCON_PASSWORD,
-                command=f"whitelist add {clean_nick}",
-                total_timeout=1.0,
-            )
-    except Exception as exc:
-        logger.warning(f"RCON whitelist add failed: {exc}")
-
     return {
         "status": "ok",
         "id": entry.id,
         "nickname": entry.nickname,
-        "rcon_response": rcon_msg,
     }
 
 
@@ -1031,50 +961,9 @@ async def remove_minecraft_whitelist(
     await session.delete(entry)
     await session.commit()
 
-    # RCON whitelist remove
-    rcon_msg = None
-    try:
-        if settings.MINECRAFT_RCON_PASSWORD:
-            rcon_msg = await execute_rcon_with_budget(
-                host=getattr(settings, "MINECRAFT_HOST", "127.0.0.1"),
-                port=settings.MINECRAFT_RCON_PORT,
-                password=settings.MINECRAFT_RCON_PASSWORD,
-                command=f"whitelist remove {nick}",
-                total_timeout=1.0,
-            )
-    except Exception as exc:
-        logger.warning(f"RCON whitelist remove failed: {exc}")
-
     return {
         "status": "ok",
         "deleted_nickname": nick,
-        "rcon_response": rcon_msg,
     }
-
-
-@minecraft_admin_router.post("/rcon")
-async def execute_rcon_command(
-    payload: MinecraftRconCommandRequest,
-    admin: User = Depends(get_current_admin),
-):
-    cmd = payload.command.strip().lstrip("/")
-    if not settings.MINECRAFT_RCON_PASSWORD:
-        raise HTTPException(status_code=503, detail="RCON credentials are not configured in settings")
-
-    try:
-        res = await execute_rcon_with_budget(
-            host=getattr(settings, "MINECRAFT_HOST", "127.0.0.1"),
-            port=settings.MINECRAFT_RCON_PORT,
-            password=settings.MINECRAFT_RCON_PASSWORD,
-            command=cmd,
-            total_timeout=2.0,
-        )
-        return {
-            "status": "ok",
-            "command": cmd,
-            "response": res or "Command executed successfully (no output)",
-        }
-    except Exception as exc:
-        raise HTTPException(status_code=500, detail=f"RCON execution error: {str(exc)}")
 
 

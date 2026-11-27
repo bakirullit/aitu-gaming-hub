@@ -44,21 +44,7 @@ High-performance, modular Telegram platform for the **Astana IT University Espor
   2. The text is passed to the active FSM state handler.
   3. The persistent anchor message updates in-place.
 
-### 5. Deadline Time Budgeting for External Protocols (`plugins/minecraft/rcon_client.py`)
-- Minecraft RCON socket operations enforce a strict total deadline (e.g. `3.0s`).
-- Retry attempts are strictly bound by the remaining time budget:
-  ```python
-  deadline = monotonic() + total_timeout
-  for attempt in range(attempts):
-      remaining = deadline - monotonic()
-      if remaining <= 0:
-          break
-      # Each attempt is strictly limited to remaining budget
-      return await asyncio.wait_for(send_rcon_command(..., remaining), timeout=remaining)
-  ```
-- If the Minecraft server is offline or lagging, the bot fails fast with a user-friendly error screen instead of stalling the event loop.
-
-### 6. Kubernetes-Ready Probes
+### 5. Kubernetes-Ready Probes
 - **`/healthz` (Liveness)**: Fast 200 OK check confirming the Python asyncio loop is responsive.
 - **`/ready` (Readiness)**: Probes PostgreSQL (`SELECT 1`) and Redis (`PING`). Returns 200 OK or 503 Service Unavailable if dependencies are down.
 
@@ -85,7 +71,7 @@ aitu-gaming-hub/
 │   └── lifespan.py         # FastAPI lifespan, /healthz, /ready, and webhook
 ├── plugins/                # Isolated Domain Modules
 │   ├── auth/               # Student ID & Barcode verification wizard
-│   ├── minecraft/          # Time-budgeted RCON client, server status, whitelist
+│   ├── minecraft/          # Campus Minecraft server status, sessions, whitelist
 │   └── helpdesk/           # Support ticketing & admin channel reply bridge
 ├── tests/                  # Pytest test suite (100% passing)
 ├── main.py                 # Application entry point
