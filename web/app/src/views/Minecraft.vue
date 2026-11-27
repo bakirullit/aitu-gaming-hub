@@ -341,9 +341,9 @@ onMounted(() => {
 }
 
 .server-status-card {
-  background: #11141e;
+  background: #12151B;
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
+  border-radius: 6px;
   padding: 1.25rem 1.5rem;
   display: flex;
   align-items: center;
@@ -364,7 +364,7 @@ onMounted(() => {
   background: rgba(34, 197, 94, 0.1);
   width: 56px;
   height: 56px;
-  border-radius: 12px;
+  border-radius: 6px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -395,8 +395,8 @@ onMounted(() => {
 }
 
 .status-indicator.offline {
-  background: rgba(239, 68, 68, 0.15);
-  color: #ef4444;
+  background: rgba(255, 85, 0, 0.15);
+  color: #FF5500;
 }
 
 .server-host {
@@ -445,7 +445,7 @@ onMounted(() => {
 }
 
 .panel {
-  background: #11141e;
+  background: #12151B;
   border: 1px solid rgba(255, 255, 255, 0.07);
   border-radius: 10px;
   overflow: hidden;
@@ -565,8 +565,8 @@ onMounted(() => {
 
 .btn-kick {
   background: transparent;
-  border: 1px solid rgba(239, 68, 68, 0.3);
-  color: #ef4444;
+  border: 1px solid rgba(255, 85, 0, 0.3);
+  color: #FF5500;
   font-size: 0.72rem;
   padding: 0.25rem 0.5rem;
   border-radius: 4px;
@@ -574,7 +574,7 @@ onMounted(() => {
 }
 
 .btn-kick:hover {
-  background: rgba(239, 68, 68, 0.15);
+  background: rgba(255, 85, 0, 0.15);
 }
 
 .server-details-body {
@@ -735,7 +735,7 @@ onMounted(() => {
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.75);
-  backdrop-filter: blur(4px);
+
   z-index: 200;
   display: flex;
   align-items: center;
@@ -744,9 +744,9 @@ onMounted(() => {
 }
 
 .modal-card {
-  background: #11141e;
+  background: #12151B;
   border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 12px;
+  border-radius: 6px;
   width: 100%;
   max-width: 460px;
   overflow: hidden;

@@ -546,7 +546,7 @@ onMounted(() => {
   top: 0;
   z-index: 50;
   background: rgba(9, 10, 15, 0.85);
-  backdrop-filter: blur(12px);
+
   border-bottom: 1px solid var(--surface-border, rgba(255, 255, 255, 0.07));
 }
 
@@ -668,8 +668,8 @@ onMounted(() => {
 }
 
 .toast-banner.error {
-  background: rgba(239, 68, 68, 0.1);
-  border: 1px solid rgba(239, 68, 68, 0.25);
+  background: rgba(255, 85, 0, 0.1);
+  border: 1px solid rgba(255, 85, 0, 0.25);
   color: #f87171;
 }
 
@@ -891,15 +891,15 @@ onMounted(() => {
 .btn-delete {
   font-size: 0.8rem;
   color: #f87171;
-  background: rgba(239, 68, 68, 0.08);
-  border: 1px solid rgba(239, 68, 68, 0.2);
+  background: rgba(255, 85, 0, 0.08);
+  border: 1px solid rgba(255, 85, 0, 0.2);
   padding: 0.25rem 0.6rem;
   border-radius: var(--radius-sm);
   transition: all 0.15s;
 }
 
 .btn-delete:hover:not(:disabled) {
-  background: rgba(239, 68, 68, 0.2);
+  background: rgba(255, 85, 0, 0.2);
 }
 
 .btn-delete:disabled {
@@ -948,7 +948,7 @@ onMounted(() => {
 .modal {
   width: 100%;
   max-width: 520px;
-  background: #0f1117;
+  background: #12151B;
   border: 1px solid var(--surface-border-hover);
   border-radius: var(--radius-lg);
   overflow: hidden;
@@ -987,7 +987,7 @@ onMounted(() => {
 }
 
 .btn-delete {
-  background: var(--danger, #ef4444);
+  background: var(--danger, #FF5500);
   color: #fff;
   padding: 0.5rem 1rem;
   border-radius: var(--radius-sm);
@@ -998,7 +998,7 @@ onMounted(() => {
 }
 
 .btn-delete:hover {
-  background: var(--accent-hover, #dc2626);
+  background: var(--accent-hover, #F97316);
 }
 
 .modal-body {

@@ -624,7 +624,7 @@ onMounted(() => {
 .system-chats-panel {
   background: linear-gradient(180deg, rgba(18, 22, 34, 0.85) 0%, rgba(13, 16, 26, 0.95) 100%);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 14px;
+  border-radius: 6px;
   padding: 1.75rem;
   margin-bottom: 2.25rem;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
@@ -645,9 +645,9 @@ onMounted(() => {
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #ef4444;
-  background: rgba(239, 68, 68, 0.12);
-  border: 1px solid rgba(239, 68, 68, 0.25);
+  color: #FF5500;
+  background: rgba(255, 85, 0, 0.12);
+  border: 1px solid rgba(255, 85, 0, 0.25);
   padding: 0.2rem 0.6rem;
   border-radius: 9999px;
   margin-bottom: 0.4rem;
@@ -670,21 +670,21 @@ onMounted(() => {
 
 .btn-save-bindings {
   padding: 0.65rem 1.4rem;
-  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  background: linear-gradient(135deg, #FF5500 0%, #F97316 100%);
   color: #ffffff;
   font-size: 0.88rem;
   font-weight: 600;
   border: none;
   border-radius: 8px;
   cursor: pointer;
-  box-shadow: 0 4px 14px rgba(239, 68, 68, 0.35);
+  box-shadow: 0 4px 14px rgba(255, 85, 0, 0.35);
   transition: all 0.15s ease;
   white-space: nowrap;
 }
 
 .btn-save-bindings:hover:not(:disabled) {
-  transform: translateY(-1px);
-  box-shadow: 0 6px 20px rgba(239, 68, 68, 0.5);
+  transform: none;
+  box-shadow: 0 6px 20px rgba(255, 85, 0, 0.5);
   filter: brightness(1.1);
 }
 
@@ -702,7 +702,7 @@ onMounted(() => {
 .sys-chat-card {
   background: rgba(255, 255, 255, 0.025);
   border: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: 12px;
+  border-radius: 6px;
   padding: 1.25rem;
   display: flex;
   flex-direction: column;
@@ -734,8 +734,8 @@ onMounted(() => {
 
 .sys-icon.smm { background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.25); }
 .sys-icon.managers { background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.25); }
-.sys-icon.staff { background: rgba(168, 85, 247, 0.15); border: 1px solid rgba(168, 85, 247, 0.25); }
-.sys-icon.admin { background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.25); }
+.sys-icon.staff { background: rgba(255, 85, 0, 0.15); border: 1px solid rgba(255, 85, 0, 0.25); }
+.sys-icon.admin { background: rgba(255, 85, 0, 0.15); border: 1px solid rgba(255, 85, 0, 0.25); }
 
 .sys-meta {
   display: flex;
@@ -760,8 +760,8 @@ onMounted(() => {
 
 .sys-role-badge.smm { background: rgba(56, 189, 248, 0.2); color: #38bdf8; }
 .sys-role-badge.managers { background: rgba(245, 158, 11, 0.2); color: #f59e0b; }
-.sys-role-badge.staff { background: rgba(168, 85, 247, 0.2); color: #a855f7; }
-.sys-role-badge.admin { background: rgba(239, 68, 68, 0.2); color: #ef4444; }
+.sys-role-badge.staff { background: rgba(255, 85, 0, 0.2); color: #FF5500; }
+.sys-role-badge.admin { background: rgba(255, 85, 0, 0.2); color: #FF5500; }
 
 .sys-desc {
   font-size: 0.78rem;
@@ -799,8 +799,8 @@ onMounted(() => {
 }
 
 .sys-dropdown:focus {
-  border-color: #ef4444;
-  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.2);
+  border-color: #FF5500;
+  box-shadow: 0 0 0 2px rgba(255, 85, 0, 0.2);
 }
 
 .sys-dropdown option {
@@ -865,7 +865,7 @@ onMounted(() => {
   top: 0;
   z-index: 50;
   background: rgba(9, 10, 15, 0.85);
-  backdrop-filter: blur(12px);
+
   border-bottom: 1px solid var(--surface-border, rgba(255, 255, 255, 0.07));
 }
 
@@ -901,8 +901,8 @@ onMounted(() => {
   font-size: 0.65rem;
   font-weight: 700;
   text-transform: uppercase;
-  background: rgba(99, 102, 241, 0.2);
-  color: #818cf8;
+  background: rgba(255, 85, 0, 0.2);
+  color: #F97316;
   padding: 2px 6px;
   border-radius: 4px;
 }
@@ -952,7 +952,7 @@ onMounted(() => {
 }
 
 .text-danger {
-  color: #ef4444 !important;
+  color: #FF5500 !important;
 }
 
 /* Page Body */
@@ -1014,7 +1014,7 @@ onMounted(() => {
 
 .search-input:focus {
   outline: none;
-  border-color: #6366f1;
+  border-color: #FF5500;
 }
 
 .filter-toggle {
@@ -1049,8 +1049,8 @@ onMounted(() => {
 }
 
 .btn-invite {
-  background: rgba(99, 102, 241, 0.15);
-  border: 1px solid rgba(99, 102, 241, 0.35);
+  background: rgba(255, 85, 0, 0.15);
+  border: 1px solid rgba(255, 85, 0, 0.35);
   color: #a5b4fc;
   padding: 0.3rem 0.65rem;
   border-radius: 6px;
@@ -1060,7 +1060,7 @@ onMounted(() => {
 }
 
 .btn-invite:hover:not(:disabled) {
-  background: rgba(99, 102, 241, 0.28);
+  background: rgba(255, 85, 0, 0.28);
   color: #fff;
 }
 
@@ -1070,7 +1070,7 @@ onMounted(() => {
 }
 
 .btn-primary-action {
-  background: #6366f1;
+  background: #FF5500;
   color: #fff;
   border: none;
   padding: 0.5rem 1.1rem;
@@ -1099,7 +1099,7 @@ onMounted(() => {
 .table-container {
   background: rgba(15, 17, 23, 0.7);
   border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: 12px;
+  border-radius: 6px;
   overflow-x: auto;
   position: relative;
 }
@@ -1159,7 +1159,7 @@ onMounted(() => {
 
 .chat-username {
   font-size: 0.775rem;
-  color: #6366f1;
+  color: #FF5500;
   text-decoration: none;
 }
 
@@ -1210,7 +1210,7 @@ onMounted(() => {
 }
 
 .pill-badge.channel {
-  background: rgba(168, 85, 247, 0.15);
+  background: rgba(255, 85, 0, 0.15);
   color: #c084fc;
 }
 
@@ -1256,7 +1256,7 @@ onMounted(() => {
 }
 
 .status-dot.inactive {
-  background: #ef4444;
+  background: #FF5500;
 }
 
 .status-text {
@@ -1277,7 +1277,7 @@ onMounted(() => {
   inset: 0;
   z-index: 100;
   background: rgba(0, 0, 0, 0.75);
-  backdrop-filter: blur(8px);
+
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1287,9 +1287,9 @@ onMounted(() => {
 .modal {
   width: 100%;
   max-width: 480px;
-  background: #0f1117;
+  background: #12151B;
   border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 14px;
+  border-radius: 6px;
   padding: 1.75rem;
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
 }
@@ -1353,12 +1353,12 @@ onMounted(() => {
 
 .form-input:focus {
   outline: none;
-  border-color: #6366f1;
+  border-color: #FF5500;
 }
 
 .generated-link-box {
-  background: rgba(99, 102, 241, 0.08);
-  border: 1px solid rgba(99, 102, 241, 0.25);
+  background: rgba(255, 85, 0, 0.08);
+  border: 1px solid rgba(255, 85, 0, 0.25);
   border-radius: 8px;
   padding: 0.85rem;
   margin-bottom: 1.25rem;
@@ -1368,7 +1368,7 @@ onMounted(() => {
   display: block;
   font-size: 0.75rem;
   font-weight: 600;
-  color: #818cf8;
+  color: #F97316;
   margin-bottom: 0.4rem;
 }
 
@@ -1412,13 +1412,13 @@ onMounted(() => {
 
 .toast.error {
   background: #7f1d1d;
-  border: 1px solid #ef4444;
+  border: 1px solid #FF5500;
   color: #fef2f2;
 }
 
 .toast.info {
   background: #1e1b4b;
-  border: 1px solid #6366f1;
+  border: 1px solid #FF5500;
   color: #e0e7ff;
 }
 

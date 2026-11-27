@@ -249,7 +249,7 @@ onMounted(() => {
 }
 
 .kpi-card {
-  background: #11141e;
+  background: #12151B;
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 10px;
   padding: 1.25rem;
@@ -259,12 +259,12 @@ onMounted(() => {
 
 .kpi-card.green {
   border-color: rgba(34, 197, 94, 0.3);
-  background: linear-gradient(135deg, #11141e 0%, rgba(34, 197, 94, 0.05) 100%);
+  background: linear-gradient(135deg, #12151B 0%, rgba(34, 197, 94, 0.05) 100%);
 }
 
 .kpi-card.gold {
   border-color: rgba(245, 158, 11, 0.3);
-  background: linear-gradient(135deg, #11141e 0%, rgba(245, 158, 11, 0.05) 100%);
+  background: linear-gradient(135deg, #12151B 0%, rgba(245, 158, 11, 0.05) 100%);
 }
 
 .kpi-label {
@@ -281,9 +281,9 @@ onMounted(() => {
 }
 
 .panel {
-  background: #11141e;
+  background: #12151B;
   border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: 12px;
+  border-radius: 6px;
   overflow: hidden;
 }
 
@@ -312,8 +312,8 @@ onMounted(() => {
 }
 
 .tab-pill.active {
-  background: rgba(239, 68, 68, 0.15);
-  border-color: rgba(239, 68, 68, 0.35);
+  background: rgba(255, 85, 0, 0.15);
+  border-color: rgba(255, 85, 0, 0.35);
   color: #ffffff;
   font-weight: 600;
 }

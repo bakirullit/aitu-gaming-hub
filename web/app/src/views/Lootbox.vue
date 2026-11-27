@@ -1,36 +1,35 @@
 <template>
   <div class="lootbox-page">
-    <!-- Background dynamic glow effects -->
-    <div class="ambient-glow" :class="{ 'epic-burst': revealed }"></div>
-
     <!-- Header bar -->
     <header class="tma-header">
       <div class="brand">
         <span class="hub-badge">AITU GAMING HUB</span>
         <span class="season-badge">SEASON 2026</span>
       </div>
-      <button v-if="canClose" @click="closeWebApp" class="close-btn" title="Закрыть">✕</button>
+      <button v-if="canClose" @click="closeWebApp" class="close-btn" title="Закрыть">
+        <X :size="16" />
+      </button>
     </header>
 
     <div class="content-container">
       <div v-if="errorText" class="error-banner">
         <span>{{ errorText }}</span>
-        <button @click="errorText = ''" class="btn-close-error">✕</button>
+        <button @click="errorText = ''" class="btn-close-error"><X :size="14" /></button>
       </div>
 
       <!-- Loading state -->
       <div v-if="loading" class="state-box">
         <div class="cyber-spinner"></div>
-        <p class="loading-label">Синхронизация профиля с хабом...</p>
+        <p class="loading-label">Синхронизация профиля...</p>
       </div>
 
       <!-- No role assigned -->
       <div v-else-if="!status.has_role" class="state-box empty-state">
-        <div class="empty-icon">🛡️</div>
-        <h2>Привет, {{ status.first_name }}!</h2>
+        <div class="empty-icon"><Shield :size="28" /></div>
+        <h2>Привет, {{ status.first_name }}</h2>
         <p class="desc">
-          Вам пока не назначена роль стаффа в AITU Gaming Club.
-          Роли распределяются администрацией клуба после прохождения отбора.
+          Вам пока не назначена роль стаффа в AITU Gaming Hub.
+          Роли распределяются администрацией клуба после отбора.
         </p>
         <button class="action-btn secondary" @click="closeWebApp">Вернуться в Hub</button>
       </div>
@@ -39,13 +38,13 @@
       <div v-else-if="!revealed" class="case-stage">
         <div class="intro-text">
           <span class="case-rarity-pill">CLASSIFIED CASE</span>
-          <h1 class="headline">Вам назначена роль в клубе!</h1>
-          <p class="sub-headline">Откройте наградной кейс AITU Hub, чтобы раскрыть вашу должность и допуск.</p>
+          <h1 class="headline">Вам назначена роль в клубе</h1>
+          <p class="sub-headline">Откройте наградной кейс AITU Hub, чтобы активировать должность и допуск.</p>
         </div>
 
-        <!-- 3D / Pseudo-3D Mystery Box -->
-        <div 
-          class="case-viewport" 
+        <!-- Tactical Mystery Box -->
+        <div
+          class="case-viewport"
           :class="{ 'shaking-intense': isOpening }"
           @click="!isOpening && handleOpen()"
         >
@@ -53,26 +52,25 @@
           <div class="case-box">
             <div class="case-lid">
               <div class="lid-stripe"></div>
-              <div class="lock-seal">★</div>
+              <div class="lock-seal"><Lock :size="16" /></div>
             </div>
             <div class="case-body">
-              <div class="case-core-glow"></div>
               <div class="case-insignia">AITU</div>
               <div class="case-details">STAFF PASS</div>
             </div>
           </div>
-          <!-- Holo pedestal ring -->
-          <div class="holo-ring"></div>
         </div>
 
-        <button 
-          class="claim-btn" 
-          :disabled="isOpening" 
+        <button
+          class="claim-btn"
+          :disabled="isOpening"
           @click="handleOpen"
         >
-          <span v-if="!isOpening" class="btn-text">⚡ ОТКРЫТЬ КЕЙС</span>
+          <span v-if="!isOpening" class="btn-text">
+            <Zap :size="16" />
+            <span>ОТКРЫТЬ КЕЙС</span>
+          </span>
           <span v-else class="btn-text opening">РАСПАКОВКА...</span>
-          <div class="btn-reflection"></div>
         </button>
 
         <p class="tap-hint">Нажмите на кнопку или на кейс</p>
@@ -80,10 +78,6 @@
 
       <!-- Role Revealed Screen -->
       <div v-else class="reveal-stage fade-scale-in">
-        <div class="confetti-sparks"></div>
-
-        <div class="card-glow-halo" :class="getRoleRarity(result.staff_role)"></div>
-
         <div class="role-card" :class="getRoleRarity(result.staff_role)">
           <div class="card-top-bar">
             <span class="org-name">AITU ESPORTS CLUB</span>
@@ -91,10 +85,10 @@
           </div>
 
           <div class="role-icon-wrapper">
-            <span class="role-emoji">{{ getRoleIcon(result.staff_role) }}</span>
+            <component :is="getRoleIconComponent(result.staff_role)" :size="32" />
           </div>
 
-          <span class="reveal-greeting">Поздравляем, {{ status.first_name }}!</span>
+          <span class="reveal-greeting">Допуск подтверждён, {{ status.first_name }}</span>
           <h2 class="role-main-title">{{ result.role_title }}</h2>
 
           <div v-if="result.discipline" class="discipline-badge">
@@ -113,7 +107,8 @@
 
         <div class="card-actions">
           <button class="action-btn primary" @click="closeWebApp">
-            ✓ ПРИНЯТЬ И ПЕРЕЙТИ В HUB
+            <Check :size="16" />
+            <span>ПРИНЯТЬ И ПЕРЕЙТИ В HUB</span>
           </button>
         </div>
       </div>
@@ -124,6 +119,22 @@
 <script setup>
 import { ref, onMounted, computed } from 'vue'
 import axios from 'axios'
+import {
+  X,
+  Shield,
+  Lock,
+  Zap,
+  Check,
+  Swords,
+  ClipboardList,
+  Smartphone,
+  Palette,
+  Mic,
+  Video,
+  MessageSquare,
+  Crown,
+  Award,
+} from 'lucide-vue-next'
 
 const loading = ref(true)
 const isOpening = ref(false)
@@ -245,21 +256,21 @@ const getRarityLabel = (role) => {
   return 'OFFICIAL STAFF'
 }
 
-const getRoleIcon = (role) => {
+const getRoleIconComponent = (role) => {
   const r = (role || '').toLowerCase()
   const map = {
-    discipline_admin: '⚔️',
-    manager: '📋',
-    smm: '📱',
-    designer: '🎨',
-    commentator: '🎙️',
-    streamer: '🎥',
-    discord_admin: '💬',
-    head_admin: '🛡️',
-    president: '👑',
-    vice_president: '🎖️',
+    discipline_admin: Swords,
+    manager: ClipboardList,
+    smm: Smartphone,
+    designer: Palette,
+    commentator: Mic,
+    streamer: Video,
+    discord_admin: MessageSquare,
+    head_admin: Shield,
+    president: Crown,
+    vice_president: Award,
   }
-  return map[r] || '⚡'
+  return map[r] || Zap
 }
 
 const formatDate = (isoString) => {
@@ -295,7 +306,7 @@ onMounted(() => {
   min-height: 100vh;
   min-height: 100dvh;
   width: 100%;
-  background: radial-gradient(circle at 50% 20%, #171d2d 0%, #090c14 70%);
+  background: radial-gradient(circle at 50% 20%, #181C24 0%, #0B0D10 70%);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -310,8 +321,8 @@ onMounted(() => {
   transform: translate(-50%, -50%);
   width: 380px;
   height: 380px;
-  background: radial-gradient(circle, rgba(239, 68, 68, 0.22) 0%, rgba(239, 68, 68, 0) 70%);
-  filter: blur(50px);
+  background: radial-gradient(circle, rgba(255, 85, 0, 0.22) 0%, rgba(255, 85, 0, 0) 70%);
+  
   pointer-events: none;
   transition: all 1s ease;
 }
@@ -319,7 +330,7 @@ onMounted(() => {
 .ambient-glow.epic-burst {
   width: 600px;
   height: 600px;
-  background: radial-gradient(circle, rgba(255, 187, 0, 0.35) 0%, rgba(239, 68, 68, 0.2) 40%, transparent 75%);
+  background: radial-gradient(circle, rgba(255, 187, 0, 0.35) 0%, rgba(255, 85, 0, 0.2) 40%, transparent 75%);
 }
 
 .tma-header {
@@ -388,8 +399,8 @@ onMounted(() => {
 .cyber-spinner {
   width: 48px;
   height: 48px;
-  border: 3px solid rgba(239, 68, 68, 0.2);
-  border-top-color: #ef4444;
+  border: 3px solid rgba(255, 85, 0, 0.2);
+  border-top-color: #FF5500;
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
   margin-bottom: 16px;
@@ -426,11 +437,11 @@ onMounted(() => {
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 2px;
-  color: #ef4444;
-  background: rgba(239, 68, 68, 0.12);
-  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: #FF5500;
+  background: rgba(255, 85, 0, 0.12);
+  border: 1px solid rgba(255, 85, 0, 0.3);
   padding: 4px 14px;
-  border-radius: 20px;
+  border-radius: 6px;
   margin-bottom: 10px;
 }
 
@@ -462,7 +473,7 @@ onMounted(() => {
 }
 
 .case-viewport:hover {
-  transform: translateY(-4px) scale(1.02);
+  transform: scale(1.02);
 }
 
 .case-box {
@@ -470,11 +481,11 @@ onMounted(() => {
   width: 170px;
   height: 140px;
   background: linear-gradient(145deg, #1f2738, #101524);
-  border-radius: 16px;
+  border-radius: 6px;
   border: 2px solid rgba(255, 255, 255, 0.14);
   box-shadow: 
     0 20px 40px rgba(0, 0, 0, 0.7),
-    0 0 30px rgba(239, 68, 68, 0.2),
+    0 0 30px rgba(255, 85, 0, 0.2),
     inset 0 1px 1px rgba(255, 255, 255, 0.3);
   display: flex;
   flex-direction: column;
@@ -498,7 +509,7 @@ onMounted(() => {
   position: absolute;
   width: 100%;
   height: 2px;
-  background: #ef4444;
+  background: #FF5500;
   top: 50%;
   opacity: 0.8;
 }
@@ -506,7 +517,7 @@ onMounted(() => {
 .lock-seal {
   width: 22px;
   height: 22px;
-  background: #ef4444;
+  background: #FF5500;
   border-radius: 50%;
   color: white;
   display: flex;
@@ -514,7 +525,7 @@ onMounted(() => {
   justify-content: center;
   font-size: 11px;
   font-weight: 900;
-  box-shadow: 0 0 10px #ef4444;
+  box-shadow: 0 0 10px #FF5500;
   z-index: 2;
 }
 
@@ -532,8 +543,8 @@ onMounted(() => {
   position: absolute;
   width: 60px;
   height: 60px;
-  background: radial-gradient(circle, rgba(239, 68, 68, 0.5) 0%, transparent 70%);
-  filter: blur(10px);
+  background: radial-gradient(circle, rgba(255, 85, 0, 0.5) 0%, transparent 70%);
+  
 }
 
 .case-insignia {
@@ -548,7 +559,7 @@ onMounted(() => {
   font-size: 9px;
   font-weight: 800;
   letter-spacing: 1.5px;
-  color: #ef4444;
+  color: #FF5500;
   margin-top: 4px;
 }
 
@@ -558,8 +569,8 @@ onMounted(() => {
   width: 190px;
   height: 40px;
   border-radius: 50%;
-  border: 2px solid rgba(239, 68, 68, 0.3);
-  box-shadow: 0 0 20px rgba(239, 68, 68, 0.3), inset 0 0 10px rgba(239, 68, 68, 0.2);
+  border: 2px solid rgba(255, 85, 0, 0.3);
+  box-shadow: 0 0 20px rgba(255, 85, 0, 0.3), inset 0 0 10px rgba(255, 85, 0, 0.2);
   transform: rotateX(65deg);
   pointer-events: none;
 }
@@ -582,16 +593,16 @@ onMounted(() => {
   position: relative;
   width: 100%;
   padding: 16px;
-  background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+  background: linear-gradient(135deg, #FF5500 0%, #EA580C 100%);
   border: none;
-  border-radius: 14px;
+  border-radius: 6px;
   color: white;
   font-weight: 800;
   font-size: 16px;
   letter-spacing: 1px;
   cursor: pointer;
   overflow: hidden;
-  box-shadow: 0 8px 24px rgba(239, 68, 68, 0.45);
+  box-shadow: 0 8px 24px rgba(255, 85, 0, 0.45);
   transition: transform 0.2s, box-shadow 0.2s;
 }
 
@@ -647,7 +658,7 @@ onMounted(() => {
 .role-card {
   width: 100%;
   background: #111624;
-  border-radius: 20px;
+  border-radius: 6px;
   padding: 24px 20px;
   border: 2px solid rgba(255, 255, 255, 0.15);
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
@@ -665,13 +676,13 @@ onMounted(() => {
 }
 
 .role-card.covert-crimson {
-  border-color: #ef4444;
-  box-shadow: 0 0 40px rgba(239, 68, 68, 0.35);
+  border-color: #FF5500;
+  box-shadow: 0 0 40px rgba(255, 85, 0, 0.35);
 }
 
 .role-card.classified-purple {
-  border-color: #a855f7;
-  box-shadow: 0 0 40px rgba(168, 85, 247, 0.35);
+  border-color: #FF5500;
+  box-shadow: 0 0 40px rgba(255, 85, 0, 0.35);
 }
 
 .card-top-bar {
@@ -745,7 +756,7 @@ onMounted(() => {
 
 .disc-value {
   font-size: 12px;
-  color: #ef4444;
+  color: #FF5500;
   font-weight: 900;
   letter-spacing: 1px;
 }
@@ -785,7 +796,7 @@ onMounted(() => {
 .action-btn {
   width: 100%;
   padding: 14px;
-  border-radius: 12px;
+  border-radius: 6px;
   font-weight: 800;
   font-size: 14px;
   letter-spacing: 0.5px;
@@ -807,8 +818,8 @@ onMounted(() => {
 }
 
 .error-banner {
-  background: rgba(239, 68, 68, 0.15);
-  border: 1px solid rgba(239, 68, 68, 0.35);
+  background: rgba(255, 85, 0, 0.15);
+  border: 1px solid rgba(255, 85, 0, 0.35);
   color: #fca5a5;
   padding: 0.75rem 1rem;
   border-radius: 10px;

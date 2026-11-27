@@ -238,9 +238,9 @@ onMounted(() => {
 }
 
 .panel {
-  background: #11141e;
+  background: #12151B;
   border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: 12px;
+  border-radius: 6px;
   overflow: hidden;
 }
 
@@ -296,8 +296,8 @@ onMounted(() => {
 }
 
 .audience-card.selected {
-  border-color: #ef4444;
-  background: rgba(239, 68, 68, 0.06);
+  border-color: #FF5500;
+  background: rgba(255, 85, 0, 0.06);
 }
 
 .aud-name {
@@ -336,7 +336,7 @@ onMounted(() => {
 
 .btn-send {
   width: 100%;
-  background: #ef4444;
+  background: #FF5500;
   border: none;
   color: #ffffff;
   font-weight: 700;
@@ -348,7 +348,7 @@ onMounted(() => {
 }
 
 .btn-send:hover:not(:disabled) {
-  background: #dc2626;
+  background: #F97316;
 }
 
 .btn-send:disabled {
@@ -366,7 +366,7 @@ onMounted(() => {
   margin: 1.5rem auto;
   width: 320px;
   background: #17212b;
-  border-radius: 18px;
+  border-radius: 6px;
   border: 2px solid rgba(255, 255, 255, 0.1);
   overflow: hidden;
   box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
@@ -448,7 +448,7 @@ onMounted(() => {
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.75);
-  backdrop-filter: blur(4px);
+
   z-index: 200;
   display: flex;
   align-items: center;
@@ -457,9 +457,9 @@ onMounted(() => {
 }
 
 .modal-card.mini {
-  background: #11141e;
+  background: #12151B;
   border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 12px;
+  border-radius: 6px;
   width: 100%;
   max-width: 440px;
   overflow: hidden;
@@ -509,7 +509,7 @@ onMounted(() => {
 }
 
 .btn-danger {
-  background: #ef4444;
+  background: #FF5500;
   border: none;
   color: #ffffff;
   font-weight: 600;

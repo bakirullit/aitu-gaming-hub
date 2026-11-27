@@ -198,9 +198,9 @@ onMounted(() => {
 }
 
 .settings-wrap {
-  background: #11141e;
+  background: #12151B;
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
+  border-radius: 6px;
   padding: 1.5rem;
 }
 
@@ -269,7 +269,7 @@ onMounted(() => {
   inset: 0;
   background-color: rgba(255, 255, 255, 0.1);
   transition: 0.2s;
-  border-radius: 24px;
+  border-radius: 6px;
 }
 
 .slider:before {
@@ -334,7 +334,7 @@ input:checked + .slider:before {
 }
 
 .btn-save {
-  background: #ef4444;
+  background: #FF5500;
   border: none;
   color: #ffffff;
   font-weight: 600;
@@ -346,7 +346,7 @@ input:checked + .slider:before {
 }
 
 .btn-save:hover:not(:disabled) {
-  background: #dc2626;
+  background: #F97316;
 }
 
 .btn-save:disabled {
@@ -375,8 +375,8 @@ input:checked + .slider:before {
 }
 
 .toast-banner.error {
-  border-color: #ef4444;
-  color: #ef4444;
+  border-color: #FF5500;
+  color: #FF5500;
 }
 
 .toast-close {

@@ -705,7 +705,7 @@ onMounted(() => {
   top: 0;
   z-index: 50;
   background: rgba(9, 10, 15, 0.85);
-  backdrop-filter: blur(12px);
+
   border-bottom: 1px solid var(--surface-border, rgba(255, 255, 255, 0.07));
 }
 
@@ -939,15 +939,15 @@ onMounted(() => {
 .btn-delete {
   font-size: 0.8rem;
   color: #f87171;
-  background: rgba(239, 68, 68, 0.08);
-  border: 1px solid rgba(239, 68, 68, 0.2);
+  background: rgba(255, 85, 0, 0.08);
+  border: 1px solid rgba(255, 85, 0, 0.2);
   padding: 0.25rem 0.6rem;
   border-radius: var(--radius-sm);
   transition: all 0.15s;
 }
 
 .btn-delete:hover {
-  background: rgba(239, 68, 68, 0.2);
+  background: rgba(255, 85, 0, 0.2);
 }
 
 .empty-state {
@@ -1120,7 +1120,7 @@ onMounted(() => {
 }
 
 .btn-primary {
-  background: var(--accent, #ef4444);
+  background: var(--accent, #FF5500);
   color: #fff;
   border: none;
   font-size: 0.82rem;
@@ -1177,8 +1177,8 @@ onMounted(() => {
 }
 
 .badge-sub.sealed {
-  background: rgba(239, 68, 68, 0.15);
-  color: #ef4444;
+  background: rgba(255, 85, 0, 0.15);
+  color: #FF5500;
 }
 
 .staff-tag {
@@ -1193,13 +1193,13 @@ onMounted(() => {
 }
 
 .disc-pill {
-  background: rgba(239, 68, 68, 0.12);
-  color: #ef4444;
+  background: rgba(255, 85, 0, 0.12);
+  color: #FF5500;
   font-size: 0.72rem;
   font-weight: 800;
   padding: 2px 7px;
   border-radius: 6px;
-  border: 1px solid rgba(239, 68, 68, 0.3);
+  border: 1px solid rgba(255, 85, 0, 0.3);
 }
 
 /* Modals */
@@ -1207,7 +1207,7 @@ onMounted(() => {
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.75);
-  backdrop-filter: blur(6px);
+
   z-index: 100;
   display: flex;
   align-items: center;
@@ -1218,7 +1218,7 @@ onMounted(() => {
 .modal-card {
   background: #111522;
   border: 1px solid var(--surface-border-hover);
-  border-radius: 16px;
+  border-radius: 6px;
   width: 100%;
   max-width: 520px;
   box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8);
@@ -1366,7 +1366,7 @@ onMounted(() => {
 
 .file-upload-box {
   border: 2px dashed var(--surface-border-hover);
-  border-radius: 12px;
+  border-radius: 6px;
   padding: 1.5rem;
   text-align: center;
   cursor: pointer;
@@ -1401,9 +1401,9 @@ onMounted(() => {
 }
 
 .import-result.has-errors {
-  background: rgba(239, 68, 68, 0.1);
-  border-color: rgba(239, 68, 68, 0.3);
-  color: #ef4444;
+  background: rgba(255, 85, 0, 0.1);
+  border-color: rgba(255, 85, 0, 0.3);
+  color: #FF5500;
 }
 
 .error-list {
@@ -1437,8 +1437,8 @@ onMounted(() => {
 }
 
 .toast-banner.error {
-  background: rgba(239, 68, 68, 0.12);
-  border: 1px solid rgba(239, 68, 68, 0.3);
+  background: rgba(255, 85, 0, 0.12);
+  border: 1px solid rgba(255, 85, 0, 0.3);
   color: #f87171;
 }
 

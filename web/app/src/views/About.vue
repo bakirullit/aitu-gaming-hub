@@ -4,168 +4,164 @@
 
     <!-- HERO SECTION -->
     <section class="about-hero">
-      <div class="about-hero-bg"></div>
       <div class="hero-container">
-        <div class="hero-badge">AITU ESPORTS ORGANIZATION</div>
+        <div class="section-kicker">AITU ESPORTS ORGANIZATION</div>
         <h1 class="hero-title">О клубе AITU Gaming Hub</h1>
         <p class="hero-sub">
-          Студенческая организация Astana IT University, объединяющая сотни геймеров, киберспортсменов, кастеров и разработчиков.
+          Студенческая организация Astana IT University. Объединяем игроков, организаторов турниров, комментаторов и разработчиков.
         </p>
       </div>
     </section>
 
-    <!-- MISSION & VISION -->
-    <section class="section mission-section">
+    <!-- STRUCTURE & INFRASTRUCTURE -->
+    <section class="section">
       <div class="section-container">
-        <div class="mission-grid">
-          <div class="mission-card">
-            <div class="mission-icon">🎯</div>
-            <h3 class="mission-title">Наша миссия</h3>
-            <p class="mission-text">
-              Создать в стенах Astana IT University комфортную соревновательную среду, где каждый студент может реализовать свой потенциал — как профессиональный игрок, организатор турниров, комментатор или спортивный аналитик.
+        <div class="overview-bento">
+          <div class="overview-card">
+            <div class="overview-head">
+              <Target :size="18" class="accent-icon" />
+              <span class="overview-kicker">ЦЕЛЬ КЛУБА</span>
+            </div>
+            <h3 class="overview-title">Соревновательная среда в кампусе</h3>
+            <p class="overview-text">
+              Регулярные LAN и онлайн-турниры для студентов AITU: от еженедельных спаррингов до университетских кубков и отборов в сборные команды.
             </p>
           </div>
 
-          <div class="mission-card">
-            <div class="mission-icon">⚡</div>
-            <h3 class="mission-title">Экосистема соревнований</h3>
-            <p class="mission-text">
-              Мы регулярно проводим внутренние факультетские спарринги, открытые воскресные лиги AITU Open, масштабные LAN-финалы в атриуме университета и отборы в сборные команды университета на республиканские первенства.
+          <div class="overview-card">
+            <div class="overview-head">
+              <Zap :size="18" class="accent-icon" />
+              <span class="overview-kicker">ФОРМАТЫ</span>
+            </div>
+            <h3 class="overview-title">Лиги и LAN-финалы</h3>
+            <p class="overview-text">
+              Факультетские кубки, открытая воскресная серия AITU Open Sunday, консольные турниры в атриуме и трансляции плей-офф.
             </p>
           </div>
 
-          <div class="mission-card">
-            <div class="mission-icon">💻</div>
-            <h3 class="mission-title">Собственные IT-продукты</h3>
-            <p class="mission-text">
-              AITU Gaming Hub разрабатывает собственную цифровую инфраструктуру: умного Telegram-бота для автоматической валидации студентов через штрихкоды и корпоративную почту, веб-платформу и выделенные игровые серверы.
+          <div class="overview-card">
+            <div class="overview-head">
+              <Cpu :size="18" class="accent-icon" />
+              <span class="overview-kicker">ИНФРАСТРУКТУРА</span>
+            </div>
+            <h3 class="overview-title">Собственная платформа</h3>
+            <p class="overview-text">
+              Telegram-бот с проверкой штрихкодов AITU и почты @astanait.edu.kz, Steam OpenID привязка, админ-консоль и сервер Minecraft SMP.
             </p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- STRUCTURE & DEPARTMENTS -->
+    <!-- DEPARTMENTS -->
     <section class="section departments-section">
       <div class="section-container">
         <div class="section-header">
-          <div class="section-tag">СТРУКТУРА ОРГАНИЗАЦИИ</div>
-          <h2 class="section-title">Как устроен наш клуб</h2>
-          <p class="section-subtitle">
-            За каждым турниром и трансляцией стоит слаженная команда студенческих комитетов.
-          </p>
+          <div class="section-kicker">СТРУКТУРА ОРГАНИЗАЦИИ</div>
+          <h2 class="section-title">Комитеты и отделы</h2>
         </div>
 
         <div class="dept-grid">
-          <!-- Dept 1 -->
           <div class="dept-card">
             <div class="dept-header">
-              <span class="dept-icon">👑</span>
+              <div class="dept-icon-box"><Crown :size="18" /></div>
               <div>
-                <h3 class="dept-name">Руководство & Координация</h3>
-                <span class="dept-tag">Executive Board</span>
+                <h3 class="dept-name">Руководство и координация</h3>
+                <span class="dept-tag">EXECUTIVE BOARD</span>
               </div>
             </div>
             <p class="dept-desc">
-              Президент, Вице-президент и Head Admin координируют стратегию развития клуба, взаимодействие со Студенческим советом, Деканатом и внешними спонсорами.
+              Президент, вице-президент и Head Admin: стратегия клуба, взаимодействие со Студенческим советом, деканатом и партнёрами.
             </p>
           </div>
 
-          <!-- Dept 2 -->
           <div class="dept-card">
             <div class="dept-header">
-              <span class="dept-icon">🏆</span>
+              <div class="dept-icon-box"><Trophy :size="18" /></div>
               <div>
                 <h3 class="dept-name">Турнирный отдел</h3>
-                <span class="dept-tag">Tournament Ops</span>
+                <span class="dept-tag">TOURNAMENT OPS</span>
               </div>
             </div>
             <p class="dept-desc">
-              Кураторы дисциплин CS2, Dota 2, Valorant, MLBB и FC24. Отвечают за сетки, регламенты соревнований, серверную часть, судейство и подтверждение результатов матчей.
+              Кураторы CS2, Dota 2, Valorant, MLBB и FC24. Сетки, регламенты, судейство и подтверждение результатов матчей.
             </p>
           </div>
 
-          <!-- Dept 3 -->
           <div class="dept-card">
             <div class="dept-header">
-              <span class="dept-icon">🎨</span>
+              <div class="dept-icon-box"><Palette :size="18" /></div>
               <div>
-                <h3 class="dept-name">Медиа & SMM</h3>
-                <span class="dept-tag">Creative Team</span>
+                <h3 class="dept-name">Медиа и SMM</h3>
+                <span class="dept-tag">CREATIVE TEAM</span>
               </div>
             </div>
             <p class="dept-desc">
-              Дизайнеры, моушн-дизайнеры, фотографы и авторы контента. Создают фирменный стиль клуба, карточки анонсов, хайлайты соревнований и ведут соцсети.
+              Дизайнеры, фотографы и редакторы: анонсы турниров, графика трансляций, хайлайты и ведение социальных сетей.
             </p>
           </div>
 
-          <!-- Dept 4 -->
           <div class="dept-card">
             <div class="dept-header">
-              <span class="dept-icon">🎙️</span>
+              <div class="dept-icon-box"><Mic :size="18" /></div>
               <div>
                 <h3 class="dept-name">Студия вещания</h3>
-                <span class="dept-tag">Broadcast & Talent</span>
+                <span class="dept-tag">BROADCAST & TALENT</span>
               </div>
             </div>
             <p class="dept-desc">
-              Комментаторы, аналитики и обсерверы. Обеспечивают студийный продакшн прямых трансляций матчей на Twitch и YouTube с оверлеями и графикой.
+              Комментаторы, аналитики и обсерверы. Продакшн прямых эфиров на Twitch и YouTube со студийными оверлеями.
             </p>
           </div>
 
-          <!-- Dept 5 -->
           <div class="dept-card">
             <div class="dept-header">
-              <span class="dept-icon">🛠️</span>
+              <div class="dept-icon-box"><Terminal :size="18" /></div>
               <div>
                 <h3 class="dept-name">Инженерный отдел</h3>
-                <span class="dept-tag">Dev & Tech Ops</span>
+                <span class="dept-tag">DEV & TECH OPS</span>
               </div>
             </div>
             <p class="dept-desc">
-              Разработчики Telegram-бота на Python/Aiogram, веб-платформы на Vue 3 и FastAPI, а также администраторы серверов Minecraft и CS2 серверов.
+              Разработка Telegram-бота (Python/aiogram), веб-платформы (FastAPI + Vue 3) и администрирование игровых серверов.
             </p>
           </div>
 
-          <!-- Dept 6 -->
           <div class="dept-card">
             <div class="dept-header">
-              <span class="dept-icon">🤝</span>
+              <div class="dept-icon-box"><LifeBuoy :size="18" /></div>
               <div>
-                <h3 class="dept-name">Комьюнити & Саппорт</h3>
-                <span class="dept-tag">Community Desk</span>
+                <h3 class="dept-name">Комьюнити и саппорт</h3>
+                <span class="dept-tag">COMMUNITY DESK</span>
               </div>
             </div>
             <p class="dept-desc">
-              Модераторы чатов, координаторы игроков и дежурные тикет-системы Helpdesk, оперативно решающие вопросы участников турниров в режиме 24/7.
+              Модераторы чатов и дежурные тикет-системы Helpdesk, решающие вопросы участников во время регистраций и матчей.
             </p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- FAQ SECTION -->
-    <section class="section faq-section">
+    <!-- FAQ -->
+    <section class="section">
       <div class="section-container">
         <div class="section-header">
-          <div class="section-tag">ЧАСТО ЗАДАВАЕМЫЕ ВОПРОСЫ</div>
-          <h2 class="section-title">Вопросы и ответы</h2>
-          <p class="section-subtitle">Всё, что нужно знать об участии в жизни клуба.</p>
+          <div class="section-kicker">FAQ</div>
+          <h2 class="section-title">Частые вопросы</h2>
         </div>
 
         <div class="faq-list">
-          <div 
-            v-for="(item, idx) in faqs" 
-            :key="idx" 
+          <div
+            v-for="(item, idx) in faqs"
+            :key="idx"
             class="faq-item"
             :class="{ open: openFaq === idx }"
             @click="toggleFaq(idx)"
           >
             <div class="faq-question">
               <span>{{ item.q }}</span>
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" class="faq-chevron">
-                <path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/>
-              </svg>
+              <ChevronDown :size="18" class="faq-chevron" />
             </div>
             <div v-show="openFaq === idx" class="faq-answer">
               <p>{{ item.a }}</p>
@@ -175,27 +171,25 @@
       </div>
     </section>
 
-    <!-- CONTACTS & CAMPUS LOCATION -->
+    <!-- CONTACTS & CAMPUS -->
     <section class="section contacts-section">
       <div class="section-container">
         <div class="contacts-card">
           <div class="contacts-info">
-            <h3 class="contacts-title">Наш кампус и локация</h3>
-            <p class="contacts-sub">
-              Мы базируемся в здании одного из самых технологичных вузов Казахстана — Astana IT University.
-            </p>
+            <div class="section-kicker">ЛОКАЦИЯ И СВЯЗЬ</div>
+            <h3 class="contacts-title">Кампус и контакты</h3>
 
             <div class="contact-details">
               <div class="contact-row">
-                <span class="contact-icon">📍</span>
+                <div class="contact-icon-box"><MapPin :size="16" /></div>
                 <div>
                   <div class="contact-head">Адрес кампуса</div>
-                  <div class="contact-val">Казахстан, г. Астана, пр. Мангилик Ел, С1 (Территория EXPO, блок AITU)</div>
+                  <div class="contact-val">г. Астана, пр. Мангилик Ел, С1 (EXPO, блок AITU)</div>
                 </div>
               </div>
 
               <div class="contact-row">
-                <span class="contact-icon">✉️</span>
+                <div class="contact-icon-box"><Mail :size="16" /></div>
                 <div>
                   <div class="contact-head">Официальный Email</div>
                   <div class="contact-val">
@@ -205,28 +199,27 @@
               </div>
 
               <div class="contact-row">
-                <span class="contact-icon">🤖</span>
+                <div class="contact-icon-box"><Send :size="16" /></div>
                 <div>
-                  <div class="contact-head">Telegram-бот поддержки</div>
+                  <div class="contact-head">Telegram-бот</div>
                   <div class="contact-val">
-                    <a href="https://t.me/aitu_gaming_bot" target="_blank">@aitu_gaming_bot</a>
+                    <a href="https://t.me/aitu_gaming_bot" target="_blank" rel="noopener noreferrer">@aitu_gaming_bot</a>
                   </div>
                 </div>
               </div>
             </div>
           </div>
 
-          <div class="contacts-side">
-            <div class="join-banner">
-              <div class="join-tag">ПРИСОЕДИНЯЙСЯ К НАМ</div>
-              <h4>Хочешь стать частью Staff?</h4>
-              <p>
-                Мы открываем набор волонтеров, дизайнеров, судей и разработчиков в начале каждого учебного семестра.
-              </p>
-              <a href="https://t.me/aitu_gaming_bot" target="_blank" class="btn-join-staff">
-                Подать заявку через бота
-              </a>
-            </div>
+          <div class="join-banner">
+            <div class="section-kicker">НАБОР В КОМАНДУ</div>
+            <h4>Хочешь стать частью Staff?</h4>
+            <p>
+              В начале каждого семестра мы открываем набор судей, дизайнеров, комментаторов и разработчиков.
+            </p>
+            <a href="https://t.me/aitu_gaming_bot" target="_blank" rel="noopener noreferrer" class="btn-join-staff">
+              <Send :size="15" />
+              <span>Подать заявку в боте</span>
+            </a>
           </div>
         </div>
       </div>
@@ -238,6 +231,21 @@
 
 <script setup>
 import { ref } from 'vue'
+import {
+  Target,
+  Zap,
+  Cpu,
+  Crown,
+  Trophy,
+  Palette,
+  Mic,
+  Terminal,
+  LifeBuoy,
+  ChevronDown,
+  MapPin,
+  Mail,
+  Send,
+} from 'lucide-vue-next'
 import Navbar from '../components/Navbar.vue'
 import Footer from '../components/Footer.vue'
 
@@ -250,23 +258,23 @@ const toggleFaq = (idx) => {
 const faqs = [
   {
     q: 'Кто может участвовать в турнирах AITU Gaming Hub?',
-    a: 'Большинство студенческих лиг ориентированы на студентов Astana IT University (бакалавриат и магистратура). При этом мы также проводим серии турниров формата Open (например, AITU Open Sunday), в которых могут принять участие сборные из других университетов и открытые любительские составы.'
+    a: 'Большинство студенческих лиг ориентированы на студентов Astana IT University (бакалавриат и магистратура). Для открытых серий (например, AITU Open Sunday) допускаются команды из других вузов и любительские составы.'
   },
   {
     q: 'Как пройти студенческую верификацию?',
-    a: 'Верификация проходит в Telegram-боте @aitu_gaming_bot: выберите пункт «Студенческая верификация», введите свой 6-значный штрихкод студента AITU и подтвердите одноразовый 6-значный код безопасности, высланный на ваш корпоративный ящик @astanait.edu.kz.'
+    a: 'В Telegram-боте @aitu_gaming_bot выберите раздел «Студенческая верификация», введите свой 6-значный штрихкод AITU и подтвердите одноразовый код с корпоративной почты @astanait.edu.kz.'
   },
   {
     q: 'Платное ли участие в турнирах клуба?',
-    a: 'Нет! Участие во всех официальных университетских соревнованиях и студенческих лигах полностью бесплатное благодаря поддержке Astana IT University и спонсоров.'
+    a: 'Нет. Участие во всех официальных университетских соревнованиях и студенческих лигах бесплатное.'
   },
   {
-    q: 'Как попасть в официальную сборную AITU по киберспорту?',
-    a: 'Сборные команды университета по CS2, Dota 2, Valorant и MLBB формируются по итогам открытых университетских отборочных и внутренних ладдеров. Лучшие игроки получают приглашение на тренировочные сборы и представляют вуз на республиканских чемпионатах.'
+    q: 'Как попасть в сборную AITU по киберспорту?',
+    a: 'Сборные по CS2, Dota 2, Valorant и MLBB формируются по итогам открытых университетских отборочных и внутренних ладдеров.'
   },
   {
     q: 'Как подключиться к серверу Minecraft?',
-    a: 'Для подключения к серверу mc.aitu-gaming.y-not-devs.com необходимо получить код в боте (@aitu_gaming_bot в разделе Minecraft) и ввести его при первом входе, либо подать заявку на добавление ника в Whitelist.'
+    a: 'Получите одноразовый код в @aitu_gaming_bot (раздел Minecraft) и введите его при входе на mc.aitu-gaming.y-not-devs.com, либо подайте заявку в Whitelist через бота.'
   }
 ]
 </script>
@@ -276,376 +284,315 @@ const faqs = [
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background-color: #0a0d14;
-  color: #f8fafc;
+  background-color: var(--bg-color);
+  color: var(--text-primary);
 }
 
-/* HERO */
 .about-hero {
-  position: relative;
-  overflow: hidden;
-  padding: 90px 24px 60px;
-  background: radial-gradient(circle at 50% 20%, #1e1428 0%, #0a0d14 70%);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  text-align: center;
+  padding: 56px 24px 44px;
+  background: var(--surface-bg);
+  border-bottom: 1px solid var(--surface-border);
 }
 
-.about-hero-bg {
-  position: absolute;
-  top: -100px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 600px;
-  height: 400px;
-  background: radial-gradient(circle, rgba(239, 68, 68, 0.25) 0%, transparent 70%);
-  filter: blur(80px);
-  pointer-events: none;
-}
-
-.hero-container {
-  max-width: 860px;
-  margin: 0 auto;
-  position: relative;
-  z-index: 10;
-}
-
-.hero-badge {
-  display: inline-block;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 1.5px;
-  color: #ef4444;
-  background: rgba(239, 68, 68, 0.1);
-  border: 1px solid rgba(239, 68, 68, 0.3);
-  padding: 5px 12px;
-  border-radius: 20px;
-  margin-bottom: 18px;
-}
-
-.hero-title {
-  font-size: 46px;
-  font-weight: 900;
-  letter-spacing: -1px;
-  color: #ffffff;
-  margin-bottom: 16px;
-}
-
-.hero-sub {
-  font-size: 17px;
-  color: #94a3b8;
-  line-height: 1.6;
-}
-
-/* SECTIONS */
-.section {
-  padding: 80px 24px;
-}
-
+.hero-container,
 .section-container {
   max-width: 1280px;
   margin: 0 auto;
 }
 
-.section-header {
-  text-align: center;
-  max-width: 680px;
-  margin: 0 auto 50px;
-}
-
-.section-tag {
-  font-size: 11.5px;
+.hero-title {
+  font-size: clamp(26px, 3.6vw, 40px);
   font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 1.5px;
-  color: #ef4444;
-  margin-bottom: 10px;
+  margin: 10px 0 14px;
 }
 
-.section-title {
-  font-size: 34px;
-  font-weight: 800;
-  color: #ffffff;
-  margin-bottom: 12px;
-  letter-spacing: -0.5px;
-}
-
-.section-subtitle {
+.hero-sub {
   font-size: 15px;
-  color: #94a3b8;
+  color: var(--text-secondary);
+  max-width: 680px;
   line-height: 1.6;
 }
 
-/* MISSION CARDS */
-.mission-grid {
+.section {
+  padding: 48px 24px;
+}
+
+.departments-section,
+.contacts-section {
+  background: var(--surface-bg);
+  border-top: 1px solid var(--surface-border);
+  border-bottom: 1px solid var(--surface-border);
+}
+
+.section-header {
+  margin-bottom: 24px;
+}
+
+.section-title {
+  font-size: 22px;
+  font-weight: 700;
+  margin-top: 6px;
+}
+
+.overview-bento {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: 24px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
 }
 
-.mission-card {
-  background: rgba(16, 20, 31, 0.7);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 20px;
-  padding: 36px 30px;
-  transition: all 0.25s;
+.overview-card {
+  background: var(--surface-bg);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
-.mission-card:hover {
-  transform: translateY(-3px);
-  border-color: rgba(239, 68, 68, 0.3);
-  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+.overview-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
-.mission-icon {
-  font-size: 36px;
-  margin-bottom: 18px;
+.accent-icon {
+  color: var(--accent);
 }
 
-.mission-title {
-  font-size: 20px;
-  font-weight: 800;
-  color: #ffffff;
-  margin-bottom: 12px;
+.overview-kicker {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
 }
 
-.mission-text {
-  font-size: 14.5px;
-  line-height: 1.65;
-  color: #94a3b8;
+.overview-title {
+  font-size: 16px;
+  font-weight: 700;
 }
 
-/* DEPARTMENTS */
+.overview-text {
+  font-size: 13.5px;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
 .dept-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-  gap: 24px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
 }
 
 .dept-card {
-  background: rgba(16, 20, 31, 0.7);
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: 18px;
-  padding: 30px;
-  transition: all 0.25s;
+  background: var(--bg-color);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: border-color 150ms ease;
 }
 
 .dept-card:hover {
-  transform: translateY(-3px);
-  border-color: rgba(255, 255, 255, 0.15);
+  border-color: var(--accent-border);
 }
 
 .dept-header {
   display: flex;
   align-items: center;
-  gap: 16px;
-  margin-bottom: 16px;
+  gap: 12px;
 }
 
-.dept-icon {
-  font-size: 28px;
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.04);
+.dept-icon-box {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-subtle);
+  border: 1px solid var(--accent-border);
+  color: var(--accent);
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  flex-shrink: 0;
 }
 
 .dept-name {
-  font-size: 17px;
-  font-weight: 800;
-  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
 }
 
 .dept-tag {
-  font-size: 11px;
-  font-weight: 700;
-  color: #ef4444;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-muted);
+  letter-spacing: 0.08em;
 }
 
 .dept-desc {
-  font-size: 14px;
-  line-height: 1.6;
-  color: #94a3b8;
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.55;
 }
 
-/* FAQ */
 .faq-list {
-  max-width: 820px;
-  margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 8px;
+  max-width: 900px;
 }
 
 .faq-item {
-  background: rgba(16, 20, 31, 0.8);
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: 14px;
-  overflow: hidden;
+  background: var(--surface-bg);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-md);
+  padding: 16px 20px;
   cursor: pointer;
-  transition: all 0.2s;
-}
-
-.faq-item:hover {
-  border-color: rgba(255, 255, 255, 0.15);
+  transition: border-color 150ms ease;
 }
 
 .faq-item.open {
-  border-color: rgba(239, 68, 68, 0.35);
-  background: rgba(18, 23, 36, 0.95);
+  border-color: var(--accent-border);
 }
 
 .faq-question {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 20px 24px;
-  font-size: 16px;
-  font-weight: 700;
-  color: #ffffff;
+  gap: 16px;
+  font-size: 14.5px;
+  font-weight: 600;
 }
 
 .faq-chevron {
-  transition: transform 0.25s ease;
-  color: #94a3b8;
+  color: var(--text-muted);
   flex-shrink: 0;
+  transition: transform 150ms ease;
 }
 
 .faq-item.open .faq-chevron {
   transform: rotate(180deg);
-  color: #ef4444;
+  color: var(--accent);
 }
 
 .faq-answer {
-  padding: 0 24px 20px;
-  font-size: 14.5px;
-  line-height: 1.65;
-  color: #94a3b8;
-  border-top: 1px solid rgba(255, 255, 255, 0.04);
-  padding-top: 14px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--surface-border);
+  font-size: 13.5px;
+  color: var(--text-secondary);
+  line-height: 1.6;
 }
 
-/* CONTACTS */
 .contacts-card {
-  background: linear-gradient(135deg, rgba(20, 26, 42, 0.9) 0%, rgba(13, 17, 28, 0.95) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 24px;
-  padding: 48px;
   display: grid;
-  grid-template-columns: 1.4fr 1fr;
-  gap: 40px;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 24px;
+  background: var(--bg-color);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-md);
+  padding: 28px;
 }
 
 .contacts-title {
-  font-size: 26px;
-  font-weight: 800;
-  color: #ffffff;
-  margin-bottom: 8px;
-}
-
-.contacts-sub {
-  font-size: 14px;
-  color: #94a3b8;
-  margin-bottom: 30px;
+  font-size: 20px;
+  font-weight: 700;
+  margin: 6px 0 18px;
 }
 
 .contact-details {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 14px;
 }
 
 .contact-row {
   display: flex;
-  align-items: flex-start;
-  gap: 14px;
+  align-items: center;
+  gap: 12px;
 }
 
-.contact-icon {
-  font-size: 20px;
+.contact-icon-box {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-bg);
+  border: 1px solid var(--surface-border);
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
 .contact-head {
-  font-size: 12px;
+  font-family: var(--font-mono);
+  font-size: 10px;
   text-transform: uppercase;
-  font-weight: 700;
-  color: #ef4444;
-  margin-bottom: 2px;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
 }
 
 .contact-val {
-  font-size: 14px;
-  color: #e2e8f0;
+  font-size: 13.5px;
+  color: var(--text-primary);
 }
 
 .contact-val a {
-  color: #38bdf8;
-  text-decoration: underline;
+  color: var(--accent);
 }
 
-/* JOIN STAFF CARD */
 .join-banner {
-  background: rgba(10, 14, 24, 0.7);
-  border: 1px dashed rgba(239, 68, 68, 0.35);
-  border-radius: 18px;
-  padding: 32px;
-  text-align: center;
-  height: 100%;
+  background: var(--surface-bg);
+  border: 1px solid var(--surface-border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-md);
+  padding: 22px;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  align-items: center;
-  gap: 14px;
-}
-
-.join-tag {
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 1px;
-  color: #ef4444;
+  gap: 10px;
 }
 
 .join-banner h4 {
-  font-size: 20px;
-  font-weight: 800;
-  color: #ffffff;
+  font-size: 17px;
+  font-weight: 700;
 }
 
 .join-banner p {
-  font-size: 13.5px;
-  color: #94a3b8;
+  font-size: 13px;
+  color: var(--text-secondary);
   line-height: 1.55;
 }
 
 .btn-join-staff {
-  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 6px;
+  background: var(--accent);
   color: #ffffff;
-  padding: 12px 24px;
-  border-radius: 10px;
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 700;
-  text-decoration: none;
-  transition: all 0.2s;
-  box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  width: fit-content;
+  transition: background 150ms ease;
 }
 
 .btn-join-staff:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(239, 68, 68, 0.45);
+  background: var(--accent-hover);
 }
 
-@media (max-width: 900px) {
-  .hero-title {
-    font-size: 34px;
-  }
+@media (max-width: 960px) {
+  .overview-bento,
+  .dept-grid,
   .contacts-card {
     grid-template-columns: 1fr;
-    padding: 32px 20px;
   }
 }
 </style>

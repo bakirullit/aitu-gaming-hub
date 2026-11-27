@@ -50,9 +50,9 @@
 
     <!-- Mobile Legends (MLBB) Official Crown/M Logo -->
     <svg v-else-if="slug === 'MLBB'" :width="size" :height="size" viewBox="0 0 32 32" fill="none">
-      <rect width="32" height="32" rx="6" fill="#1c1626"/>
+      <rect width="32" height="32" rx="4" fill="#181C24"/>
       <!-- MLBB M Shield -->
-      <path d="M16 6l9 5v8c0 5-4 8.5-9 10-5-1.5-9-5-9-10v-8l9-5z" fill="#a855f7"/>
+      <path d="M16 6l9 5v8c0 5-4 8.5-9 10-5-1.5-9-5-9-10v-8l9-5z" fill="#FF5500"/>
       <path d="M11 12l5 4 5-4v8l-5-2-5 2v-8z" fill="#fbbf24"/>
       <circle cx="16" cy="10" r="1.5" fill="#ffffff"/>
     </svg>

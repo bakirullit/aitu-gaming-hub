@@ -384,8 +384,8 @@ onMounted(() => {
 }
 
 .tab-pill.active {
-  background: rgba(239, 68, 68, 0.15);
-  border-color: rgba(239, 68, 68, 0.35);
+  background: rgba(255, 85, 0, 0.15);
+  border-color: rgba(255, 85, 0, 0.35);
   color: #ffffff;
   font-weight: 600;
 }
@@ -397,7 +397,7 @@ onMounted(() => {
 }
 
 .search-input {
-  background: #11141e;
+  background: #12151B;
   border: 1px solid rgba(255, 255, 255, 0.1);
   color: #f1f5f9;
   font-size: 0.82rem;
@@ -417,7 +417,7 @@ onMounted(() => {
 }
 
 .table-container {
-  background: #11141e;
+  background: #12151B;
   border: 1px solid rgba(255, 255, 255, 0.07);
   border-radius: 10px;
   overflow: hidden;
@@ -449,7 +449,7 @@ onMounted(() => {
 }
 
 .row-open {
-  background: rgba(239, 68, 68, 0.02);
+  background: rgba(255, 85, 0, 0.02);
 }
 
 .mono {
@@ -492,8 +492,8 @@ onMounted(() => {
 }
 
 .status-chip.open {
-  background: rgba(239, 68, 68, 0.15);
-  color: #ef4444;
+  background: rgba(255, 85, 0, 0.15);
+  color: #FF5500;
 }
 
 .status-chip.in_progress {
@@ -572,7 +572,7 @@ onMounted(() => {
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.75);
-  backdrop-filter: blur(4px);
+
   z-index: 200;
   display: flex;
   align-items: center;
@@ -581,9 +581,9 @@ onMounted(() => {
 }
 
 .modal-card.wide {
-  background: #11141e;
+  background: #12151B;
   border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 12px;
+  border-radius: 6px;
   width: 100%;
   max-width: 640px;
   overflow: hidden;
@@ -670,8 +670,8 @@ onMounted(() => {
 }
 
 .status-btn.active {
-  background: rgba(239, 68, 68, 0.2);
-  border-color: #ef4444;
+  background: rgba(255, 85, 0, 0.2);
+  border-color: #FF5500;
   color: #ffffff;
   font-weight: 600;
 }
@@ -715,7 +715,7 @@ onMounted(() => {
 }
 
 .btn-reply {
-  background: #ef4444;
+  background: #FF5500;
   border: none;
   color: #ffffff;
   font-weight: 600;
@@ -727,7 +727,7 @@ onMounted(() => {
 }
 
 .btn-reply:hover:not(:disabled) {
-  background: #dc2626;
+  background: #F97316;
 }
 
 .btn-reply:disabled {

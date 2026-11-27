@@ -1,32 +1,36 @@
 :root {
-  --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", "Helvetica Neue", sans-serif;
-  --bg-color: #0a0d14;
-  --surface-bg: #10141f;
-  --surface-hover: #161c2b;
+  --font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Unbounded", "Inter", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --bg-color: #0B0D10;
+  --surface-bg: #12151B;
+  --surface-hover: #181C24;
+  --surface-elevated: #1E232D;
   --surface-border: rgba(255, 255, 255, 0.08);
   --surface-border-hover: rgba(255, 255, 255, 0.16);
 
-  --text-primary: #f8fafc;
-  --text-secondary: #94a3b8;
-  --text-muted: #64748b;
+  --text-primary: #F4F5F7;
+  --text-secondary: #9CA3AF;
+  --text-muted: #6B7280;
 
-  /* Red Esports Accent Theme */
-  --accent: #ef4444;
-  --accent-hover: #dc2626;
-  --accent-subtle: rgba(239, 68, 68, 0.12);
-  --accent-border: rgba(239, 68, 68, 0.35);
-  --accent-glow: rgba(239, 68, 68, 0.25);
+  /* Tactical Esports Orange Accent */
+  --accent: #FF5500;
+  --accent-hover: #F97316;
+  --accent-subtle: rgba(255, 85, 0, 0.12);
+  --accent-border: rgba(255, 85, 0, 0.35);
+  --accent-glow: rgba(255, 85, 0, 0.16);
 
-  --success: #10b981;
+  --success: #10B981;
   --success-subtle: rgba(16, 185, 129, 0.12);
-  --warning: #f59e0b;
+  --warning: #F59E0B;
   --warning-subtle: rgba(245, 158, 11, 0.12);
-  --danger: #ef4444;
+  --danger: #EF4444;
   --danger-subtle: rgba(239, 68, 68, 0.12);
 
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
 
   /* Safe Area insets for Telegram Web App / Mobile notches */
   --sat: env(safe-area-inset-top, 0px);
@@ -73,6 +77,14 @@ body {
   flex-direction: column;
 }
 
+h1, h2, .font-display {
+  font-family: var(--font-display);
+}
+
+code, pre, .font-mono {
+  font-family: var(--font-mono);
+}
+
 button {
   font-family: inherit;
   cursor: pointer;
@@ -88,7 +100,6 @@ textarea {
   font-family: inherit;
   outline: none;
   font-size: 16px;
-  /* Prevents auto-zoom on iOS Safari when tapping inputs */
 }
 
 a {
@@ -96,14 +107,24 @@ a {
   text-decoration: none;
 }
 
-/* Base minimal surface */
-.glass-panel {
+/* Base tactical surface */
+.glass-panel,
+.tactical-panel {
   background: var(--surface-bg);
   border: 1px solid var(--surface-border);
   border-radius: var(--radius-lg);
 }
 
-/* Minimalist scrollbars */
+.section-kicker {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+}
+
+/* Crisp scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -114,8 +135,8 @@ a {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.12);
-  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
@@ -133,12 +154,11 @@ a {
   display: none;
 }
 
-/* Smooth modal backdrops */
+/* Modal backdrops */
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.75);
-  backdrop-filter: blur(4px);
+  background: rgba(5, 7, 10, 0.82);
   display: flex;
   align-items: center;
   justify-content: center;

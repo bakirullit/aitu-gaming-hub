@@ -425,7 +425,7 @@ const logout = () => {
 <style scoped>
 .tournament-hub-page {
   min-height: 100vh;
-  background-color: var(--bg-color, #0a0d14);
+  background-color: var(--bg-color, #0B0D10);
   color: var(--text-primary, #f8fafc);
   padding-bottom: 5rem;
 }
@@ -436,7 +436,7 @@ const logout = () => {
   top: 0;
   z-index: 50;
   background: rgba(10, 13, 20, 0.95);
-  backdrop-filter: blur(14px);
+
   border-bottom: 1px solid var(--surface-border, rgba(255, 255, 255, 0.08));
 }
 
@@ -472,9 +472,9 @@ const logout = () => {
 .logo-pill {
   font-size: 0.72rem;
   font-weight: 600;
-  color: var(--accent, #ef4444);
-  background: var(--accent-subtle, rgba(239, 68, 68, 0.12));
-  border: 1px solid var(--accent-border, rgba(239, 68, 68, 0.35));
+  color: var(--accent, #FF5500);
+  background: var(--accent-subtle, rgba(255, 85, 0, 0.12));
+  border: 1px solid var(--accent-border, rgba(255, 85, 0, 0.35));
   padding: 0.1rem 0.5rem;
   border-radius: 9999px;
 }
@@ -538,7 +538,7 @@ const logout = () => {
 }
 
 .text-danger {
-  color: var(--danger, #ef4444) !important;
+  color: var(--danger, #FF5500) !important;
 }
 
 /* Page Container */
@@ -587,7 +587,7 @@ const logout = () => {
   position: relative;
   background: linear-gradient(135deg, rgba(26, 32, 44, 0.85) 0%, rgba(15, 20, 30, 0.95) 100%);
   border: 1px solid rgba(245, 158, 11, 0.25);
-  border-radius: 16px;
+  border-radius: 6px;
   padding: 2.25rem;
   overflow: hidden;
   box-shadow: 0 12px 35px -8px rgba(0, 0, 0, 0.6), 0 0 30px rgba(245, 158, 11, 0.06);
@@ -599,9 +599,9 @@ const logout = () => {
   right: -60px;
   width: 320px;
   height: 320px;
-  background: radial-gradient(circle, rgba(245, 158, 11, 0.18) 0%, rgba(239, 68, 68, 0.08) 50%, transparent 70%);
+  background: radial-gradient(circle, rgba(245, 158, 11, 0.18) 0%, rgba(255, 85, 0, 0.08) 50%, transparent 70%);
   pointer-events: none;
-  filter: blur(40px);
+  
 }
 
 .hero-content {
@@ -687,14 +687,14 @@ const logout = () => {
   align-items: center;
   gap: 0.65rem;
   padding: 0.65rem 1.2rem;
-  border-radius: 12px;
+  border-radius: 6px;
   font-size: 0.92rem;
   font-weight: 600;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .stage-badge:hover {
-  transform: translateY(-1px);
+  transform: none;
 }
 
 .live-stage {
@@ -729,10 +729,10 @@ const logout = () => {
 }
 
 .upcoming-stage {
-  background: linear-gradient(135deg, rgba(239, 68, 68, 0.16) 0%, rgba(239, 68, 68, 0.06) 100%);
-  border: 1px solid rgba(239, 68, 68, 0.4);
+  background: linear-gradient(135deg, rgba(255, 85, 0, 0.16) 0%, rgba(255, 85, 0, 0.06) 100%);
+  border: 1px solid rgba(255, 85, 0, 0.4);
   color: #f87171;
-  box-shadow: 0 0 16px rgba(239, 68, 68, 0.12);
+  box-shadow: 0 0 16px rgba(255, 85, 0, 0.12);
 }
 
 .completed-stage {
@@ -798,20 +798,20 @@ const logout = () => {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  background: linear-gradient(135deg, #FF5500 0%, #F97316 100%);
   color: #fff;
   font-size: 0.9rem;
   font-weight: 600;
   padding: 0.65rem 1.25rem;
   border-radius: 8px;
   transition: all 0.2s ease;
-  box-shadow: 0 4px 14px rgba(239, 68, 68, 0.35);
+  box-shadow: 0 4px 14px rgba(255, 85, 0, 0.35);
 }
 
 .btn-primary-action:hover {
-  background: linear-gradient(135deg, #f87171 0%, #ef4444 100%);
-  transform: translateY(-1px);
-  box-shadow: 0 6px 18px rgba(239, 68, 68, 0.5);
+  background: linear-gradient(135deg, #f87171 0%, #FF5500 100%);
+  transform: none;
+  box-shadow: 0 6px 18px rgba(255, 85, 0, 0.5);
 }
 
 .btn-secondary-action {
@@ -856,9 +856,9 @@ const logout = () => {
 
 /* Sections */
 .section-card {
-  background: var(--surface-bg, #10141f);
+  background: var(--surface-bg, #12151B);
   border: 1px solid var(--surface-border, rgba(255, 255, 255, 0.08));
-  border-radius: 16px;
+  border-radius: 6px;
   padding: 2rem;
   display: flex;
   flex-direction: column;
@@ -917,7 +917,7 @@ const logout = () => {
 
 .stage-card {
   background: rgba(16, 20, 31, 0.7);
-  border-radius: 14px;
+  border-radius: 6px;
   padding: 1.5rem;
   display: flex;
   flex-direction: column;
@@ -927,7 +927,7 @@ const logout = () => {
 }
 
 .stage-card:hover {
-  transform: translateY(-2px);
+  transform: none;
 }
 
 .stage-active {
@@ -937,9 +937,9 @@ const logout = () => {
 }
 
 .stage-upcoming {
-  border-color: rgba(239, 68, 68, 0.35);
-  background: linear-gradient(180deg, rgba(239, 68, 68, 0.05) 0%, rgba(16, 20, 31, 0.9) 100%);
-  box-shadow: 0 4px 20px -2px rgba(239, 68, 68, 0.1);
+  border-color: rgba(255, 85, 0, 0.35);
+  background: linear-gradient(180deg, rgba(255, 85, 0, 0.05) 0%, rgba(16, 20, 31, 0.9) 100%);
+  box-shadow: 0 4px 20px -2px rgba(255, 85, 0, 0.1);
 }
 
 .stage-completed {
@@ -957,7 +957,7 @@ const logout = () => {
 .stage-num-badge {
   width: 42px;
   height: 42px;
-  border-radius: 12px;
+  border-radius: 6px;
   background: rgba(16, 185, 129, 0.15);
   border: 1px solid rgba(16, 185, 129, 0.4);
   color: #34d399;
@@ -970,8 +970,8 @@ const logout = () => {
 }
 
 .offline-badge {
-  background: rgba(239, 68, 68, 0.15);
-  border-color: rgba(239, 68, 68, 0.4);
+  background: rgba(255, 85, 0, 0.15);
+  border-color: rgba(255, 85, 0, 0.4);
   color: #f87171;
 }
 
@@ -1073,9 +1073,9 @@ const logout = () => {
 }
 
 .upcoming-footer {
-  background: rgba(239, 68, 68, 0.1);
+  background: rgba(255, 85, 0, 0.1);
   color: #fca5a5;
-  border: 1px solid rgba(239, 68, 68, 0.2);
+  border: 1px solid rgba(255, 85, 0, 0.2);
 }
 
 .completed-footer {
@@ -1132,7 +1132,7 @@ const logout = () => {
 
 .challonge-embed-container {
   width: 100%;
-  border-radius: 14px;
+  border-radius: 6px;
   overflow: hidden;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
   border: 1px solid rgba(255, 255, 255, 0.1);
@@ -1155,7 +1155,7 @@ const logout = () => {
   background: linear-gradient(135deg, rgba(245, 158, 11, 0.12) 0%, rgba(245, 158, 11, 0.04) 100%);
   border: 1px solid rgba(245, 158, 11, 0.35);
   padding: 1.15rem 1.4rem;
-  border-radius: 12px;
+  border-radius: 6px;
   color: #fef3c7;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
 }
@@ -1193,7 +1193,7 @@ const logout = () => {
 .rule-card {
   background: rgba(16, 20, 31, 0.6);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
+  border-radius: 6px;
   padding: 1.5rem;
   display: flex;
   flex-direction: column;
@@ -1291,9 +1291,9 @@ const logout = () => {
 
 /* Footer CTA Card */
 .footer-cta-card {
-  background: linear-gradient(135deg, rgba(239, 68, 68, 0.12) 0%, rgba(16, 20, 31, 0.9) 100%);
-  border: 1px solid rgba(239, 68, 68, 0.3);
-  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(255, 85, 0, 0.12) 0%, rgba(16, 20, 31, 0.9) 100%);
+  border: 1px solid rgba(255, 85, 0, 0.3);
+  border-radius: 6px;
   padding: 2rem 2.25rem;
   display: flex;
   align-items: center;

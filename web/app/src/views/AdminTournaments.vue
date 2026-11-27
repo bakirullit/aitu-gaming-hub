@@ -431,8 +431,8 @@ onMounted(() => {
 }
 
 .tab-pill.active {
-  background: rgba(239, 68, 68, 0.15);
-  border-color: rgba(239, 68, 68, 0.35);
+  background: rgba(255, 85, 0, 0.15);
+  border-color: rgba(255, 85, 0, 0.35);
   color: #ffffff;
   font-weight: 600;
 }
@@ -457,7 +457,7 @@ onMounted(() => {
 }
 
 .search-input {
-  background: #11141e;
+  background: #12151B;
   border: 1px solid rgba(255, 255, 255, 0.1);
   color: #f1f5f9;
   font-size: 0.82rem;
@@ -467,7 +467,7 @@ onMounted(() => {
 }
 
 .btn-primary {
-  background: #ef4444;
+  background: #FF5500;
   border: none;
   color: #ffffff;
   font-weight: 600;
@@ -479,11 +479,11 @@ onMounted(() => {
 }
 
 .btn-primary:hover {
-  background: #dc2626;
+  background: #F97316;
 }
 
 .table-container {
-  background: #11141e;
+  background: #12151B;
   border: 1px solid rgba(255, 255, 255, 0.07);
   border-radius: 10px;
   overflow: hidden;
@@ -538,8 +538,8 @@ onMounted(() => {
 .discipline-tag {
   font-size: 0.75rem;
   font-weight: 700;
-  color: #ef4444;
-  background: rgba(239, 68, 68, 0.1);
+  color: #FF5500;
+  background: rgba(255, 85, 0, 0.1);
   padding: 0.15rem 0.5rem;
   border-radius: 4px;
 }
@@ -581,8 +581,8 @@ onMounted(() => {
 }
 
 .status-chip.rejected, .status-chip.cancelled {
-  background: rgba(239, 68, 68, 0.15);
-  color: #ef4444;
+  background: rgba(255, 85, 0, 0.15);
+  color: #FF5500;
 }
 
 .action-buttons {
@@ -601,9 +601,9 @@ onMounted(() => {
 }
 
 .btn-reject {
-  background: rgba(239, 68, 68, 0.15);
-  border: 1px solid rgba(239, 68, 68, 0.3);
-  color: #ef4444;
+  background: rgba(255, 85, 0, 0.15);
+  border: 1px solid rgba(255, 85, 0, 0.3);
+  color: #FF5500;
   font-size: 0.74rem;
   padding: 0.3rem 0.6rem;
   border-radius: 4px;
@@ -620,8 +620,8 @@ onMounted(() => {
 }
 
 .btn-delete:hover {
-  color: #ef4444;
-  border-color: rgba(239, 68, 68, 0.3);
+  color: #FF5500;
+  border-color: rgba(255, 85, 0, 0.3);
 }
 
 .text-right {
@@ -669,7 +669,7 @@ onMounted(() => {
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.75);
-  backdrop-filter: blur(4px);
+
   z-index: 200;
   display: flex;
   align-items: center;
@@ -678,9 +678,9 @@ onMounted(() => {
 }
 
 .modal-card {
-  background: #11141e;
+  background: #12151B;
   border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 12px;
+  border-radius: 6px;
   width: 100%;
   max-width: 520px;
   overflow: hidden;
@@ -768,7 +768,7 @@ onMounted(() => {
 }
 
 .btn-submit {
-  background: #ef4444;
+  background: #FF5500;
   border: none;
   color: #ffffff;
   font-weight: 600;
@@ -778,7 +778,7 @@ onMounted(() => {
 }
 
 .btn-danger {
-  background: #dc2626;
+  background: #F97316;
   border: none;
   color: #ffffff;
   font-weight: 600;
@@ -810,8 +810,8 @@ onMounted(() => {
 }
 
 .toast-banner.error {
-  border-color: #ef4444;
-  color: #ef4444;
+  border-color: #FF5500;
+  color: #FF5500;
 }
 
 .toast-close {

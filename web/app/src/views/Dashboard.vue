@@ -10,7 +10,8 @@
           <p class="page-subtitle">Обзор метрик, турниров, игроков и активности платформы</p>
         </div>
         <button @click="fetchData" class="btn-refresh" :disabled="loading">
-          <span :class="{ 'spin-icon': loading }">🔄</span> Обновить
+          <RefreshCw :size="14" :class="{ 'spin-icon': loading }" />
+          <span>Обновить</span>
         </button>
       </div>
 
@@ -23,32 +24,32 @@
         <!-- KPI Cards Grid -->
         <div class="kpi-grid">
           <div class="kpi-card">
-            <div class="kpi-icon">👥</div>
+            <div class="kpi-icon"><Users :size="18" /></div>
             <div class="kpi-data">
               <span class="kpi-label">Всего участников</span>
-              <span class="kpi-value">{{ stats.metrics?.total_users || 0 }}</span>
+              <span class="kpi-value font-mono">{{ stats.metrics?.total_users || 0 }}</span>
               <span class="kpi-sub">
-                🎓 {{ stats.metrics?.verified_students || 0 }} студентов / 👤 {{ stats.metrics?.guests || 0 }} гостей
+                {{ stats.metrics?.verified_students || 0 }} студентов / {{ stats.metrics?.guests || 0 }} гостей
               </span>
             </div>
           </div>
 
           <div class="kpi-card highlight-red">
-            <div class="kpi-icon">🏆</div>
+            <div class="kpi-icon"><Trophy :size="18" /></div>
             <div class="kpi-data">
               <span class="kpi-label">Турниры</span>
-              <span class="kpi-value">{{ stats.metrics?.total_tournaments || 0 }}</span>
+              <span class="kpi-value font-mono">{{ stats.metrics?.total_tournaments || 0 }}</span>
               <span class="kpi-sub">
-                ⏳ <strong class="text-warning">{{ stats.metrics?.pending_tournaments || 0 }} на модерации</strong> / 📅 {{ stats.metrics?.upcoming_tournaments || 0 }} активных
+                <strong class="text-warning">{{ stats.metrics?.pending_tournaments || 0 }} на модерации</strong> / {{ stats.metrics?.upcoming_tournaments || 0 }} активных
               </span>
             </div>
           </div>
 
           <div class="kpi-card">
-            <div class="kpi-icon">🎫</div>
+            <div class="kpi-icon"><LifeBuoy :size="18" /></div>
             <div class="kpi-data">
               <span class="kpi-label">Тикеты поддержки</span>
-              <span class="kpi-value">{{ stats.metrics?.open_tickets || 0 }}</span>
+              <span class="kpi-value font-mono">{{ stats.metrics?.open_tickets || 0 }}</span>
               <span class="kpi-sub">
                 В работе: {{ stats.metrics?.in_progress_tickets || 0 }}
               </span>
@@ -56,12 +57,12 @@
           </div>
 
           <div class="kpi-card">
-            <div class="kpi-icon">⛏️</div>
+            <div class="kpi-icon"><Server :size="18" /></div>
             <div class="kpi-data">
               <span class="kpi-label">Minecraft Сервер</span>
-              <span class="kpi-value">{{ stats.metrics?.mc_whitelist || 0 }}</span>
+              <span class="kpi-value font-mono">{{ stats.metrics?.mc_whitelist || 0 }}</span>
               <span class="kpi-sub">
-                Игроков в вайтлисте / {{ stats.metrics?.mc_sessions || 0 }} активных сессий
+                В вайтлисте / {{ stats.metrics?.mc_sessions || 0 }} сессий
               </span>
             </div>
           </div>
@@ -70,19 +71,19 @@
         <!-- Quick Action Nav Shortcuts -->
         <div class="quick-actions-bar">
           <router-link to="/admin/tournaments" class="action-chip red">
-            🏆 Модерация турниров ({{ stats.metrics?.pending_tournaments || 0 }})
+            <Trophy :size="14" /> Модерация турниров ({{ stats.metrics?.pending_tournaments || 0 }})
           </router-link>
           <router-link to="/admin/helpdesk" class="action-chip blue">
-            🎫 Открытые тикеты ({{ stats.metrics?.open_tickets || 0 }})
+            <LifeBuoy :size="14" /> Открытые тикеты ({{ stats.metrics?.open_tickets || 0 }})
           </router-link>
           <router-link to="/admin/minecraft" class="action-chip green">
-            ⛏️ Вайтлист Minecraft
+            <Server :size="14" /> Вайтлист Minecraft
           </router-link>
           <router-link to="/admin/broadcast" class="action-chip purple">
-            📢 Отправить рассылку
+            <Megaphone :size="14" /> Отправить рассылку
           </router-link>
           <router-link to="/admin/lootbox" class="action-chip gold">
-            🎁 Контроль Mystery Box
+            <Package :size="14" /> Контроль Mystery Box
           </router-link>
         </div>
 
@@ -91,7 +92,7 @@
           <!-- Left: Registration Timeline -->
           <div class="panel">
             <div class="panel-header">
-              <h3>📈 Динамика регистраций (за 7 дней)</h3>
+              <h3>Динамика регистраций (7 дней)</h3>
             </div>
             <div class="timeline-container">
               <div v-if="stats.timeline?.length > 0" class="bar-chart">
@@ -113,7 +114,7 @@
           <!-- Right: Recent Activities Feed -->
           <div class="panel">
             <div class="panel-header">
-              <h3>⚡ Последние события платформы</h3>
+              <h3>Последние события платформы</h3>
             </div>
             <div class="activities-list">
               <div 
@@ -122,9 +123,9 @@
                 class="activity-item"
               >
                 <div class="activity-icon" :class="act.type">
-                  <span v-if="act.type === 'user_registered'">👤</span>
-                  <span v-else-if="act.type === 'ticket_opened'">🎫</span>
-                  <span v-else>🏆</span>
+                  <UserPlus v-if="act.type === 'user_registered'" :size="15" />
+                  <LifeBuoy v-else-if="act.type === 'ticket_opened'" :size="15" />
+                  <Trophy v-else :size="15" />
                 </div>
                 <div class="activity-content">
                   <span class="activity-title">{{ act.title }}</span>
@@ -145,6 +146,7 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
+import { RefreshCw, Users, Trophy, LifeBuoy, Server, Megaphone, Package, UserPlus } from 'lucide-vue-next'
 import AdminNav from '../components/AdminNav.vue'
 import { dashboardApi } from '../services/api'
 
@@ -254,7 +256,7 @@ onMounted(() => {
   width: 32px;
   height: 32px;
   border: 3px solid rgba(255, 255, 255, 0.1);
-  border-top-color: #ef4444;
+  border-top-color: #FF5500;
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
   margin: 0 auto 1rem;
@@ -272,7 +274,7 @@ onMounted(() => {
 }
 
 .kpi-card {
-  background: #11141e;
+  background: #12151B;
   border: 1px solid rgba(255, 255, 255, 0.07);
   border-radius: 10px;
   padding: 1.25rem;
@@ -283,13 +285,13 @@ onMounted(() => {
 }
 
 .kpi-card:hover {
-  transform: translateY(-2px);
+  transform: none;
   border-color: rgba(255, 255, 255, 0.15);
 }
 
 .kpi-card.highlight-red {
-  border-color: rgba(239, 68, 68, 0.35);
-  background: linear-gradient(135deg, #11141e 0%, rgba(239, 68, 68, 0.06) 100%);
+  border-color: rgba(255, 85, 0, 0.35);
+  background: linear-gradient(135deg, #12151B 0%, rgba(255, 85, 0, 0.06) 100%);
 }
 
 .kpi-icon {
@@ -353,12 +355,12 @@ onMounted(() => {
 }
 
 .action-chip.red {
-  background: rgba(239, 68, 68, 0.12);
-  color: #ef4444;
-  border-color: rgba(239, 68, 68, 0.25);
+  background: rgba(255, 85, 0, 0.12);
+  color: #FF5500;
+  border-color: rgba(255, 85, 0, 0.25);
 }
 .action-chip.red:hover {
-  background: rgba(239, 68, 68, 0.2);
+  background: rgba(255, 85, 0, 0.2);
 }
 
 .action-chip.blue {
@@ -380,12 +382,12 @@ onMounted(() => {
 }
 
 .action-chip.purple {
-  background: rgba(168, 85, 247, 0.12);
-  color: #a855f7;
-  border-color: rgba(168, 85, 247, 0.25);
+  background: rgba(255, 85, 0, 0.12);
+  color: #FF5500;
+  border-color: rgba(255, 85, 0, 0.25);
 }
 .action-chip.purple:hover {
-  background: rgba(168, 85, 247, 0.2);
+  background: rgba(255, 85, 0, 0.2);
 }
 
 .action-chip.gold {
@@ -410,7 +412,7 @@ onMounted(() => {
 }
 
 .panel {
-  background: #11141e;
+  background: #12151B;
   border: 1px solid rgba(255, 255, 255, 0.07);
   border-radius: 10px;
   overflow: hidden;
@@ -457,14 +459,14 @@ onMounted(() => {
 .bar-fill {
   width: 100%;
   max-width: 38px;
-  background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
+  background: linear-gradient(180deg, #FF5500 0%, #EA580C 100%);
   border-radius: 5px 5px 0 0;
   transition: height 0.3s ease;
 }
 
 .bar-col:hover .bar-tooltip {
   opacity: 1;
-  transform: translateY(-5px);
+  transform: none;
 }
 
 .bar-tooltip {

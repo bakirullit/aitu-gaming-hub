@@ -2,308 +2,251 @@
   <div class="home-page">
     <Navbar />
 
-    <!-- HERO SECTION -->
+    <!-- HERO BENTO SECTION -->
     <section class="hero-section">
-      <div class="hero-bg-glow glow-red"></div>
-      <div class="hero-bg-glow glow-blue"></div>
-      <div class="hero-grid-pattern"></div>
-
       <div class="hero-container">
-        <div class="hero-badge">
-          <span class="badge-dot"></span>
-          <span>Официальный киберспортивный клуб Astana IT University</span>
-        </div>
-
-        <h1 class="hero-title">
-          ГДЕ РОЖДАЮТСЯ <br />
-          <span class="title-gradient">ЧЕМПИОНЫ AITU</span>
-        </h1>
-
-        <p class="hero-description">
-          Единая университетская киберспортивная экосистема. Участвуй в регулярных LAN и онлайн-турнирах по CS2, Dota 2, Valorant, играй на официальном сервере Minecraft и защищай честь своего факультета.
-        </p>
-
-        <div class="hero-cta-group">
-          <router-link to="/tournaments" class="btn-primary-hero">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-              <path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94A5.01 5.01 0 0011 15.9V19H7v2h10v-2h-4v-3.1c1.8-.46 3.16-1.92 3.61-3.96C19.08 11.63 21 9.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z"/>
-            </svg>
-            <span>Расписание турниров</span>
-          </router-link>
-
-          <a 
-            href="https://t.me/aitu_gaming_bot" 
-            target="_blank" 
-            rel="noopener noreferrer" 
-            class="btn-secondary-hero"
-          >
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.75-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/>
-            </svg>
-            <span>Открыть Telegram Бот</span>
-          </a>
-
-          <router-link to="/about" class="btn-ghost-hero">
-            <span>О клубе</span>
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
-              <path d="M5 12h14M12 5l7 7-7 7"/>
-            </svg>
-          </router-link>
-        </div>
-
-        <!-- STATS STRIP -->
-        <div class="stats-strip">
-          <div class="stat-card">
-            <div class="stat-number">1,200+</div>
-            <div class="stat-label">Студентов в сообществе</div>
-          </div>
-          <div class="stat-divider"></div>
-          <div class="stat-card">
-            <div class="stat-number">45+</div>
-            <div class="stat-label">Проведенных ивентов</div>
-          </div>
-          <div class="stat-divider"></div>
-          <div class="stat-card">
-            <div class="stat-number">8</div>
-            <div class="stat-label">Кибердисциплин</div>
-          </div>
-          <div class="stat-divider"></div>
-          <div class="stat-card">
-            <div class="stat-number">1.5M+ ₸</div>
-            <div class="stat-label">Призовой фонд</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- DISCIPLINES SECTION -->
-    <section class="section disciplines-section">
-      <div class="section-container">
-        <div class="section-header">
-          <div class="section-tag">ДИСЦИПЛИНЫ КЛУБА</div>
-          <h2 class="section-title">Выбирай свою игру</h2>
-          <p class="section-subtitle">
-            Каждое направление курируется опытными организаторами из числа студентов AITU.
-          </p>
-        </div>
-
-        <div class="disciplines-grid">
-          <!-- CS2 -->
-          <div class="game-card cs2">
-            <div class="game-card-bg"></div>
-            <div class="game-badge">Tier 1</div>
-            <div class="game-content">
-              <div class="game-icon-box">CS2</div>
-              <h3 class="game-name">Counter-Strike 2</h3>
-              <p class="game-desc">Регулярные 5x5 чемпионаты, еженедельные 2v2 Wingman и воскресные открытые лиги Open Sunday.</p>
-              <div class="game-meta">
-                <span>🏆 LAN & Online</span>
-                <span>•</span>
-                <span>🔥 74+ команд</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Dota 2 -->
-          <div class="game-card dota2">
-            <div class="game-card-bg"></div>
-            <div class="game-badge">Tier 1</div>
-            <div class="game-content">
-              <div class="game-icon-box">DOTA</div>
-              <h3 class="game-name">Dota 2</h3>
-              <p class="game-desc">Межфакультетские битвы за звание сильнейшей команды университета, отборы на республиканские студенческие лиги.</p>
-              <div class="game-meta">
-                <span>👑 Captains Draft</span>
-                <span>•</span>
-                <span>⚔️ 5x5</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Valorant -->
-          <div class="game-card valorant">
-            <div class="game-card-bg"></div>
-            <div class="game-badge">Tier 1</div>
-            <div class="game-content">
-              <div class="game-icon-box">VAL</div>
-              <h3 class="game-name">Valorant</h3>
-              <p class="game-desc">Тактический шутер от Riot Games. Внутренние спарринги, ранговый лидерборд и трансляции плей-офф.</p>
-              <div class="game-meta">
-                <span>🎯 Best of 3</span>
-                <span>•</span>
-                <span>🔴 Spike Rush</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- MLBB -->
-          <div class="game-card mlbb">
-            <div class="game-card-bg"></div>
-            <div class="game-badge">Mobile</div>
-            <div class="game-content">
-              <div class="game-icon-box">MLBB</div>
-              <h3 class="game-name">Mobile Legends</h3>
-              <p class="game-desc">Самая массовая мобильная MOBA в Центральной Азии. Быстрые динамичные матчи прямо со смартфонов.</p>
-              <div class="game-meta">
-                <span>📱 5x5 Mobile</span>
-                <span>•</span>
-                <span>⚡ Быстрые кубки</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- EA Sports FC -->
-          <div class="game-card eafc">
-            <div class="game-card-bg"></div>
-            <div class="game-badge">Console</div>
-            <div class="game-content">
-              <div class="game-icon-box">FC24</div>
-              <h3 class="game-name">EA Sports FC 24</h3>
-              <p class="game-desc">Турниры на консолях PlayStation 5 в кампусе университета. Эмоции, живая поддержка зрителей и кубки.</p>
-              <div class="game-meta">
-                <span>🎮 PS5 LAN</span>
-                <span>•</span>
-                <span>⚽ 1v1 Ultimate</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Minecraft -->
-          <div class="game-card minecraft">
-            <div class="game-card-bg"></div>
-            <div class="game-badge">Server</div>
-            <div class="game-content">
-              <div class="game-icon-box">MC</div>
-              <h3 class="game-name">AITU Minecraft</h3>
-              <p class="game-desc">Собственный студенческий сервер с Telegram Whitelist, голосовым чатом и защитой приватов.</p>
-              <div class="game-meta">
-                <span>⛏️ Survival 1.20+</span>
-                <span>•</span>
-                <span>🔐 Whitelist Only</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- MINECRAFT SERVER SPOTLIGHT BANNER -->
-    <section class="section mc-banner-section">
-      <div class="section-container">
-        <div class="mc-banner">
-          <div class="mc-banner-left">
-            <div class="mc-tag">ОФИЦИАЛЬНЫЙ СЕРВЕР AITU</div>
-            <h2 class="mc-title">Университетский Minecraft Survival</h2>
-            <p class="mc-desc">
-              Играй на выделенном сервере клуба вместе со студентами Astana IT University. Доступ строго через Telegram-бот для безопасного и дружелюбного комьюнити без гриферов.
+        <div class="hero-grid">
+          <div class="hero-main">
+            <div class="section-kicker">ASTANA IT UNIVERSITY ESPORTS</div>
+            <h1 class="hero-title">
+              ТУРНИРНАЯ ПЛАТФОРМА <br />
+              <span class="accent-text">AITU GAMING HUB</span>
+            </h1>
+            <p class="hero-description">
+              Официальный киберспортивный клуб AITU. Регулярные LAN и онлайн-турниры по CS2, Dota 2, Valorant и MLBB, верификация студентов через штрихкод и кампусный Minecraft-сервер.
             </p>
-            <div class="mc-features">
-              <div class="mc-feat-item">
-                <span class="mc-check">✓</span>
-                <span>Telegram 2FA & Whitelist</span>
+
+            <div class="hero-cta-group">
+              <router-link to="/tournaments" class="btn-primary-hero">
+                <Trophy :size="16" />
+                <span>Смотреть турниры</span>
+              </router-link>
+
+              <a
+                href="https://t.me/aitu_gaming_bot"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-secondary-hero"
+              >
+                <Send :size="16" />
+                <span>Запустить бота</span>
+              </a>
+
+              <router-link to="/about" class="btn-ghost-hero">
+                <span>Структура клуба</span>
+                <ArrowRight :size="15" />
+              </router-link>
+            </div>
+          </div>
+
+          <!-- Right Tactical Telemetry Panel -->
+          <div class="hero-telemetry">
+            <div class="telemetry-header">
+              <span class="telemetry-label">CLUB TELEMETRY</span>
+              <span class="telemetry-status">
+                <span class="dot-live"></span>
+                SEASON 2026
+              </span>
+            </div>
+
+            <div class="telemetry-stats">
+              <div class="t-stat">
+                <span class="t-num">1,200+</span>
+                <span class="t-lbl">Участников</span>
               </div>
-              <div class="mc-feat-item">
-                <span class="mc-check">✓</span>
-                <span>PlasmoVoice (3D Voice Chat)</span>
+              <div class="t-stat">
+                <span class="t-num">45+</span>
+                <span class="t-lbl">Турниров</span>
               </div>
-              <div class="mc-feat-item">
-                <span class="mc-check">✓</span>
-                <span>Кастомная экономика и кланы</span>
+              <div class="t-stat">
+                <span class="t-num">8</span>
+                <span class="t-lbl">Дисциплин</span>
+              </div>
+              <div class="t-stat">
+                <span class="t-num">1.5M+ ₸</span>
+                <span class="t-lbl">Призовой фонд</span>
               </div>
             </div>
 
-            <div class="mc-actions">
-              <div class="ip-box">
-                <span class="ip-text">mc.aitu-gaming.y-not-devs.com</span>
-                <button class="btn-copy-ip" @click="copyIp">
-                  <span>{{ copied ? 'Скопировано! ✓' : 'Копировать IP' }}</span>
+            <div class="telemetry-server">
+              <div class="server-row">
+                <span class="server-key">MINECRAFT SMP</span>
+                <span class="server-ver">Create 1.21.1</span>
+              </div>
+              <div class="ip-copy-row">
+                <code class="ip-code">mc.aitu-gaming.y-not-devs.com</code>
+                <button class="btn-copy-sm" @click="copyIp">
+                  <Check v-if="copied" :size="14" />
+                  <Copy v-else :size="14" />
+                  <span>{{ copied ? 'Скопировано' : 'Копировать' }}</span>
                 </button>
               </div>
-              <a href="https://t.me/aitu_gaming_bot" target="_blank" class="btn-mc-tg">
-                Получить проходку в боте
-              </a>
-            </div>
-          </div>
-
-          <div class="mc-banner-right">
-            <div class="mc-card-preview">
-              <div class="server-status-pill">
-                <span class="status-indicator"></span>
-                <span>Сервер Онлайн • 1.20.4</span>
-              </div>
-              <div class="mc-cube-icon">⛏️</div>
-              <div class="mc-preview-text">AITU Esports World</div>
-              <div class="mc-sub-text">Vanilla+ Experience</div>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- HOW IT WORKS SECTION -->
-    <section class="section steps-section">
+    <!-- DISCIPLINES BENTO GRID -->
+    <section class="section">
       <div class="section-container">
-        <div class="section-header">
-          <div class="section-tag">КАК НАЧАТЬ</div>
-          <h2 class="section-title">4 простых шага к турнирам</h2>
-          <p class="section-subtitle">
-            Мы упростили вход в киберспорт: без длинных бумажных форм и очередей.
-          </p>
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">АКТИВНЫЕ НАПРАВЛЕНИЯ</div>
+            <h2 class="section-title">Дисциплины клуба</h2>
+          </div>
+          <router-link to="/tournaments" class="head-link">
+            <span>Все турниры</span>
+            <ArrowUpRight :size="15" />
+          </router-link>
+        </div>
+
+        <div class="disciplines-bento">
+          <div class="game-card featured">
+            <div class="game-top">
+              <GameLogo discipline="CS2" :size="36" />
+              <span class="game-badge accent">TIER 1</span>
+            </div>
+            <h3 class="game-name">Counter-Strike 2</h3>
+            <p class="game-desc">Регулярные 5v5 чемпионаты, еженедельные 2v2 Wingman и открытая лига Open Sunday.</p>
+            <div class="game-meta">
+              <span>LAN & Online</span>
+              <span>74+ команд</span>
+            </div>
+          </div>
+
+          <div class="game-card">
+            <div class="game-top">
+              <GameLogo discipline="DOTA2" :size="36" />
+              <span class="game-badge">TIER 1</span>
+            </div>
+            <h3 class="game-name">Dota 2</h3>
+            <p class="game-desc">Межфакультетские турниры и отборы в сборную университета на республиканские лиги.</p>
+            <div class="game-meta">
+              <span>Captains Draft</span>
+              <span>5v5</span>
+            </div>
+          </div>
+
+          <div class="game-card">
+            <div class="game-top">
+              <GameLogo discipline="VALORANT" :size="36" />
+              <span class="game-badge">TIER 1</span>
+            </div>
+            <h3 class="game-name">Valorant</h3>
+            <p class="game-desc">Внутренние спарринги, ранговые таблицы и трансляции плей-офф.</p>
+            <div class="game-meta">
+              <span>Best of 3</span>
+              <span>5v5</span>
+            </div>
+          </div>
+
+          <div class="game-card">
+            <div class="game-top">
+              <GameLogo discipline="MLBB" :size="36" />
+              <span class="game-badge">MOBILE</span>
+            </div>
+            <h3 class="game-name">Mobile Legends: BB</h3>
+            <p class="game-desc">Массовая мобильная MOBA: быстрые кубки и студенческие отборочные.</p>
+            <div class="game-meta">
+              <span>5v5 Mobile</span>
+              <span>Fast Cups</span>
+            </div>
+          </div>
+
+          <div class="game-card">
+            <div class="game-top">
+              <GameLogo discipline="FIFA" :size="36" />
+              <span class="game-badge">CONSOLE</span>
+            </div>
+            <h3 class="game-name">EA Sports FC 24</h3>
+            <p class="game-desc">LAN-турниры на PlayStation 5 в кампусе университета.</p>
+            <div class="game-meta">
+              <span>PS5 LAN</span>
+              <span>1v1</span>
+            </div>
+          </div>
+
+          <div class="game-card">
+            <div class="game-top">
+              <div class="mc-icon-box"><Server :size="20" /></div>
+              <span class="game-badge">SERVER</span>
+            </div>
+            <h3 class="game-name">AITU Minecraft SMP</h3>
+            <p class="game-desc">Кампусный сервер с Telegram Whitelist, голосовым чатом и защитой приватов.</p>
+            <div class="game-meta">
+              <span>NeoForge 1.21.1</span>
+              <span>Whitelist Only</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ONBOARDING PIPELINE -->
+    <section class="section pipeline-section">
+      <div class="section-container">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">РЕГИСТРАЦИЯ И ДОПУСК</div>
+            <h2 class="section-title">Как попасть на турнир</h2>
+          </div>
         </div>
 
         <div class="steps-grid">
           <div class="step-card">
             <div class="step-num">01</div>
-            <h3 class="step-title">Запусти бота в Telegram</h3>
+            <h3 class="step-title">Запуск Telegram-бота</h3>
             <p class="step-desc">
-              Перейди в <code>@aitu_gaming_bot</code>. Он станет твоим личным кабинетом, уведомлениями о матчах и пропуском на сервер.
+              Откройте <code>@aitu_gaming_bot</code>. Бот отвечает за регистрацию, уведомления о матчах и доступ к серверу.
             </p>
           </div>
 
           <div class="step-card">
             <div class="step-num">02</div>
-            <h3 class="step-title">Подтверди статус студента</h3>
+            <h3 class="step-title">Верификация студента</h3>
             <p class="step-desc">
-              Введи свой 6-значный штрихкод AITU и подтверди одноразовый код с университетской почты <code>@astanait.edu.kz</code>.
+              Укажите 6-значный штрихкод AITU и подтвердите одноразовый код с почты <code>@astanait.edu.kz</code>.
             </p>
           </div>
 
           <div class="step-card">
             <div class="step-num">03</div>
-            <h3 class="step-title">Привяжи Steam аккаунт</h3>
+            <h3 class="step-title">Привязка Steam</h3>
             <p class="step-desc">
-              В один клик подключи свой игровой профиль через безопасный официальный Valve Steam OpenID без передачи паролей.
+              Авторизуйтесь через официальный Valve Steam OpenID для подтверждения игрового профиля и проверки VAC.
             </p>
           </div>
 
-          <div class="step-card highlight">
+          <div class="step-card accent-border">
             <div class="step-num">04</div>
-            <h3 class="step-title">Побеждай и получай призы</h3>
+            <h3 class="step-title">Участие в сетке</h3>
             <p class="step-desc">
-              Регистрируй состав, следи за турнирной сеткой в реальном времени и поднимай кубки AITU Gaming Hub!
+              Подайте заявку на ближайший турнир в расписании и следите за статусом команды.
             </p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- CALL TO ACTION BANNER -->
+    <!-- BOTTOM CTA -->
     <section class="cta-section">
       <div class="section-container">
         <div class="cta-box">
-          <div class="cta-content">
-            <h2 class="cta-title">Готов показать свой скилл?</h2>
-            <p class="cta-desc">
-              Присоединяйся к главному киберспортивному комьюнити университета прямо сейчас.
-            </p>
-            <div class="cta-buttons">
-              <router-link to="/tournaments" class="btn-cta-tournaments">
-                Смотреть турниры
-              </router-link>
-              <a href="https://t.me/aitu_gaming_bot" target="_blank" class="btn-cta-bot">
-                Перейти в бота
-              </a>
-            </div>
+          <div>
+            <div class="section-kicker">СЛЕДУЮЩИЙ МАТЧ</div>
+            <h2 class="cta-title">Готовы к регистрации?</h2>
+            <p class="cta-desc">Проверьте открытые турниры сезона или запустите Telegram-бота для верификации.</p>
+          </div>
+          <div class="cta-buttons">
+            <router-link to="/tournaments" class="btn-primary-hero">
+              <Trophy :size="16" />
+              <span>Расписание турниров</span>
+            </router-link>
+            <a href="https://t.me/aitu_gaming_bot" target="_blank" rel="noopener noreferrer" class="btn-secondary-hero">
+              <Send :size="16" />
+              <span>Открыть бота</span>
+            </a>
           </div>
         </div>
       </div>
@@ -315,8 +258,10 @@
 
 <script setup>
 import { ref } from 'vue'
+import { Trophy, Send, ArrowRight, ArrowUpRight, Copy, Check, Server } from 'lucide-vue-next'
 import Navbar from '../components/Navbar.vue'
 import Footer from '../components/Footer.vue'
+import GameLogo from '../components/GameLogo.vue'
 
 const copied = ref(false)
 
@@ -338,634 +283,459 @@ const copyIp = async () => {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background-color: #0a0d14;
-  color: #f8fafc;
+  background-color: var(--bg-color);
+  color: var(--text-primary);
 }
 
-/* HERO SECTION */
 .hero-section {
-  position: relative;
-  overflow: hidden;
-  padding: 100px 24px 70px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  padding: 56px 24px 48px;
+  border-bottom: 1px solid var(--surface-border);
+  background: var(--bg-color);
 }
 
-.hero-bg-glow {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(140px);
-  pointer-events: none;
-  opacity: 0.35;
-}
-
-.glow-red {
-  width: 500px;
-  height: 500px;
-  background: #ef4444;
-  top: -150px;
-  left: 20%;
-}
-
-.glow-blue {
-  width: 450px;
-  height: 450px;
-  background: #6366f1;
-  top: 100px;
-  right: 15%;
-}
-
-.hero-grid-pattern {
-  position: absolute;
-  inset: 0;
-  background-image: linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
-  background-size: 50px 50px;
-  pointer-events: none;
-}
-
-.hero-container {
-  max-width: 1080px;
-  margin: 0 auto;
-  position: relative;
-  z-index: 10;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.hero-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background: rgba(239, 68, 68, 0.1);
-  border: 1px solid rgba(239, 68, 68, 0.3);
-  padding: 6px 14px;
-  border-radius: 30px;
-  font-size: 13px;
-  font-weight: 700;
-  color: #f87171;
-  margin-bottom: 24px;
-  box-shadow: 0 0 20px rgba(239, 68, 68, 0.15);
-}
-
-.badge-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #ef4444;
-  box-shadow: 0 0 8px #ef4444;
-  animation: pulse 1.8s infinite;
-}
-
-.hero-title {
-  font-size: 56px;
-  font-weight: 900;
-  line-height: 1.1;
-  letter-spacing: -1.5px;
-  margin-bottom: 22px;
-  text-transform: uppercase;
-}
-
-.title-gradient {
-  background: linear-gradient(135deg, #ef4444 0%, #f97316 50%, #e11d48 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  display: inline-block;
-  filter: drop-shadow(0 0 35px rgba(239, 68, 68, 0.35));
-}
-
-.hero-description {
-  font-size: 17.5px;
-  line-height: 1.65;
-  color: #94a3b8;
-  max-width: 760px;
-  margin-bottom: 40px;
-}
-
-.hero-cta-group {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  flex-wrap: wrap;
-  margin-bottom: 60px;
-}
-
-.btn-primary-hero {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
-  color: #ffffff;
-  padding: 14px 28px;
-  border-radius: 12px;
-  font-size: 15px;
-  font-weight: 700;
-  text-decoration: none;
-  box-shadow: 0 4px 25px rgba(239, 68, 68, 0.4);
-  transition: all 0.2s ease;
-}
-
-.btn-primary-hero:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 30px rgba(239, 68, 68, 0.55);
-}
-
-.btn-secondary-hero {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  background: rgba(56, 189, 248, 0.12);
-  color: #38bdf8;
-  border: 1px solid rgba(56, 189, 248, 0.3);
-  padding: 14px 24px;
-  border-radius: 12px;
-  font-size: 15px;
-  font-weight: 700;
-  text-decoration: none;
-  transition: all 0.2s ease;
-}
-
-.btn-secondary-hero:hover {
-  background: rgba(56, 189, 248, 0.22);
-  transform: translateY(-2px);
-  box-shadow: 0 0 20px rgba(56, 189, 248, 0.25);
-}
-
-.btn-ghost-hero {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: rgba(255, 255, 255, 0.06);
-  color: #e2e8f0;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  padding: 14px 22px;
-  border-radius: 12px;
-  font-size: 15px;
-  font-weight: 600;
-  text-decoration: none;
-  transition: all 0.2s ease;
-}
-
-.btn-ghost-hero:hover {
-  background: rgba(255, 255, 255, 0.12);
-}
-
-/* STATS STRIP */
-.stats-strip {
-  display: flex;
-  align-items: center;
-  justify-content: space-around;
-  background: rgba(16, 20, 31, 0.8);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(20px);
-  border-radius: 20px;
-  padding: 24px 32px;
-  width: 100%;
-  max-width: 960px;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
-}
-
-.stat-card {
-  text-align: center;
-}
-
-.stat-number {
-  font-size: 28px;
-  font-weight: 900;
-  color: #ffffff;
-  letter-spacing: -0.5px;
-}
-
-.stat-label {
-  font-size: 12.5px;
-  color: #94a3b8;
-  margin-top: 4px;
-}
-
-.stat-divider {
-  width: 1px;
-  height: 38px;
-  background: rgba(255, 255, 255, 0.08);
-}
-
-/* SECTION BASE */
-.section {
-  padding: 90px 24px;
-  position: relative;
-}
-
+.hero-container,
 .section-container {
   max-width: 1280px;
   margin: 0 auto;
 }
 
-.section-header {
-  text-align: center;
-  max-width: 680px;
-  margin: 0 auto 56px;
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 32px;
+  align-items: center;
 }
 
-.section-tag {
-  font-size: 11.5px;
+.hero-title {
+  font-size: clamp(28px, 4vw, 46px);
   font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin: 12px 0 18px;
+  color: var(--text-primary);
+}
+
+.accent-text {
+  color: var(--accent);
+}
+
+.hero-description {
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--text-secondary);
+  max-width: 580px;
+  margin-bottom: 28px;
+}
+
+.hero-cta-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.btn-primary-hero {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 1.5px;
-  color: #ef4444;
-  margin-bottom: 10px;
+  letter-spacing: 0.04em;
+  padding: 12px 20px;
+  border-radius: var(--radius-sm);
+  transition: background 150ms ease;
+}
+
+.btn-primary-hero:hover {
+  background: var(--accent-hover);
+}
+
+.btn-secondary-hero {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface-bg);
+  color: var(--text-primary);
+  border: 1px solid var(--surface-border);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 12px 18px;
+  border-radius: var(--radius-sm);
+  transition: background 150ms ease, border-color 150ms ease;
+}
+
+.btn-secondary-hero:hover {
+  background: var(--surface-hover);
+  border-color: var(--surface-border-hover);
+}
+
+.btn-ghost-hero {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 10px 12px;
+  transition: color 150ms ease;
+}
+
+.btn-ghost-hero:hover {
+  color: var(--text-primary);
+}
+
+/* Telemetry Card */
+.hero-telemetry {
+  background: var(--surface-bg);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.telemetry-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--surface-border);
+}
+
+.telemetry-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+}
+
+.telemetry-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--success);
+}
+
+.dot-live {
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+  background: var(--success);
+}
+
+.telemetry-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.t-stat {
+  background: var(--bg-color);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.t-num {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.t-lbl {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.telemetry-server {
+  background: var(--bg-color);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.server-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.server-key {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.server-ver {
+  color: var(--text-muted);
+}
+
+.ip-copy-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ip-code {
+  font-size: 12px;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.btn-copy-sm {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-hover);
+  border: 1px solid var(--surface-border);
+  color: var(--text-primary);
+  font-size: 11px;
+  font-weight: 600;
+  flex-shrink: 0;
+  transition: border-color 150ms ease;
+}
+
+.btn-copy-sm:hover {
+  border-color: var(--accent-border);
+}
+
+/* Sections */
+.section {
+  padding: 52px 24px;
+}
+
+.pipeline-section {
+  background: var(--surface-bg);
+  border-top: 1px solid var(--surface-border);
+  border-bottom: 1px solid var(--surface-border);
+}
+
+.section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
 }
 
 .section-title {
-  font-size: 36px;
-  font-weight: 800;
-  letter-spacing: -0.8px;
-  color: #ffffff;
-  margin-bottom: 14px;
+  font-size: 24px;
+  font-weight: 700;
+  margin-top: 6px;
+  color: var(--text-primary);
 }
 
-.section-subtitle {
-  font-size: 15.5px;
-  color: #94a3b8;
-  line-height: 1.6;
+.head-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--accent);
 }
 
-/* DISCIPLINES GRID */
-.disciplines-grid {
+.disciplines-bento {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-  gap: 24px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
 }
 
 .game-card {
-  position: relative;
-  background: rgba(16, 20, 31, 0.7);
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: 18px;
-  padding: 32px;
-  overflow: hidden;
-  transition: all 0.25s ease;
+  background: var(--surface-bg);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: border-color 150ms ease, background 150ms ease;
 }
 
 .game-card:hover {
-  transform: translateY(-4px);
-  border-color: rgba(239, 68, 68, 0.35);
-  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5), 0 0 25px rgba(239, 68, 68, 0.15);
+  background: var(--surface-hover);
+  border-color: var(--accent-border);
 }
 
-.game-badge {
-  position: absolute;
-  top: 24px;
-  right: 24px;
-  font-size: 11px;
-  font-weight: 800;
-  text-transform: uppercase;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  padding: 4px 10px;
-  border-radius: 6px;
-  color: #cbd5e1;
+.game-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
-.game-icon-box {
-  width: 52px;
-  height: 52px;
-  border-radius: 14px;
-  background: rgba(239, 68, 68, 0.12);
-  border: 1px solid rgba(239, 68, 68, 0.25);
+.mc-icon-box {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-elevated);
+  color: var(--success);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: 900;
-  font-size: 15px;
-  color: #ef4444;
-  margin-bottom: 20px;
+}
+
+.game-badge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 7px;
+  border-radius: 3px;
+  background: var(--bg-color);
+  border: 1px solid var(--surface-border);
+  color: var(--text-secondary);
+}
+
+.game-badge.accent {
+  background: var(--accent-subtle);
+  border-color: var(--accent-border);
+  color: var(--accent);
 }
 
 .game-name {
-  font-size: 20px;
-  font-weight: 800;
-  color: #ffffff;
-  margin-bottom: 10px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
 }
 
 .game-desc {
-  font-size: 14px;
-  line-height: 1.6;
-  color: #94a3b8;
-  margin-bottom: 20px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  flex: 1;
 }
 
 .game-meta {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: #64748b;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
-  padding-top: 16px;
-}
-
-/* MINECRAFT BANNER */
-.mc-banner {
-  background: linear-gradient(135deg, rgba(20, 26, 42, 0.9) 0%, rgba(13, 17, 28, 0.95) 100%);
-  border: 1px solid rgba(56, 189, 248, 0.25);
-  border-radius: 24px;
-  padding: 56px 48px;
-  display: grid;
-  grid-template-columns: 1.4fr 1fr;
-  gap: 48px;
-  align-items: center;
-  position: relative;
-  overflow: hidden;
-  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6), 0 0 50px rgba(56, 189, 248, 0.08);
-}
-
-.mc-tag {
+  justify-content: space-between;
+  padding-top: 10px;
+  border-top: 1px solid var(--surface-border);
+  font-family: var(--font-mono);
   font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 1.5px;
-  color: #38bdf8;
-  margin-bottom: 12px;
+  color: var(--text-muted);
 }
 
-.mc-title {
-  font-size: 32px;
-  font-weight: 800;
-  color: #ffffff;
-  margin-bottom: 14px;
-  letter-spacing: -0.5px;
-}
-
-.mc-desc {
-  font-size: 15px;
-  color: #94a3b8;
-  line-height: 1.65;
-  margin-bottom: 24px;
-}
-
-.mc-features {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-bottom: 32px;
-}
-
-.mc-feat-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 14px;
-  color: #cbd5e1;
-}
-
-.mc-check {
-  color: #38bdf8;
-  font-weight: 800;
-}
-
-.mc-actions {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-
-.ip-box {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  background: rgba(0, 0, 0, 0.4);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  padding: 8px 14px;
-  border-radius: 12px;
-}
-
-.ip-text {
-  font-family: monospace;
-  font-size: 14px;
-  color: #38bdf8;
-  font-weight: 700;
-}
-
-.btn-copy-ip {
-  background: rgba(56, 189, 248, 0.15);
-  color: #38bdf8;
-  padding: 6px 12px;
-  border-radius: 8px;
-  font-size: 12px;
-  font-weight: 700;
-  transition: all 0.2s;
-}
-
-.btn-copy-ip:hover {
-  background: rgba(56, 189, 248, 0.3);
-}
-
-.btn-mc-tg {
-  background: #38bdf8;
-  color: #070a12;
-  font-weight: 700;
-  font-size: 14px;
-  padding: 12px 22px;
-  border-radius: 12px;
-  text-decoration: none;
-  transition: all 0.2s;
-}
-
-.btn-mc-tg:hover {
-  background: #7dd3fc;
-  transform: translateY(-2px);
-}
-
-/* MC Preview Card */
-.mc-card-preview {
-  background: rgba(10, 14, 24, 0.8);
-  border: 1px dashed rgba(56, 189, 248, 0.3);
-  border-radius: 20px;
-  padding: 40px;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
-}
-
-.server-status-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background: rgba(16, 185, 129, 0.12);
-  border: 1px solid rgba(16, 185, 129, 0.25);
-  color: #34d399;
-  font-size: 12px;
-  font-weight: 700;
-  padding: 5px 14px;
-  border-radius: 20px;
-}
-
-.status-indicator {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #10b981;
-  box-shadow: 0 0 8px #10b981;
-}
-
-.mc-cube-icon {
-  font-size: 48px;
-}
-
-.mc-preview-text {
-  font-size: 18px;
-  font-weight: 800;
-  color: #ffffff;
-}
-
-.mc-sub-text {
-  font-size: 13px;
-  color: #64748b;
-}
-
-/* STEPS GRID */
 .steps-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 24px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
 }
 
 .step-card {
-  background: rgba(16, 20, 31, 0.7);
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: 18px;
-  padding: 32px;
-  position: relative;
-  transition: all 0.2s;
+  background: var(--bg-color);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
-.step-card:hover {
-  transform: translateY(-3px);
-  border-color: rgba(255, 255, 255, 0.15);
-}
-
-.step-card.highlight {
-  border-color: rgba(239, 68, 68, 0.4);
-  background: linear-gradient(135deg, rgba(239, 68, 68, 0.08) 0%, rgba(16, 20, 31, 0.9) 100%);
+.step-card.accent-border {
+  border-color: var(--accent-border);
 }
 
 .step-num {
-  font-size: 32px;
-  font-weight: 900;
-  color: #ef4444;
-  margin-bottom: 16px;
-  letter-spacing: -1px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
 }
 
 .step-title {
-  font-size: 18px;
-  font-weight: 800;
-  color: #ffffff;
-  margin-bottom: 10px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
 }
 
 .step-desc {
-  font-size: 13.5px;
-  line-height: 1.6;
-  color: #94a3b8;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-secondary);
 }
 
 .step-desc code {
-  background: rgba(0, 0, 0, 0.4);
-  color: #f87171;
-  padding: 2px 6px;
-  border-radius: 6px;
+  color: var(--text-primary);
+  background: var(--surface-bg);
+  padding: 1px 5px;
+  border-radius: 3px;
   font-size: 12px;
 }
 
-/* CTA BANNER */
 .cta-section {
-  padding: 40px 24px 90px;
+  padding: 48px 24px;
 }
 
 .cta-box {
-  background: linear-gradient(135deg, #1e1b4b 0%, #171c2b 50%, #0d111d 100%);
-  border: 1px solid rgba(239, 68, 68, 0.3);
-  border-radius: 24px;
-  padding: 60px 32px;
-  text-align: center;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 40px rgba(239, 68, 68, 0.15);
+  background: var(--surface-bg);
+  border: 1px solid var(--surface-border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-md);
+  padding: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
 }
 
 .cta-title {
-  font-size: 38px;
-  font-weight: 900;
-  color: #ffffff;
-  margin-bottom: 14px;
+  font-size: 22px;
+  font-weight: 700;
+  margin: 6px 0;
 }
 
 .cta-desc {
-  font-size: 16px;
-  color: #94a3b8;
-  max-width: 580px;
-  margin: 0 auto 32px;
+  font-size: 14px;
+  color: var(--text-secondary);
 }
 
 .cta-buttons {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
+  gap: 12px;
   flex-wrap: wrap;
 }
 
-.btn-cta-tournaments {
-  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
-  color: #ffffff;
-  padding: 14px 32px;
-  border-radius: 12px;
-  font-size: 15px;
-  font-weight: 700;
-  text-decoration: none;
-  box-shadow: 0 4px 25px rgba(239, 68, 68, 0.4);
-  transition: all 0.2s;
-}
-
-.btn-cta-tournaments:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 30px rgba(239, 68, 68, 0.6);
-}
-
-.btn-cta-bot {
-  background: rgba(255, 255, 255, 0.08);
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  padding: 14px 28px;
-  border-radius: 12px;
-  font-size: 15px;
-  font-weight: 600;
-  text-decoration: none;
-  transition: all 0.2s;
-}
-
-.btn-cta-bot:hover {
-  background: rgba(255, 255, 255, 0.15);
-}
-
-@media (max-width: 900px) {
-  .hero-title {
-    font-size: 38px;
-  }
-  .mc-banner {
+@media (max-width: 960px) {
+  .hero-grid {
     grid-template-columns: 1fr;
-    padding: 36px 24px;
   }
-  .stats-strip {
-    flex-direction: column;
-    gap: 20px;
+  .disciplines-bento {
+    grid-template-columns: repeat(2, 1fr);
   }
-  .stat-divider {
-    display: none;
+  .steps-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .disciplines-bento,
+  .steps-grid {
+    grid-template-columns: 1fr;
   }
 }
 </style>

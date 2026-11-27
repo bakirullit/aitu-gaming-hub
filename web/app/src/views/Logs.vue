@@ -189,7 +189,7 @@ onMounted(() => {
 }
 
 .health-card {
-  background: #11141e;
+  background: #12151B;
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 10px;
   padding: 1rem 1.25rem;
@@ -203,7 +203,7 @@ onMounted(() => {
 }
 
 .health-card.down {
-  border-left: 3px solid #ef4444;
+  border-left: 3px solid #FF5500;
 }
 
 .health-icon {
@@ -239,9 +239,9 @@ onMounted(() => {
 }
 
 .panel {
-  background: #11141e;
+  background: #12151B;
   border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: 12px;
+  border-radius: 6px;
   overflow: hidden;
 }
 
