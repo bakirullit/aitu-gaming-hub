@@ -92,7 +92,7 @@ async def test_route_matching_and_slashing(mc_db_setup):
 
 
 @pytest.mark.asyncio
-async def test_server_info_endpoint():
+async def test_server_info_endpoint(mc_db_setup):
     """Verify server info returns valid network and status details."""
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
         response = await ac.get("/api/server/info")
@@ -736,3 +736,119 @@ async def test_launcher_cannot_mutate_database_nickname(mc_db_setup):
         assert u2.minecraft_nickname is None
         w2 = (await session.execute(select(MinecraftWhitelist).where(MinecraftWhitelist.user_id == 333444555))).scalar_one_or_none()
         assert w2 is None
+
+
+@pytest.mark.asyncio
+async def test_server_self_registration_heartbeat_and_unregister(mc_db_setup):
+    """Test /api/server/register, /api/server/heartbeat, /api/server/unregister, /api/server/info, and /api/admin/minecraft/status."""
+    session_factory = mc_db_setup
+    test_app = app
+    from common.config import settings
+    from common.models.user import User
+    import jwt
+    from datetime import datetime, timedelta, timezone
+
+    prev_secret = settings.MC_SERVER_API_SECRET
+    settings.MC_SERVER_API_SECRET = "mc_mod_test_secret"
+
+    # Seed an admin user for /api/admin/minecraft/status
+    async with session_factory() as session:
+        admin_user = User(
+            telegram_id=999000111,
+            username="mc_admin_tester",
+            first_name="Admin",
+            role="head_admin",
+            roles=["head_admin"],
+            is_verified=True,
+        )
+        session.add(admin_user)
+        await session.commit()
+
+    admin_token = jwt.encode(
+        {"sub": "999000111", "exp": datetime.now(timezone.utc) + timedelta(hours=1)},
+        settings.JWT_SECRET,
+        algorithm="HS256",
+    )
+
+    try:
+        transport = ASGITransport(app=test_app)
+        async with AsyncClient(transport=transport, base_url="http://test") as ac:
+            # 1. Unauthorized register must fail with 401
+            unauth = await ac.post("/api/server/register", json={"server_id": "aitu-mc-1"})
+            assert unauth.status_code == 401
+
+            # 2. Register server with Bearer secret and X-Forwarded-For IP detection
+            reg_res = await ac.post(
+                "/api/server/register",
+                json={
+                    "server_id": "aitu-mc-1",
+                    "server_name": "AITU Gaming Server",
+                    "public_address": "mc.y-not-devs.com",
+                    "public_host": "",
+                    "game_port": 32849,
+                    "http_port": 22287,
+                    "max_players": 60,
+                    "version": "1.21.1",
+                },
+                headers={
+                    "Authorization": "Bearer mc_mod_test_secret",
+                    "X-Forwarded-For": "185.9.145.231, 10.0.0.1",
+                },
+            )
+            assert reg_res.status_code == 200
+            assert reg_res.json()["game_host"] == "185.9.145.231"
+            assert reg_res.json()["game_port"] == 32849
+
+            # 3. Send heartbeat with live TPS and players
+            hb_res = await ac.post(
+                "/api/server/heartbeat",
+                json={
+                    "server_id": "aitu-mc-1",
+                    "tps": 19.8,
+                    "mspt": 12.4,
+                    "online_count": 1,
+                    "max_players": 60,
+                    "players": [{"uuid": "00000000-0000-0000-0000-000000000001", "name": "Steve", "ping": 25}],
+                },
+                headers={"Authorization": "Bearer mc_mod_test_secret"},
+            )
+            assert hb_res.status_code == 200
+
+            # 4. Check /api/server/info and /api/admin/minecraft/status reflect online server
+            info_res = await ac.get("/api/server/info")
+            assert info_res.status_code == 200
+            info_data = info_res.json()
+            assert info_data["ip"] == "mc.y-not-devs.com"
+            assert info_data["online"] == 1
+            assert info_data["tps"] == 19.8
+            assert len(info_data["servers"]) == 1
+            assert info_data["servers"][0]["status"] == "online"
+
+            admin_res = await ac.get(
+                "/api/admin/minecraft/status",
+                headers={"Authorization": f"Bearer {admin_token}"},
+            )
+            assert admin_res.status_code == 200
+            admin_data = admin_res.json()
+            assert admin_data["online"] is True
+            assert admin_data["players_online"] == 1
+            assert admin_data["tps"] == 19.8
+            assert admin_data["servers"][0]["api_url"] == "http://185.9.145.231:22287"
+
+            # 5. Unregister marks server offline immediately
+            unreg_res = await ac.post(
+                "/api/server/unregister",
+                json={"server_id": "aitu-mc-1"},
+                headers={"Authorization": "Bearer mc_mod_test_secret"},
+            )
+            assert unreg_res.status_code == 200
+
+            admin_after = await ac.get(
+                "/api/admin/minecraft/status",
+                headers={"Authorization": f"Bearer {admin_token}"},
+            )
+            assert admin_after.status_code == 200
+            assert admin_after.json()["online"] is False
+            assert admin_after.json()["servers"][0]["status"] == "offline"
+    finally:
+        settings.MC_SERVER_API_SECRET = prev_secret

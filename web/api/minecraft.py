@@ -1,4 +1,5 @@
 import asyncio
+import hmac
 import json
 import logging
 import re
@@ -22,7 +23,10 @@ from common.dtos.minecraft import (
     MinecraftFriendsListResponse,
     MinecraftRequestCodePayload,
     MinecraftRequestCodeResponse,
+    MinecraftServerHeartbeatPayload,
     MinecraftServerInfoResponse,
+    MinecraftServerRegisterPayload,
+    MinecraftServerUnregisterPayload,
     MinecraftStatusResponse,
     MinecraftTokenVerifyPayload,
     MinecraftTokenVerifyResponse,
@@ -32,12 +36,13 @@ from common.dtos.minecraft import (
 from common.models.minecraft import (
     MinecraftFriendRequest,
     MinecraftFriendship,
+    MinecraftServer,
     MinecraftSession,
     MinecraftWhitelist,
 )
 from common.models.user import User
 from core.lifespan import runtime
-from web.api.dependencies import get_db_session
+from web.api.dependencies import get_current_admin, get_db_session
 
 logger = logging.getLogger("web.api.minecraft")
 
@@ -407,17 +412,200 @@ async def verify_code(
 
 
 # --------------------------------------------------------------------------
-# 2. Server Info Endpoint (/api/server)
+# 2. Server Info, Self-Registration & Heartbeat (/api/server)
 # --------------------------------------------------------------------------
+def _verify_mc_server_secret(request: Request) -> None:
+    """Validate Authorization: Bearer <MC_SERVER_API_SECRET> using constant-time compare."""
+    expected = (settings.MC_SERVER_API_SECRET or "").strip()
+    if not expected:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="MC_SERVER_API_SECRET is not configured",
+        )
+    auth_header = request.headers.get("Authorization") or ""
+    if not auth_header.startswith("Bearer "):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Missing Bearer token")
+    token = auth_header.split(" ", 1)[1].strip()
+    if not token or not hmac.compare_digest(token, expected):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid server secret")
+
+
+def _resolve_server_host(payload_host: Optional[str], request: Request) -> str:
+    if payload_host and payload_host.strip():
+        return payload_host.strip()
+    xff = request.headers.get("X-Forwarded-For")
+    if xff:
+        first_ip = xff.split(",")[0].strip()
+        if first_ip:
+            return first_ip
+    x_real_ip = request.headers.get("X-Real-IP")
+    if x_real_ip and x_real_ip.strip():
+        return x_real_ip.strip()
+    if request.client and request.client.host:
+        return request.client.host
+    return "127.0.0.1"
+
+
+async def _build_servers_snapshot(session: AsyncSession) -> list[dict]:
+    stmt = select(MinecraftServer).order_by(MinecraftServer.id.asc())
+    servers = (await session.execute(stmt)).scalars().all()
+    snapshot: list[dict] = []
+    for srv in servers:
+        live_raw = await _cache_get(f"mc:server:{srv.server_id}:live")
+        live_data = None
+        if live_raw:
+            try:
+                live_data = json.loads(live_raw)
+            except Exception:
+                live_data = None
+        is_online = live_data is not None
+        snapshot.append({
+            "server_id": srv.server_id,
+            "name": srv.name,
+            "public_address": srv.public_address,
+            "game_host": srv.game_host,
+            "game_port": srv.game_port,
+            "http_port": srv.http_port,
+            "api_url": f"http://{srv.game_host}:{srv.http_port}",
+            "version": srv.version or settings.MINECRAFT_SERVER_VERSION,
+            "status": "online" if is_online else "offline",
+            "online": is_online,
+            "players_online": live_data.get("online_count", 0) if live_data else 0,
+            "max_players": live_data.get("max_players", srv.max_players) if live_data else srv.max_players,
+            "tps": live_data.get("tps") if live_data else None,
+            "mspt": live_data.get("mspt") if live_data else None,
+            "players": live_data.get("players", []) if live_data else [],
+            "last_seen_at": srv.last_seen_at.isoformat() if srv.last_seen_at else None,
+        })
+    return snapshot
+
+
+@mc_server_router.post("/register")
+async def register_minecraft_server(
+    payload: MinecraftServerRegisterPayload,
+    request: Request,
+    session: AsyncSession = Depends(get_db_session),
+):
+    """Self-registration endpoint called by NeoForge server mod on startup."""
+    _verify_mc_server_secret(request)
+    game_host = _resolve_server_host(payload.public_host, request)
+    now = datetime.now(timezone.utc)
+
+    stmt = select(MinecraftServer).where(MinecraftServer.server_id == payload.server_id)
+    srv = (await session.execute(stmt)).scalar_one_or_none()
+    if srv:
+        srv.name = payload.server_name
+        srv.public_address = payload.public_address
+        srv.game_host = game_host
+        srv.game_port = payload.game_port
+        srv.http_port = payload.http_port
+        srv.max_players = payload.max_players
+        srv.version = payload.version
+        srv.last_seen_at = now
+    else:
+        srv = MinecraftServer(
+            server_id=payload.server_id,
+            name=payload.server_name,
+            public_address=payload.public_address,
+            game_host=game_host,
+            game_port=payload.game_port,
+            http_port=payload.http_port,
+            max_players=payload.max_players,
+            version=payload.version,
+            last_seen_at=now,
+        )
+        session.add(srv)
+
+    await session.commit()
+    await _cache_set(
+        f"mc:server:{payload.server_id}:live",
+        json.dumps({
+            "server_id": payload.server_id,
+            "tps": 20.0,
+            "mspt": 0.0,
+            "online_count": 0,
+            "max_players": payload.max_players,
+            "players": [],
+            "updated_at": now.isoformat(),
+        }),
+        ex=45,
+    )
+    return {
+        "status": "registered",
+        "server_id": payload.server_id,
+        "game_host": game_host,
+        "game_port": payload.game_port,
+    }
+
+
+@mc_server_router.post("/heartbeat")
+async def heartbeat_minecraft_server(
+    payload: MinecraftServerHeartbeatPayload,
+    request: Request,
+    session: AsyncSession = Depends(get_db_session),
+):
+    """Updates live telemetry in Redis (TTL=45s) for a registered Minecraft server."""
+    _verify_mc_server_secret(request)
+    now = datetime.now(timezone.utc)
+
+    stmt = select(MinecraftServer).where(MinecraftServer.server_id == payload.server_id)
+    srv = (await session.execute(stmt)).scalar_one_or_none()
+    if srv:
+        srv.last_seen_at = now
+        srv.max_players = payload.max_players
+        await session.commit()
+
+    await _cache_set(
+        f"mc:server:{payload.server_id}:live",
+        json.dumps({
+            "server_id": payload.server_id,
+            "tps": payload.tps,
+            "mspt": payload.mspt,
+            "online_count": payload.online_count,
+            "max_players": payload.max_players,
+            "players": [p.model_dump() for p in payload.players],
+            "updated_at": now.isoformat(),
+        }),
+        ex=45,
+    )
+    return {"status": "ok", "server_id": payload.server_id}
+
+
+@mc_server_router.post("/unregister")
+async def unregister_minecraft_server(
+    payload: MinecraftServerUnregisterPayload,
+    request: Request,
+):
+    """Marks a Minecraft server offline immediately by removing its live Redis key."""
+    _verify_mc_server_secret(request)
+    await _cache_delete(f"mc:server:{payload.server_id}:live")
+    return {"status": "unregistered", "server_id": payload.server_id}
+
+
 @mc_server_router.get("/info", response_model=MinecraftServerInfoResponse)
-async def get_server_info():
-    """Returns server status and connection information."""
+async def get_server_info(session: AsyncSession = Depends(get_db_session)):
+    """Returns live server status and connection information."""
+    servers = await _build_servers_snapshot(session)
+    if servers:
+        primary = next((s for s in servers if s["online"]), servers[0])
+        total_online = sum(s["players_online"] for s in servers if s["online"])
+        total_max = sum(s["max_players"] for s in servers)
+        return MinecraftServerInfoResponse(
+            ip=primary["public_address"],
+            name=primary["name"],
+            online=total_online,
+            max_players=total_max,
+            motd=settings.MINECRAFT_SERVER_MOTD,
+            tps=primary["tps"],
+            servers=servers,
+        )
     return MinecraftServerInfoResponse(
         ip=settings.MINECRAFT_SERVER_IP,
         name=settings.MINECRAFT_SERVER_NAME,
         online=settings.MINECRAFT_DEFAULT_ONLINE,
         max_players=settings.MINECRAFT_MAX_PLAYERS,
         motd=settings.MINECRAFT_SERVER_MOTD,
+        servers=[],
     )
 
 
@@ -814,7 +1002,6 @@ minecraft_router.include_router(mc_friends_router)
 # Admin Minecraft Management Router (/api/admin/minecraft)
 # =========================================================================
 
-from web.api.dependencies import get_current_admin
 from pydantic import BaseModel, Field
 
 minecraft_admin_router = APIRouter(prefix="/minecraft", tags=["Admin Minecraft"])
@@ -830,7 +1017,7 @@ async def get_minecraft_admin_status(
     session: AsyncSession = Depends(get_db_session),
     admin: User = Depends(get_current_admin),
 ):
-    """Returns server status and whitelist counts."""
+    """Returns live status for all self-registered Minecraft servers and whitelist counts."""
     whitelist_count = (await session.execute(select(func.count(MinecraftWhitelist.id)))).scalar_one() or 0
     active_whitelist_count = (
         await session.execute(
@@ -843,15 +1030,37 @@ async def get_minecraft_admin_status(
         )
     ).scalar_one() or 0
 
+    servers = await _build_servers_snapshot(session)
+    if servers:
+        primary = next((s for s in servers if s["online"]), servers[0])
+        any_online = any(s["online"] for s in servers)
+        players_online = sum(s["players_online"] for s in servers if s["online"])
+        max_players = sum(s["max_players"] for s in servers)
+        server_host = primary["public_address"]
+        server_version = primary["version"]
+        tps = primary["tps"]
+        mspt = primary["mspt"]
+    else:
+        any_online = False
+        players_online = 0
+        max_players = settings.MINECRAFT_MAX_PLAYERS
+        server_host = getattr(settings, "MINECRAFT_SERVER_IP", "mc.y-not-devs.com")
+        server_version = getattr(settings, "MINECRAFT_SERVER_VERSION", "Create 1.21.1 NeoForge")
+        tps = None
+        mspt = None
+
     return {
-        "online": True,
-        "server_host": getattr(settings, "MINECRAFT_SERVER_IP", "mc.aitu-gaming.y-not-devs.com:25565"),
-        "players_online": settings.MINECRAFT_DEFAULT_ONLINE,
-        "max_players": settings.MINECRAFT_MAX_PLAYERS,
+        "online": any_online,
+        "server_host": server_host,
+        "players_online": players_online,
+        "max_players": max_players,
+        "tps": tps,
+        "mspt": mspt,
         "whitelist_count": whitelist_count,
         "active_whitelist_count": active_whitelist_count,
         "active_sessions_count": active_sessions_count,
-        "server_version": getattr(settings, "MINECRAFT_SERVER_VERSION", "Create 1.21.1 NeoForge"),
+        "server_version": server_version,
+        "servers": servers,
     }
 
 

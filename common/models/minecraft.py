@@ -1,4 +1,5 @@
-from sqlalchemy import BigInteger, ForeignKey, Integer, String
+from datetime import datetime
+from sqlalchemy import BigInteger, DateTime, ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column
 from common.database.base import Base, TimestampMixin
 
@@ -83,4 +84,23 @@ class MinecraftFriendRequest(Base, TimestampMixin):
 
     def __repr__(self) -> str:
         return f"<MinecraftFriendRequest id={self.id} {self.sender_id}->{self.receiver_id} ({self.status})>"
+
+
+class MinecraftServer(Base, TimestampMixin):
+    """Self-registered NeoForge Minecraft server instance."""
+    __tablename__ = "minecraft_servers"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    server_id: Mapped[str] = mapped_column(String(64), unique=True, index=True, nullable=False)
+    name: Mapped[str] = mapped_column(String(128), nullable=False)
+    public_address: Mapped[str] = mapped_column(String(255), nullable=False)
+    game_host: Mapped[str] = mapped_column(String(128), nullable=False)
+    game_port: Mapped[int] = mapped_column(Integer, default=25565, nullable=False)
+    http_port: Mapped[int] = mapped_column(Integer, default=22287, nullable=False)
+    max_players: Mapped[int] = mapped_column(Integer, default=50, nullable=False)
+    version: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    last_seen_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    def __repr__(self) -> str:
+        return f"<MinecraftServer server_id='{self.server_id}' host={self.game_host}:{self.game_port}>"
 

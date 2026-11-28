@@ -4,6 +4,7 @@ from common.models.minecraft import (
     MinecraftSession,
     MinecraftFriendship,
     MinecraftFriendRequest,
+    MinecraftServer,
 )
 from common.models.ticket import HelpdeskTicket
 from common.models.tournament import DisciplineAdmin, TournamentBooking
@@ -17,6 +18,7 @@ __all__ = [
     "MinecraftSession",
     "MinecraftFriendship",
     "MinecraftFriendRequest",
+    "MinecraftServer",
     "HelpdeskTicket",
     "DisciplineAdmin",
     "TournamentBooking",

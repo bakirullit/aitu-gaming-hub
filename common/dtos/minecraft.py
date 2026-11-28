@@ -41,6 +41,8 @@ class MinecraftServerInfoResponse(BaseModel):
     online: int = 14
     max_players: int = 50
     motd: str = "Welcome to AITU Gaming Network!"
+    tps: Optional[float] = None
+    servers: list[dict] = Field(default_factory=list)
 
 
 class MinecraftFriendItem(BaseModel):
@@ -98,3 +100,36 @@ class MinecraftTokenVerifyResponse(BaseModel):
     is_whitelisted: bool = False
     role: Optional[str] = None
     error: Optional[str] = None
+
+
+class MinecraftServerPlayerTelemetry(BaseModel):
+    uuid: str
+    name: str
+    ping: int = 0
+    telegram_id: Optional[int] = None
+    telegram_tag: Optional[str] = None
+    role: Optional[str] = None
+
+
+class MinecraftServerRegisterPayload(BaseModel):
+    server_id: str = Field(..., min_length=1, max_length=64)
+    server_name: str = Field(default="AITU Gaming Server", max_length=128)
+    public_address: str = Field(default="mc.y-not-devs.com", max_length=255)
+    public_host: Optional[str] = Field(default=None, max_length=128)
+    game_port: int = Field(default=25565, ge=1, le=65535)
+    http_port: int = Field(default=22287, ge=1, le=65535)
+    max_players: int = Field(default=50, ge=1, le=10000)
+    version: Optional[str] = Field(default=None, max_length=128)
+
+
+class MinecraftServerHeartbeatPayload(BaseModel):
+    server_id: str = Field(..., min_length=1, max_length=64)
+    tps: float = 20.0
+    mspt: float = 0.0
+    online_count: int = 0
+    max_players: int = 50
+    players: list[MinecraftServerPlayerTelemetry] = Field(default_factory=list)
+
+
+class MinecraftServerUnregisterPayload(BaseModel):
+    server_id: str = Field(..., min_length=1, max_length=64)

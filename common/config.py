@@ -42,6 +42,11 @@ class Settings(BaseSettings):
     MINECRAFT_MODPACK_URL: str = "https://github.com/aitu-gaming-hub/minecraft-client/releases"
     MINECRAFT_CHANNEL_URL: str = "https://t.me/aitu_minecraft"
     MINECRAFT_CHAT_URL: str = "https://t.me/aitu_minecraft_chat"
+    MC_SERVER_PUBLIC_IP: str = "mc.y-not-devs.com"
+    MC_SERVER_GAME_HOST: str = ""
+    MC_SERVER_GAME_PORT: int = 32849
+    MC_SERVER_API_URL: str = ""
+    MC_SERVER_API_SECRET: str = ""
 
     # Helpdesk & Tournament Settings
     HELPDESK_ADMIN_CHAT_ID: int | None = None
