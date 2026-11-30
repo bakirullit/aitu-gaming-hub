@@ -426,11 +426,11 @@ def setup_onboarding_router(core: CoreContext) -> Router:
         # Dispatch OTP via AuthService
         auth_service = AuthService(session=session, redis=core.redis, settings_obj=core.settings)
         try:
-            target_gmail = data.get("gmail")
+            corporate_email = f"{barcode}@astanait.edu.kz"
             recipient = await auth_service.send_student_otp(
                 telegram_id=user_id,
                 barcode=barcode,
-                target_email=target_gmail,
+                target_email=corporate_email,
             )
         except HTTPException as exc:
             screen = get_barcode_screen(full_name=full_name)
@@ -460,7 +460,6 @@ def setup_onboarding_router(core: CoreContext) -> Router:
         user_id = callback.from_user.id
         data = await state.get_data()
         barcode = data.get("barcode")
-        target_gmail = data.get("gmail")
         if not barcode:
             await callback.answer("Сначала введите баркод", show_alert=True)
             return
@@ -470,7 +469,7 @@ def setup_onboarding_router(core: CoreContext) -> Router:
             await auth_service.send_student_otp(
                 telegram_id=user_id,
                 barcode=barcode,
-                target_email=target_gmail,
+                target_email=f"{barcode}@astanait.edu.kz",
             )
             await callback.answer("Код отправлен повторно!", show_alert=True)
         except HTTPException as exc:
@@ -508,8 +507,7 @@ def setup_onboarding_router(core: CoreContext) -> Router:
                     )
                     return
                 else:
-                    target_email = gmail if not core.settings.is_production else None
-                    screen = get_otp_screen(barcode=barcode, target_email=target_email)
+                    screen = get_otp_screen(barcode=barcode, target_email=f"{barcode}@astanait.edu.kz")
                     detail = exc.detail if isinstance(exc.detail, str) else "Неверный код"
                     err_screen = screen.__class__(
                         text=f"❌ <b>{detail}</b>\n\nПопробуйте ввести код еще раз:",
