@@ -41,34 +41,6 @@
 
           <!-- Right Tactical Telemetry Panel -->
           <div class="hero-telemetry">
-            <template v-if="showClubTelemetry">
-              <div class="telemetry-header">
-                <span class="telemetry-label">CLUB TELEMETRY</span>
-                <span class="telemetry-status">
-                  <span class="dot-live"></span>
-                  SEASON 2026
-                </span>
-              </div>
-
-              <div class="telemetry-stats">
-                <div class="t-stat">
-                  <span class="t-num">1,200+</span>
-                  <span class="t-lbl">Участников</span>
-                </div>
-                <div class="t-stat">
-                  <span class="t-num">45+</span>
-                  <span class="t-lbl">Турниров</span>
-                </div>
-                <div class="t-stat">
-                  <span class="t-num">8</span>
-                  <span class="t-lbl">Дисциплин</span>
-                </div>
-                <div class="t-stat">
-                  <span class="t-num">1.5M+ ₸</span>
-                  <span class="t-lbl">Призовой фонд</span>
-                </div>
-              </div>
-            </template>
 
             <div class="telemetry-server">
               <div class="server-row">
@@ -265,7 +237,6 @@ import Navbar from '../components/Navbar.vue'
 import Footer from '../components/Footer.vue'
 import GameLogo from '../components/GameLogo.vue'
 
-const showClubTelemetry = false
 const copied = ref(false)
 
 const copyIp = async () => {
