@@ -14,7 +14,7 @@ jobs:
         with:
           host: ${{ secrets.VM_HOST }}
           username: ${{ secrets.VM_USER }}
-          key: ${{ secrets.VM_SSH_KEY }}
+          key: ${{ secrets.VM_KEY }}
           script: |
             set -e
             cd ~/projects/aitu-gaming-hub
