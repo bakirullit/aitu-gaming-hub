@@ -33,6 +33,8 @@ from plugins.minecraft.screens import (
     get_nickname_prompt_screen,
     get_rules_screen,
     get_whitelist_success_screen,
+    ENABLE_MINECRAFT_FRIENDS,
+    ENABLE_MINECRAFT_COPY_IP,
 )
 
 logger = logging.getLogger("plugins.minecraft.router")
@@ -165,12 +167,13 @@ def setup_minecraft_routes(core: CoreContext) -> Router:
         )
         await callback.answer()
 
-    @router.callback_query(F.data == "mc:copy_ip")
-    async def cb_mc_copy_ip(callback: CallbackQuery) -> None:
-        await callback.answer(
-            f"📋 IP адрес сервера:\n{settings.MINECRAFT_SERVER_IP}",
-            show_alert=True,
-        )
+    if ENABLE_MINECRAFT_COPY_IP:
+        @router.callback_query(F.data == "mc:copy_ip")
+        async def cb_mc_copy_ip(callback: CallbackQuery) -> None:
+            await callback.answer(
+                f"📋 IP адрес сервера:\n{settings.MINECRAFT_SERVER_IP}",
+                show_alert=True,
+            )
 
     # --------------------------------------------------------------------------
     # 3. Submodule B: 👤 Профиль игрока (cb_mc_profile)
@@ -428,7 +431,9 @@ def setup_minecraft_routes(core: CoreContext) -> Router:
     # --------------------------------------------------------------------------
     # 4. Submodule C: 👥 Друзья (cb_mc_friends)
     # --------------------------------------------------------------------------
-    @router.callback_query(F.data.in_(["cb_mc_friends", "mc:friends"]))
+    friends_router = Router(name="minecraft_friends_router")
+
+    @friends_router.callback_query(F.data.in_(["cb_mc_friends", "mc:friends"]))
     async def cb_mc_friends(callback: CallbackQuery, session: AsyncSession, state: FSMContext) -> None:
         await state.clear()
         user_id = callback.from_user.id
@@ -473,7 +478,7 @@ def setup_minecraft_routes(core: CoreContext) -> Router:
         )
         await callback.answer()
 
-    @router.callback_query(F.data.startswith("mc:friends_list"))
+    @friends_router.callback_query(F.data.startswith("mc:friends_list"))
     async def cb_mc_friends_list(callback: CallbackQuery, session: AsyncSession) -> None:
         user_id = callback.from_user.id
         chat_id = callback.message.chat.id
@@ -522,7 +527,7 @@ def setup_minecraft_routes(core: CoreContext) -> Router:
         )
         await callback.answer()
 
-    @router.callback_query(F.data == "mc:add_friend")
+    @friends_router.callback_query(F.data == "mc:add_friend")
     async def cb_mc_add_friend_prompt(callback: CallbackQuery, state: FSMContext) -> None:
         await state.set_state(MinecraftProfileSG.waiting_for_friend_tag)
         user_id = callback.from_user.id
@@ -538,7 +543,7 @@ def setup_minecraft_routes(core: CoreContext) -> Router:
         )
         await callback.answer()
 
-    @router.message(MinecraftProfileSG.waiting_for_friend_tag)
+    @friends_router.message(MinecraftProfileSG.waiting_for_friend_tag)
     async def process_add_friend(message: Message, state: FSMContext, session: AsyncSession) -> None:
         user_id = message.from_user.id
         chat_id = message.chat.id
@@ -648,7 +653,7 @@ def setup_minecraft_routes(core: CoreContext) -> Router:
             push_to_history=False,
         )
 
-    @router.callback_query(F.data == "mc:friend_requests")
+    @friends_router.callback_query(F.data == "mc:friend_requests")
     async def cb_mc_friend_requests(callback: CallbackQuery, session: AsyncSession) -> None:
         user_id = callback.from_user.id
         chat_id = callback.message.chat.id
@@ -690,7 +695,7 @@ def setup_minecraft_routes(core: CoreContext) -> Router:
         )
         await callback.answer()
 
-    @router.callback_query(F.data.startswith("mc:accept_req:"))
+    @friends_router.callback_query(F.data.startswith("mc:accept_req:"))
     async def cb_mc_accept_request(callback: CallbackQuery, session: AsyncSession) -> None:
         req_id_str = callback.data.split(":")[2]
         if not req_id_str.isdigit():
@@ -733,7 +738,7 @@ def setup_minecraft_routes(core: CoreContext) -> Router:
         # Refresh requests view
         await cb_mc_friend_requests(callback=callback, session=session)
 
-    @router.callback_query(F.data.startswith("mc:decline_req:"))
+    @friends_router.callback_query(F.data.startswith("mc:decline_req:"))
     async def cb_mc_decline_request(callback: CallbackQuery, session: AsyncSession) -> None:
         req_id_str = callback.data.split(":")[2]
         if not req_id_str.isdigit():
@@ -759,6 +764,9 @@ def setup_minecraft_routes(core: CoreContext) -> Router:
 
         # Refresh requests view
         await cb_mc_friend_requests(callback=callback, session=session)
+
+    if ENABLE_MINECRAFT_FRIENDS:
+        router.include_router(friends_router)
 
     # --------------------------------------------------------------------------
     # 5. Submodule D: 📢 Канал дисциплины (cb_mc_channel)

@@ -50,7 +50,7 @@ def test_minecraft_home_screen_navigation():
     callbacks = [b.callback_data for b in buttons if b.callback_data]
     assert "cb_mc_servers" in callbacks
     assert "cb_mc_profile" in callbacks
-    assert "cb_mc_friends" in callbacks
+    assert "cb_mc_friends" not in callbacks
     assert "cb_mc_channel" in callbacks
     assert "nav:disciplines" in callbacks
 
@@ -73,12 +73,11 @@ def test_minecraft_servers_screen():
 
     buttons = [b for row in screen.reply_markup.inline_keyboard for b in row]
     copy_ip_btn = next((b for b in buttons if b.callback_data == "mc:copy_ip"), None)
-    assert copy_ip_btn is not None
-    assert "Скопировать IP" in copy_ip_btn.text
+    assert copy_ip_btn is None
 
     download_btn = next((b for b in buttons if b.url == "https://example.com/modpack"), None)
     assert download_btn is not None
-    assert "Скачать модпак" in download_btn.text
+    assert "Скачать лаунчер" in download_btn.text
 
     refresh_btn = next((b for b in buttons if b.callback_data == "cb_mc_servers"), None)
     assert refresh_btn is not None

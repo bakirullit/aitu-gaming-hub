@@ -200,8 +200,16 @@ const verifyOtp = async () => {
 
   try {
     const res = await authApi.verifyOtp(telegramId.value, code.value)
+    const userObj = {
+      ...(res.data.user || {}),
+      is_admin: Boolean(res.data.is_admin ?? res.data.user?.is_admin),
+    }
+    if (!userObj.is_admin) {
+      errorMsg.value = 'Доступ разрешён только администраторам клуба'
+      return
+    }
     localStorage.setItem('access_token', res.data.access_token)
-    localStorage.setItem('user', JSON.stringify(res.data.user))
+    localStorage.setItem('user', JSON.stringify(userObj))
     window.dispatchEvent(new Event('auth-changed'))
     router.push('/admin')
   } catch (err) {

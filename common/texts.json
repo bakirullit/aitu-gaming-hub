@@ -212,7 +212,7 @@
       "text": "🌐 <b>Игровые сервера AITU Minecraft</b>\n\n• <b>Название:</b> <b>{server_name}</b>\n• <b>Версия:</b> <code>{version}</code> (Java Edition)\n• <b>Статус:</b> 🟢 Online (<code>{online} / {max_players} игроков</code>)\n• <b>Адрес для входа:</b> <code>{address}</code>\n• <b>Описание:</b> <i>{motd}</i>\n\n<i>Для подключения к серверу необходим официальный модпак клуба.</i>",
       "buttons": {
         "copy_ip": "📋 Скопировать IP",
-        "download_modpack": "📦 Скачать модпак / Клиент",
+        "download_modpack": "🚀 Скачать лаунчер",
         "refresh": "🔄 Обновить статус",
         "back": "⬅ Назад"
       }
