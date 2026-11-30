@@ -39,7 +39,7 @@ class Settings(BaseSettings):
     MINECRAFT_SERVER_MOTD: str = "Welcome to AITU Gaming Network!"
     MINECRAFT_MAX_PLAYERS: int = 50
     MINECRAFT_DEFAULT_ONLINE: int = 14
-    MINECRAFT_MODPACK_URL: str = "https://github.com/aitu-gaming-hub/minecraft-client/releases"
+    MINECRAFT_MODPACK_URL: str = "https://github.com/bakirullit/velvet-launcher/releases/tag/v1.0.0"
     MINECRAFT_CHANNEL_URL: str = "https://t.me/aitu_minecraft"
     MINECRAFT_CHAT_URL: str = "https://t.me/aitu_minecraft_chat"
     MC_SERVER_PUBLIC_IP: str = "mc.y-not-devs.com"

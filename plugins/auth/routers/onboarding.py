@@ -32,7 +32,7 @@ from services.user_service import UserService
 logger = logging.getLogger("plugins.auth.routers.onboarding")
 
 # ВРЕМЕННО: Отключение верификации почты (OTP)
-BYPASS_EMAIL_VERIFICATION = True
+BYPASS_EMAIL_VERIFICATION = False
 
 
 def setup_onboarding_router(core: CoreContext) -> Router:
