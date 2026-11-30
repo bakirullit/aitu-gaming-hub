@@ -108,7 +108,7 @@
               <span class="game-badge accent">TIER 1</span>
             </div>
             <h3 class="game-name">Counter-Strike 2</h3>
-            <p class="game-desc">Регулярные 5v5 чемпионаты, еженедельные 2v2 Wingman и открытая лига Open Sunday.</p>
+            <p class="game-desc">Регулярные 5v5 чемпионаты и еженедельные 2v2 Wingman турниры.</p>
             <div class="game-meta">
               <span>LAN & Online</span>
               <span>74+ команд</span>

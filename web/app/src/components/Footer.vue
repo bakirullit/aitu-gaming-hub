@@ -67,7 +67,7 @@
       <!-- Bottom Bar -->
       <div class="footer-bottom">
         <div class="copy">
-          © 2026 AITU Gaming Hub. Astana IT University Esports.
+          © 2026 AITU Gaming. Astana IT University Esports.
         </div>
         <div class="bottom-badges">
           <span class="badge-tag">AITU Student Council</span>
