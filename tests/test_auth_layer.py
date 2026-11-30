@@ -277,7 +277,8 @@ async def test_auth_service_send_otp_success(in_mem_db_session):
         mock_send.assert_awaited_once()
         call_params = mock_send.call_args[0][0]
         assert call_params["to"] == ["230101@astanait.edu.kz"]
-        assert saved_otp in call_params["subject"]
+        assert call_params["subject"] == "AITU Gaming Hub — Подтверждение студенческой почты"
+        assert saved_otp in call_params["html"]
 
 
 @pytest.mark.asyncio
