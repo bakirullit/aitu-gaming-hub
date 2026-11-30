@@ -28,7 +28,7 @@
         <div class="empty-icon"><Shield :size="28" /></div>
         <h2>Привет, {{ status.first_name }}</h2>
         <p class="desc">
-          Вам пока не назначена роль стаффа в AITU Gaming Hub.
+          Вам пока не назначена роль стаффа в AITU Gaming.
           Роли распределяются администрацией клуба после отбора.
         </p>
         <button class="action-btn secondary" @click="closeWebApp">Вернуться в Hub</button>

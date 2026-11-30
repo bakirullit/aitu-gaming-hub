@@ -8,7 +8,6 @@ import Chats from '../views/Chats.vue'
 import Disciplines from '../views/Disciplines.vue'
 import Login from '../views/Login.vue'
 import Tournaments from '../views/Tournaments.vue'
-import TournamentHub from '../views/TournamentHub.vue'
 import Lootbox from '../views/Lootbox.vue'
 import Dashboard from '../views/Dashboard.vue'
 import AdminTournaments from '../views/AdminTournaments.vue'
@@ -25,10 +24,6 @@ const routes = [
   { path: '/', component: Home },
   { path: '/about', component: About },
   { path: '/tournaments', component: Tournaments },
-  { path: '/tournaments/cs2-2v2', component: TournamentHub },
-  { path: '/tournaments/open-sunday', component: TournamentHub },
-  { path: '/tournaments/open-sunday-cs2', component: TournamentHub },
-  { path: '/tournaments/hub', component: TournamentHub },
   { path: '/lootbox', component: Lootbox },
   { path: '/login', component: Login },
   
