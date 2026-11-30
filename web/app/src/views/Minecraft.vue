@@ -19,7 +19,7 @@
             <div class="server-title-row">
               <h2>AITU Minecraft Network</h2>
               <span class="status-indicator" :class="serverStatus?.online ? 'online' : 'offline'">
-                {{ serverStatus?.online ? '🟢 Сервер в сети' : '⚪ Статус неизвестен' }}
+                {{ serverStatus?.online ? `🟢 Онлайн (TPS: ${serverStatus?.tps ?? '20.0'})` : '⚪ Оффлайн' }}
               </span>
             </div>
             <p class="server-host">
@@ -175,7 +175,133 @@
           </div>
         </div>
       </div>
+
+      <!-- Player Profile Visual Nickname Card -->
+      <div class="panel" style="margin-top: 20px;">
+        <div class="panel-header">
+          <div class="header-title-wrap">
+            <h3>Мой игровой профиль Minecraft</h3>
+            <span class="badge font-mono" v-if="myProfile">UUID: {{ myProfile.uuid }}</span>
+          </div>
+        </div>
+        <div style="padding: 16px; display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end;">
+          <div class="form-group" style="flex: 1; min-width: 240px; margin: 0;">
+            <label>Визуальный никнейм (3–16 символов: латиница, цифры, _)</label>
+            <input
+              v-model="myNicknameInput"
+              maxlength="16"
+              pattern="[a-zA-Z0-9_]{3,16}"
+              placeholder="Steve_AITU"
+              class="form-input"
+            />
+          </div>
+          <button @click="saveMyNickname" :disabled="savingMyNick" class="btn-primary-action">
+            {{ savingMyNick ? 'Сохранение...' : 'Сохранить никнейм' }}
+          </button>
+          <span style="font-size: 12px; color: var(--text-secondary); width: 100%;">
+            Имя применится при следующем входе на сервер. Прогресс, инвентарь и права привязаны к вашему Telegram ID.
+          </span>
+        </div>
+      </div>
+
+      <!-- Admin Player Access & Ban Management -->
+      <div class="panel" style="margin-top: 20px;">
+        <div class="panel-header">
+          <div class="header-title-wrap">
+            <h3>Управление доступом игроков</h3>
+            <span class="badge">{{ playersTotal }} игроков</span>
+          </div>
+          <div class="header-actions">
+            <input
+              v-model="playersQuery"
+              @input="debouncePlayersSearch"
+              type="text"
+              placeholder="Поиск: telegram_id, @username, ник..."
+              class="search-mini"
+            />
+            <button @click="fetchPlayers" class="btn-secondary-action">Обновить</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="mini-table">
+            <thead>
+              <tr>
+                <th>Telegram ID / @username</th>
+                <th>MC Ник & UUID</th>
+                <th>Вайтлист</th>
+                <th>Бан</th>
+                <th class="text-right">Действия</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="p in players" :key="p.telegram_id">
+                <td>
+                  <div class="student-col">
+                    <span class="font-mono">{{ p.telegram_id }}</span>
+                    <span class="barcode-sub">@{{ p.username || '—' }}</span>
+                  </div>
+                </td>
+                <td>
+                  <div class="student-col">
+                    <span class="player-nick">
+                      {{ p.mc_nickname || '—' }}
+                      <span v-if="p.is_online" style="color: var(--success); font-size: 11px; margin-left: 6px;">● В игре</span>
+                    </span>
+                    <span class="barcode-sub font-mono" style="font-size: 11px;">{{ p.uuid }}</span>
+                  </div>
+                </td>
+                <td>
+                  <span class="group-tag">{{ p.is_whitelisted ? 'Активен' : 'Нет' }}</span>
+                </td>
+                <td>
+                  <div v-if="p.is_banned" class="student-col">
+                    <span style="color: var(--danger); font-weight: 600;">Забанен</span>
+                    <span class="barcode-sub">{{ p.ban_reason || '—' }}</span>
+                  </div>
+                  <span v-else class="barcode-sub">Нет</span>
+                </td>
+                <td class="text-right">
+                  <div class="action-cell-btns" style="display: flex; gap: 6px; justify-content: flex-end;">
+                    <button @click="togglePlayerWhitelist(p)" class="btn-page">
+                      {{ p.is_whitelisted ? 'Снять WL' : 'Выдать WL' }}
+                    </button>
+                    <button v-if="!p.is_banned" @click="openBanModal(p)" class="btn-kick">Бан</button>
+                    <button v-else @click="unbanPlayerAction(p)" class="btn-page">Разбан</button>
+                  </div>
+                </td>
+              </tr>
+              <tr v-if="players.length === 0">
+                <td colspan="5" class="empty-state">Игроки не найдены</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </main>
+
+    <!-- Ban Player Modal -->
+    <div v-if="banModalPlayer" class="modal-backdrop" @click.self="banModalPlayer = null">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>Бан игрока {{ banModalPlayer.telegram_id }}</h3>
+          <button @click="banModalPlayer = null" class="btn-close">✕</button>
+        </div>
+        <form @submit.prevent="submitBan" class="modal-form">
+          <div class="form-group">
+            <label>Причина</label>
+            <input v-model="banForm.reason" placeholder="Нарушение правил сервера" class="form-input" />
+          </div>
+          <div class="form-group">
+            <label>Срок в минутах (оставьте пустым для перманентного бана)</label>
+            <input v-model.number="banForm.duration_minutes" type="number" min="1" placeholder="Например: 60" class="form-input" />
+          </div>
+          <div class="modal-actions">
+            <button type="button" @click="banModalPlayer = null" class="btn-cancel">Отмена</button>
+            <button type="submit" class="btn-submit">Забанить</button>
+          </div>
+        </form>
+      </div>
+    </div>
 
     <!-- Add Whitelist Modal -->
     <div v-if="showAddModal" class="modal-backdrop" @click.self="showAddModal = false">
@@ -208,7 +334,7 @@
 <script setup>
 import { ref, onMounted, nextTick } from 'vue'
 import AdminNav from '../components/AdminNav.vue'
-import { minecraftAdminApi } from '../services/api'
+import { minecraftAdminApi, minecraftProfileApi } from '../services/api'
 
 const loading = ref(false)
 const serverStatus = ref(null)
@@ -320,9 +446,116 @@ const copyIp = async () => {
   }
 }
 
+const myProfile = ref(null)
+const myNicknameInput = ref('')
+const savingMyNick = ref(false)
+
+const players = ref([])
+const playersTotal = ref(0)
+const playersQuery = ref('')
+let playersSearchTimeout = null
+
+const banModalPlayer = ref(null)
+const banForm = ref({ reason: '', duration_minutes: null })
+
+const fetchMyProfile = async () => {
+  try {
+    const res = await minecraftProfileApi.getProfile()
+    myProfile.value = res.data
+    myNicknameInput.value = res.data.mc_nickname || ''
+  } catch (err) {
+    console.warn('Could not fetch MC profile:', err)
+  }
+}
+
+const saveMyNickname = async () => {
+  const nick = myNicknameInput.value.trim()
+  if (!/^[a-zA-Z0-9_]{3,16}$/.test(nick)) {
+    showToast('Никнейм должен содержать 3–16 символов (латиница, цифры, _)', 'error')
+    return
+  }
+  savingMyNick.value = true
+  try {
+    const res = await minecraftProfileApi.updateNickname(nick)
+    showToast(res.data.message || 'Никнейм сохранён', 'success')
+    await fetchMyProfile()
+    fetchWhitelist()
+    fetchPlayers()
+  } catch (err) {
+    showToast(err.response?.data?.detail || 'Ошибка сохранения никнейма', 'error')
+  } finally {
+    savingMyNick.value = false
+  }
+}
+
+const fetchPlayers = async () => {
+  try {
+    const res = await minecraftAdminApi.getPlayers({
+      query: playersQuery.value || undefined,
+      limit: 50,
+      offset: 0,
+    })
+    players.value = res.data.items || []
+    playersTotal.value = res.data.total || 0
+  } catch (err) {
+    console.warn('Could not fetch MC players:', err)
+  }
+}
+
+const debouncePlayersSearch = () => {
+  clearTimeout(playersSearchTimeout)
+  playersSearchTimeout = setTimeout(() => {
+    fetchPlayers()
+  }, 300)
+}
+
+const togglePlayerWhitelist = async (p) => {
+  try {
+    await minecraftAdminApi.setWhitelist(p.telegram_id, !p.is_whitelisted)
+    showToast(p.is_whitelisted ? 'Вайтлист снят' : 'Вайтлист выдан', 'info')
+    fetchPlayers()
+    fetchWhitelist()
+    fetchStatus()
+  } catch (err) {
+    showToast(err.response?.data?.detail || 'Ошибка обновления вайтлиста', 'error')
+  }
+}
+
+const openBanModal = (p) => {
+  banModalPlayer.value = p
+  banForm.value = { reason: '', duration_minutes: null }
+}
+
+const submitBan = async () => {
+  if (!banModalPlayer.value) return
+  try {
+    await minecraftAdminApi.banPlayer(banModalPlayer.value.telegram_id, {
+      reason: banForm.value.reason || undefined,
+      duration_minutes: banForm.value.duration_minutes || undefined,
+    })
+    showToast(`Игрок ${banModalPlayer.value.telegram_id} забанен`, 'info')
+    banModalPlayer.value = null
+    fetchPlayers()
+  } catch (err) {
+    showToast(err.response?.data?.detail || 'Ошибка бана', 'error')
+  }
+}
+
+const unbanPlayerAction = async (p) => {
+  try {
+    await minecraftAdminApi.unbanPlayer(p.telegram_id)
+    showToast(`Бан снят с ${p.telegram_id}`, 'success')
+    fetchPlayers()
+  } catch (err) {
+    showToast(err.response?.data?.detail || 'Ошибка разбана', 'error')
+  }
+}
+
 onMounted(() => {
   fetchStatus()
   fetchWhitelist()
+  fetchMyProfile()
+  fetchPlayers()
 })
 </script>
 

@@ -802,4 +802,162 @@ def setup_minecraft_routes(core: CoreContext) -> Router:
     async def cb_minecraft_noop(callback: CallbackQuery) -> None:
         await callback.answer()
 
+    # --------------------------------------------------------------------------
+    # 7. Admin Minecraft Access Commands (/mc_wl, /mc_ban, /mc_unban, /mc_info)
+    # --------------------------------------------------------------------------
+    async def _require_admin(message: Message, session: AsyncSession) -> User | None:
+        actor = (
+            await session.execute(select(User).where(User.telegram_id == message.from_user.id))
+        ).scalar_one_or_none()
+        if not actor or not actor.is_admin:
+            await message.answer("⛔ Недостаточно прав. Команда доступна только администраторам.")
+            return None
+        return actor
+
+    def _parse_duration_minutes(token: str) -> int | None:
+        m = re.match(r"^(\d+)([mhd])$", token.strip().lower())
+        if not m:
+            return None
+        val, unit = int(m.group(1)), m.group(2)
+        if unit == "m":
+            return val
+        if unit == "h":
+            return val * 60
+        return val * 1440
+
+    @router.message(Command("mc_wl"))
+    async def cmd_mc_whitelist(message: Message, session: AsyncSession) -> None:
+        if not await _require_admin(message, session):
+            return
+        parts = (message.text or "").split(maxsplit=2)
+        if len(parts) < 3 or parts[1].lower() not in ("add", "remove"):
+            await message.answer("Использование: <code>/mc_wl add|remove &lt;telegram_id|@username&gt;</code>", parse_mode="HTML")
+            return
+
+        from services.minecraft_access_service import resolve_user, set_whitelist_status
+
+        target = await resolve_user(session, parts[2])
+        if not target:
+            await message.answer("❌ Игрок не найден в базе данных.")
+            return
+
+        enabled = parts[1].lower() == "add"
+        user, rcon_msg = await set_whitelist_status(session, target.telegram_id, enabled)
+        status_txt = "добавлен в вайтлист ✅" if enabled else "удалён из вайтлиста ❌"
+        extra = f"\nRCON: <code>{rcon_msg}</code>" if rcon_msg else ""
+        await message.answer(
+            f"Игрок <code>{user.telegram_id}</code> (@{user.username or '—'}) {status_txt}.{extra}",
+            parse_mode="HTML",
+        )
+
+    @router.message(Command("mc_ban"))
+    async def cmd_mc_ban(message: Message, session: AsyncSession) -> None:
+        if not await _require_admin(message, session):
+            return
+        parts = (message.text or "").split()
+        if len(parts) < 2:
+            await message.answer("Использование: <code>/mc_ban &lt;telegram_id|@username&gt; [30m|2h|7d] [причина]</code>", parse_mode="HTML")
+            return
+
+        from services.minecraft_access_service import ban_player, resolve_user
+
+        target = await resolve_user(session, parts[1])
+        if not target:
+            await message.answer("❌ Игрок не найден в базе данных.")
+            return
+
+        duration_min = None
+        reason_parts = parts[2:]
+        if reason_parts:
+            parsed_dur = _parse_duration_minutes(reason_parts[0])
+            if parsed_dur is not None:
+                duration_min = parsed_dur
+                reason_parts = reason_parts[1:]
+        reason = " ".join(reason_parts).strip() or "Нарушение правил сервера"
+
+        user, rcon_msg = await ban_player(
+            session=session,
+            redis=core.redis,
+            telegram_id=target.telegram_id,
+            reason=reason,
+            duration_minutes=duration_min,
+        )
+        until_txt = user.banned_until.strftime("%d.%m.%Y %H:%M UTC") if user.banned_until else "навсегда"
+        extra = f"\nRCON: <code>{rcon_msg}</code>" if rcon_msg else ""
+        await message.answer(
+            f"🔨 Игрок <code>{user.telegram_id}</code> (@{user.username or '—'}) забанен ({until_txt}).\nПричина: {user.ban_reason}{extra}",
+            parse_mode="HTML",
+        )
+
+    @router.message(Command("mc_unban"))
+    async def cmd_mc_unban(message: Message, session: AsyncSession) -> None:
+        if not await _require_admin(message, session):
+            return
+        parts = (message.text or "").split(maxsplit=1)
+        if len(parts) < 2:
+            await message.answer("Использование: <code>/mc_unban &lt;telegram_id|@username&gt;</code>", parse_mode="HTML")
+            return
+
+        from services.minecraft_access_service import resolve_user, unban_player
+
+        target = await resolve_user(session, parts[1])
+        if not target:
+            await message.answer("❌ Игрок не найден в базе данных.")
+            return
+
+        user, sync_msg = await unban_player(session, target.telegram_id)
+        extra = f"\nMod API: <code>{sync_msg}</code>" if sync_msg else ""
+        await message.answer(
+            f"✅ Бан снят с игрока <code>{user.telegram_id}</code> (@{user.username or '—'}).{extra}",
+            parse_mode="HTML",
+        )
+
+    @router.message(Command("mc_info"))
+    async def cmd_mc_info(message: Message, session: AsyncSession) -> None:
+        if not await _require_admin(message, session):
+            return
+        parts = (message.text or "").split(maxsplit=1)
+        if len(parts) < 2:
+            await message.answer("Использование: <code>/mc_info &lt;telegram_id|@username&gt;</code>", parse_mode="HTML")
+            return
+
+        from services.minecraft_access_service import generate_mc_uuid, get_live_server_state, is_ban_active, resolve_user
+
+        target = await resolve_user(session, parts[1])
+        if not target:
+            await message.answer("❌ Игрок не найден в базе данных.")
+            return
+
+        wl = (
+            await session.execute(select(MinecraftWhitelist).where(MinecraftWhitelist.user_id == target.telegram_id))
+        ).scalar_one_or_none()
+        banned = await is_ban_active(target, session)
+        whitelisted = bool(target.is_whitelisted or (wl and wl.is_active))
+        mc_uuid = generate_mc_uuid(target.telegram_id)
+
+        async def _redis_get(key: str):
+            return await core.redis.get(key) if core.redis else None
+
+        server_online, primary_live, online_tg_ids, online_uuids = await get_live_server_state(session, _redis_get)
+        is_online = target.telegram_id in online_tg_ids or mc_uuid.lower() in online_uuids
+        srv_tps = primary_live.get("tps") if primary_live else None
+        srv_line = f"🟢 Онлайн (TPS: {srv_tps})" if server_online else "⚪ Оффлайн"
+        ban_line = (
+            f"🚫 Забанен ({target.banned_until.strftime('%d.%m.%Y %H:%M UTC') if target.banned_until else 'навсегда'}) — {target.ban_reason}"
+            if banned
+            else "✅ Нет"
+        )
+        await message.answer(
+            f"<b>Карточка игрока</b>\n"
+            f"• Telegram ID: <code>{target.telegram_id}</code>\n"
+            f"• Username: @{target.username or '—'}\n"
+            f"• MC Ник: <code>{target.minecraft_nickname or (wl.nickname if wl else '—')}</code>\n"
+            f"• UUID: <code>{mc_uuid}</code>\n"
+            f"• Статус в игре: {'🟢 В игре' if is_online else '⚪ Оффлайн'}\n"
+            f"• Сервер: {srv_line}\n"
+            f"• Вайтлист: {'✅ Да' if whitelisted else '❌ Нет'}\n"
+            f"• Бан: {ban_line}",
+            parse_mode="HTML",
+        )
+
     return router

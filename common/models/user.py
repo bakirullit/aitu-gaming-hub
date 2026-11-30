@@ -28,7 +28,11 @@ class User(Base, TimestampMixin):
         nullable=True,
     )
     is_verified: Mapped[bool] = mapped_column(default=False, nullable=False)
-    minecraft_nickname: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    minecraft_nickname: Mapped[str | None] = mapped_column(String(32), unique=True, index=True, nullable=True)
+    is_whitelisted: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    is_banned: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    ban_reason: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    banned_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     steam_id: Mapped[str | None] = mapped_column(String(64), unique=True, index=True, nullable=True)
     full_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
 

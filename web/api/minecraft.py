@@ -42,7 +42,18 @@ from common.models.minecraft import (
 )
 from common.models.user import User
 from core.lifespan import runtime
-from web.api.dependencies import get_current_admin, get_db_session
+from services.minecraft_access_service import (
+    ban_player,
+    check_mc_access,
+    format_ban_message,
+    generate_mc_uuid,
+    get_live_server_state,
+    is_ban_active,
+    set_mc_nickname,
+    set_whitelist_status,
+    unban_player,
+)
+from web.api.dependencies import get_current_admin, get_current_user, get_db_session
 
 logger = logging.getLogger("web.api.minecraft")
 
@@ -338,6 +349,9 @@ async def verify_code(
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
 
+    if await is_ban_active(user, session):
+        raise HTTPException(status_code=403, detail=format_ban_message(user))
+
     # Delete OTP message from Telegram upon submission
     message_id = cached_data.get("message_id")
     if not message_id:
@@ -397,6 +411,12 @@ async def verify_code(
     await _cache_set(f"mc:session:{session_token}", json.dumps(session_payload), ex=86400 * 30)
     await _cache_set(f"mc:user_session:{user.telegram_id}", session_token, ex=86400 * 30)
 
+    wl_check = (
+        await session.execute(select(MinecraftWhitelist).where(MinecraftWhitelist.user_id == user.telegram_id))
+    ).scalar_one_or_none()
+    is_whitelisted = bool(getattr(user, "is_whitelisted", False) or (wl_check and wl_check.is_active))
+    mc_uuid = generate_mc_uuid(user.telegram_id)
+
     formatted_tag = f"@{user.username}" if user.username else f"@{clean_tag}"
     return MinecraftVerifyResponse(
         status="success",
@@ -408,6 +428,9 @@ async def verify_code(
         tag=formatted_tag,
         minecraft_nickname=effective_nick,
         nickname=effective_nick,
+        uuid=mc_uuid,
+        allowed=is_whitelisted,
+        reason=None if is_whitelisted else "Аккаунт не добавлен в вайтлист сервера",
     )
 
 
@@ -555,10 +578,16 @@ async def heartbeat_minecraft_server(
         srv.max_players = payload.max_players
         await session.commit()
 
+    if not payload.online:
+        await _cache_delete(f"mc:server:{payload.server_id}:live")
+        return {"status": "offline", "server_id": payload.server_id}
+
     await _cache_set(
         f"mc:server:{payload.server_id}:live",
         json.dumps({
             "server_id": payload.server_id,
+            "online": True,
+            "uptime_sec": payload.uptime_sec,
             "tps": payload.tps,
             "mspt": payload.mspt,
             "online_count": payload.online_count,
@@ -700,10 +729,12 @@ async def verify_server_token(
             error="Associated user not found",
         )
 
-    # 4. Check Whitelist (strictly read-only)
+    # 4. Check Whitelist & Ban status
     wl_stmt = select(MinecraftWhitelist).where(MinecraftWhitelist.user_id == user_id)
     wl = (await session.execute(wl_stmt)).scalar_one_or_none()
-    is_whitelisted = bool(wl and wl.is_active)
+    is_whitelisted = bool(getattr(user, "is_whitelisted", False) or (wl and wl.is_active))
+    allowed, deny_reason = await check_mc_access(user, wl, session)
+    mc_uuid = generate_mc_uuid(user.telegram_id)
 
     # Resolve persistent nickname from DB (user.minecraft_nickname, wl.nickname, mc_sess.minecraft_nickname)
     persistent_nick = None
@@ -723,22 +754,23 @@ async def verify_server_token(
     )
     verified_nick = persistent_nick or fallback_client_nick or (user.username if user.username else "Player")
 
-    # Strictly READ-ONLY: No DB modifications here!
-    # Database nickname is only ever changed via the Telegram bot.
-
     formatted_tag = f"@{user.username}" if user.username else f"@{verified_nick}"
     role_str = user.role.value if hasattr(user.role, "value") else str(user.role)
 
     return MinecraftTokenVerifyResponse(
         valid=True,
-        status="success",
+        allowed=allowed,
+        status="success" if allowed else "denied",
         telegram_id=user.telegram_id,
         telegram_tag=formatted_tag,
         minecraft_nickname=verified_nick,
         nickname=verified_nick,
         player_name=verified_nick,
+        uuid=mc_uuid,
         is_whitelisted=is_whitelisted,
         role=role_str.lower() if role_str else "player",
+        reason=deny_reason,
+        error=deny_reason,
     )
 
 
@@ -1173,6 +1205,196 @@ async def remove_minecraft_whitelist(
     return {
         "status": "ok",
         "deleted_nickname": nick,
+    }
+
+
+# =========================================================================
+# Player Profile & Nickname Router (/api/minecraft/profile)
+# =========================================================================
+
+mc_profile_router = APIRouter(prefix="/minecraft", tags=["Minecraft Player Profile"])
+
+
+class MinecraftNicknameUpdateRequest(BaseModel):
+    nickname: str = Field(..., min_length=3, max_length=16)
+
+
+@mc_profile_router.get("/profile")
+async def get_my_minecraft_profile(
+    current_user: User = Depends(get_current_user),
+    session: AsyncSession = Depends(get_db_session),
+):
+    wl = (
+        await session.execute(select(MinecraftWhitelist).where(MinecraftWhitelist.user_id == current_user.telegram_id))
+    ).scalar_one_or_none()
+    banned = await is_ban_active(current_user, session)
+    mc_uuid = generate_mc_uuid(current_user.telegram_id)
+    server_online, primary_live, online_tg_ids, online_uuids = await get_live_server_state(session, _cache_get)
+    is_player_online = current_user.telegram_id in online_tg_ids or mc_uuid.lower() in online_uuids
+    return {
+        "telegram_id": current_user.telegram_id,
+        "username": current_user.username,
+        "mc_nickname": current_user.minecraft_nickname or (wl.nickname if wl else None),
+        "uuid": mc_uuid,
+        "is_whitelisted": bool(current_user.is_whitelisted or (wl and wl.is_active)),
+        "is_banned": banned,
+        "ban_reason": current_user.ban_reason if banned else None,
+        "banned_until": current_user.banned_until.isoformat() if (banned and current_user.banned_until) else None,
+        "is_online": is_player_online,
+        "server_online": server_online,
+        "server_tps": primary_live.get("tps") if primary_live else None,
+    }
+
+
+@mc_profile_router.patch("/profile/nickname")
+async def update_my_minecraft_nickname(
+    payload: MinecraftNicknameUpdateRequest,
+    current_user: User = Depends(get_current_user),
+    session: AsyncSession = Depends(get_db_session),
+):
+    user = await set_mc_nickname(
+        session=session,
+        redis=runtime.redis,
+        telegram_id=current_user.telegram_id,
+        new_nickname=payload.nickname,
+    )
+    return {
+        "status": "ok",
+        "telegram_id": user.telegram_id,
+        "mc_nickname": user.minecraft_nickname,
+        "uuid": generate_mc_uuid(user.telegram_id),
+        "message": "Никнейм обновлён и применится при следующем входе на сервер.",
+    }
+
+
+# =========================================================================
+# Admin Player Access Management (/api/admin/minecraft/players)
+# =========================================================================
+
+class MinecraftAdminWhitelistToggleRequest(BaseModel):
+    enabled: bool
+
+
+class MinecraftAdminBanRequest(BaseModel):
+    reason: Optional[str] = Field(None, max_length=255)
+    duration_minutes: Optional[int] = Field(None, ge=1, le=525600)
+
+
+@minecraft_admin_router.get("/players")
+async def list_minecraft_players(
+    query: Optional[str] = Query(None),
+    limit: int = Query(50, ge=1, le=100),
+    offset: int = Query(0, ge=0),
+    session: AsyncSession = Depends(get_db_session),
+    admin: User = Depends(get_current_admin),
+):
+    """Lists players with telegram_id, @username, mc_nickname, UUID, whitelist & ban state."""
+    stmt = (
+        select(User, MinecraftWhitelist)
+        .outerjoin(MinecraftWhitelist, MinecraftWhitelist.user_id == User.telegram_id)
+    )
+
+    if query and query.strip():
+        q = query.strip()
+        pattern = f"%{q.lstrip('@')}%"
+        conditions = [
+            User.username.ilike(pattern),
+            User.minecraft_nickname.ilike(pattern),
+            MinecraftWhitelist.nickname.ilike(pattern),
+            User.first_name.ilike(pattern),
+            User.last_name.ilike(pattern),
+            User.barcode.ilike(pattern),
+        ]
+        if q.isdigit():
+            conditions.append(User.telegram_id == int(q))
+        stmt = stmt.where(or_(*conditions))
+
+    total = (await session.execute(select(func.count()).select_from(stmt.subquery()))).scalar_one()
+    stmt = stmt.order_by(User.updated_at.desc()).limit(limit).offset(offset)
+    rows = (await session.execute(stmt)).all()
+
+    server_online, primary_live, online_tg_ids, online_uuids = await get_live_server_state(session, _cache_get)
+    items = []
+    for u, wl in rows:
+        banned = await is_ban_active(u, session)
+        mc_uuid = generate_mc_uuid(u.telegram_id)
+        items.append({
+            "telegram_id": u.telegram_id,
+            "username": u.username,
+            "first_name": u.first_name,
+            "last_name": u.last_name,
+            "academic_group": u.academic_group,
+            "mc_nickname": u.minecraft_nickname or (wl.nickname if wl else None),
+            "uuid": mc_uuid,
+            "is_whitelisted": bool(u.is_whitelisted or (wl and wl.is_active)),
+            "is_banned": banned,
+            "ban_reason": u.ban_reason if banned else None,
+            "banned_until": u.banned_until.isoformat() if (banned and u.banned_until) else None,
+            "is_online": u.telegram_id in online_tg_ids or mc_uuid.lower() in online_uuids,
+        })
+
+    return {
+        "items": items,
+        "total": total,
+        "limit": limit,
+        "offset": offset,
+        "server_online": server_online,
+        "server_tps": primary_live.get("tps") if primary_live else None,
+    }
+
+
+@minecraft_admin_router.post("/players/{telegram_id}/whitelist")
+async def admin_toggle_player_whitelist(
+    telegram_id: int,
+    payload: MinecraftAdminWhitelistToggleRequest,
+    session: AsyncSession = Depends(get_db_session),
+    admin: User = Depends(get_current_admin),
+):
+    user, sync_msg = await set_whitelist_status(session, telegram_id, payload.enabled)
+    return {
+        "status": "ok",
+        "telegram_id": user.telegram_id,
+        "is_whitelisted": user.is_whitelisted,
+        "mod_sync": sync_msg,
+    }
+
+
+@minecraft_admin_router.post("/players/{telegram_id}/ban")
+async def admin_ban_player(
+    telegram_id: int,
+    payload: MinecraftAdminBanRequest,
+    session: AsyncSession = Depends(get_db_session),
+    admin: User = Depends(get_current_admin),
+):
+    user, sync_msg = await ban_player(
+        session=session,
+        redis=runtime.redis,
+        telegram_id=telegram_id,
+        reason=payload.reason,
+        duration_minutes=payload.duration_minutes,
+    )
+    return {
+        "status": "ok",
+        "telegram_id": user.telegram_id,
+        "is_banned": user.is_banned,
+        "ban_reason": user.ban_reason,
+        "banned_until": user.banned_until.isoformat() if user.banned_until else None,
+        "mod_sync": sync_msg,
+    }
+
+
+@minecraft_admin_router.post("/players/{telegram_id}/unban")
+async def admin_unban_player(
+    telegram_id: int,
+    session: AsyncSession = Depends(get_db_session),
+    admin: User = Depends(get_current_admin),
+):
+    user, sync_msg = await unban_player(session, telegram_id)
+    return {
+        "status": "ok",
+        "telegram_id": user.telegram_id,
+        "is_banned": user.is_banned,
+        "mod_sync": sync_msg,
     }
 
 

@@ -33,6 +33,9 @@ class MinecraftVerifyResponse(BaseModel):
     tag: Optional[str] = None
     minecraft_nickname: Optional[str] = None
     nickname: Optional[str] = None
+    uuid: Optional[str] = None
+    allowed: bool = True
+    reason: Optional[str] = None
 
 
 class MinecraftServerInfoResponse(BaseModel):
@@ -96,6 +99,9 @@ class MinecraftTokenVerifyResponse(BaseModel):
     telegram_tag: Optional[str] = None
     minecraft_nickname: Optional[str] = None
     nickname: Optional[str] = None
+    uuid: Optional[str] = None
+    allowed: bool = False
+    reason: Optional[str] = None
     player_name: Optional[str] = None
     is_whitelisted: bool = False
     role: Optional[str] = None
@@ -104,7 +110,8 @@ class MinecraftTokenVerifyResponse(BaseModel):
 
 class MinecraftServerPlayerTelemetry(BaseModel):
     uuid: str
-    name: str
+    name: Optional[str] = None
+    mc_nickname: Optional[str] = None
     ping: int = 0
     telegram_id: Optional[int] = None
     telegram_tag: Optional[str] = None
@@ -123,7 +130,9 @@ class MinecraftServerRegisterPayload(BaseModel):
 
 
 class MinecraftServerHeartbeatPayload(BaseModel):
-    server_id: str = Field(..., min_length=1, max_length=64)
+    server_id: str = Field(default="aitu-mc-1", min_length=1, max_length=64)
+    online: bool = True
+    uptime_sec: int = 0
     tps: float = 20.0
     mspt: float = 0.0
     online_count: int = 0

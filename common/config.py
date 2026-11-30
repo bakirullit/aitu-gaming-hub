@@ -47,6 +47,8 @@ class Settings(BaseSettings):
     MC_SERVER_GAME_PORT: int = 32849
     MC_SERVER_API_URL: str = ""
     MC_SERVER_API_SECRET: str = ""
+    MINECRAFT_MOD_API_URL: str = ""
+    MINECRAFT_MOD_API_SECRET: str = ""
 
     # Helpdesk & Tournament Settings
     HELPDESK_ADMIN_CHAT_ID: int | None = None
@@ -77,6 +79,14 @@ class Settings(BaseSettings):
             self.SENDER_EMAIL = self.RESEND_FROM_EMAIL.strip()
         elif self.SENDER_EMAIL and not self.RESEND_FROM_EMAIL:
             self.RESEND_FROM_EMAIL = self.SENDER_EMAIL.strip()
+        if self.MINECRAFT_MOD_API_URL and not self.MC_SERVER_API_URL:
+            self.MC_SERVER_API_URL = self.MINECRAFT_MOD_API_URL.strip()
+        elif self.MC_SERVER_API_URL and not self.MINECRAFT_MOD_API_URL:
+            self.MINECRAFT_MOD_API_URL = self.MC_SERVER_API_URL.strip()
+        if self.MINECRAFT_MOD_API_SECRET and not self.MC_SERVER_API_SECRET:
+            self.MC_SERVER_API_SECRET = self.MINECRAFT_MOD_API_SECRET.strip()
+        elif self.MC_SERVER_API_SECRET and not self.MINECRAFT_MOD_API_SECRET:
+            self.MINECRAFT_MOD_API_SECRET = self.MC_SERVER_API_SECRET.strip()
         return self
 
     # Steam API

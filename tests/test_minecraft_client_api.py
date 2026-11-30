@@ -852,3 +852,96 @@ async def test_server_self_registration_heartbeat_and_unregister(mc_db_setup):
             assert admin_after.json()["servers"][0]["status"] == "offline"
     finally:
         settings.MC_SERVER_API_SECRET = prev_secret
+
+
+@pytest.mark.asyncio
+async def test_mc_access_uuid_stability_nickname_and_bans(mc_db_setup):
+    """Test deterministic UUIDv5, nickname uniqueness/update, expired ban auto-clear, and RCON ban kick."""
+    from unittest.mock import AsyncMock, patch
+    from datetime import datetime, timedelta, timezone
+    import jwt
+    from common.config import settings
+    from common.models.user import User
+    from services.minecraft_access_service import generate_mc_uuid
+
+    session_factory = mc_db_setup
+    async with session_factory() as session:
+        admin_user = User(
+            telegram_id=888000111,
+            username="access_admin",
+            first_name="AccessAdmin",
+            role="head_admin",
+            roles=["head_admin"],
+            is_verified=True,
+        )
+        session.add(admin_user)
+        await session.commit()
+
+    admin_token = jwt.encode(
+        {"sub": "888000111", "exp": datetime.now(timezone.utc) + timedelta(hours=1)},
+        settings.JWT_SECRET,
+        algorithm="HS256",
+    )
+    player_token = jwt.encode(
+        {"sub": "123456789", "exp": datetime.now(timezone.utc) + timedelta(hours=1)},
+        settings.JWT_SECRET,
+        algorithm="HS256",
+    )
+    expected_uuid = generate_mc_uuid(123456789)
+
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
+        # 1. Player updates visual mc_nickname; UUID remains unchanged
+        nick_res = await ac.patch(
+            "/api/minecraft/profile/nickname",
+            json={"nickname": "Steve_New99"},
+            headers={"Authorization": f"Bearer {player_token}"},
+        )
+        assert nick_res.status_code == 200
+        assert nick_res.json()["mc_nickname"] == "Steve_New99"
+        assert nick_res.json()["uuid"] == expected_uuid
+
+        # Duplicate nickname owned by another player returns 409
+        dup_res = await ac.patch(
+            "/api/minecraft/profile/nickname",
+            json={"nickname": "AlexPro"},
+            headers={"Authorization": f"Bearer {player_token}"},
+        )
+        assert dup_res.status_code == 409
+
+        # 2. Admin bans player with mocked mod HTTP API /internal/ban
+        with patch("services.minecraft_access_service.push_ban", new_callable=AsyncMock) as mock_push_ban:
+            mock_push_ban.return_value = (True, "OK")
+            ban_res = await ac.post(
+                "/api/admin/minecraft/players/123456789/ban",
+                json={"reason": "Griefing", "duration_minutes": 60},
+                headers={"Authorization": f"Bearer {admin_token}"},
+            )
+            assert ban_res.status_code == 200
+            assert ban_res.json()["is_banned"] is True
+            mock_push_ban.assert_awaited_once()
+
+        # 3. Verify profile shows active ban
+        prof_res = await ac.get(
+            "/api/minecraft/profile",
+            headers={"Authorization": f"Bearer {player_token}"},
+        )
+        assert prof_res.status_code == 200
+        assert prof_res.json()["is_banned"] is True
+        assert prof_res.json()["uuid"] == expected_uuid
+
+        # 4. Expired ban automatically clears on next check
+        async with session_factory() as session:
+            from sqlalchemy import update
+            await session.execute(
+                update(User)
+                .where(User.telegram_id == 123456789)
+                .values(banned_until=datetime.now(timezone.utc) - timedelta(minutes=5))
+            )
+            await session.commit()
+
+        prof_after = await ac.get(
+            "/api/minecraft/profile",
+            headers={"Authorization": f"Bearer {player_token}"},
+        )
+        assert prof_after.status_code == 200
+        assert prof_after.json()["is_banned"] is False
