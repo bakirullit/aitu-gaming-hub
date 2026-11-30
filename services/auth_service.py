@@ -138,7 +138,7 @@ class AuthService:
                 params = {
                     "from": sender,
                     "to": [recipient],
-                    "subject": f"AITU Gaming Hub: Код верификации {otp_code}",
+                    "subject": "AITU Gaming Hub — Подтверждение студенческой почты",
                     "html": html_body,
                 }
                 await resend.Emails.send_async(params)
