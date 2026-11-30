@@ -235,6 +235,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { isUserAdmin } from '../utils/auth'
 import {
   BarChart3,
   Trophy,
@@ -276,6 +277,9 @@ onMounted(() => {
     if (raw) currentUser.value = JSON.parse(raw)
   } catch {
     currentUser.value = null
+  }
+  if (!isUserAdmin(currentUser.value)) {
+    router.replace('/')
   }
 })
 

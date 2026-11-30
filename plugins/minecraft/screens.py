@@ -4,6 +4,9 @@ from common.config import settings
 from common.dtos.screen import Screen
 from common.texts import get_text
 
+ENABLE_MINECRAFT_FRIENDS = False
+ENABLE_MINECRAFT_COPY_IP = False
+
 
 def get_minecraft_home_screen(
     linked_nick: str | None = None,
@@ -28,15 +31,21 @@ def get_minecraft_home_screen(
         addr=addr,
     )
 
+    second_row = []
+    if ENABLE_MINECRAFT_FRIENDS:
+        second_row.append(
+            InlineKeyboardButton(text=get_text("minecraft.home.buttons.friends"), callback_data="cb_mc_friends")
+        )
+    second_row.append(
+        InlineKeyboardButton(text=get_text("minecraft.home.buttons.channel"), callback_data="cb_mc_channel")
+    )
+
     buttons = [
         [
             InlineKeyboardButton(text=get_text("minecraft.home.buttons.servers"), callback_data="cb_mc_servers"),
             InlineKeyboardButton(text=get_text("minecraft.home.buttons.profile"), callback_data="cb_mc_profile"),
         ],
-        [
-            InlineKeyboardButton(text=get_text("minecraft.home.buttons.friends"), callback_data="cb_mc_friends"),
-            InlineKeyboardButton(text=get_text("minecraft.home.buttons.channel"), callback_data="cb_mc_channel"),
-        ],
+        second_row,
         [
             InlineKeyboardButton(text=get_text("minecraft.home.buttons.back_disciplines"), callback_data="nav:disciplines"),
         ],
@@ -65,10 +74,12 @@ def get_minecraft_servers_screen(
         motd=motd,
     )
 
-    buttons = [
-        [
+    buttons = []
+    if ENABLE_MINECRAFT_COPY_IP:
+        buttons.append([
             InlineKeyboardButton(text=get_text("minecraft.servers.buttons.copy_ip"), callback_data="mc:copy_ip"),
-        ],
+        ])
+    buttons.extend([
         [
             InlineKeyboardButton(text=get_text("minecraft.servers.buttons.download_modpack"), url=modpack_url),
         ],
@@ -78,7 +89,7 @@ def get_minecraft_servers_screen(
         [
             InlineKeyboardButton(text=get_text("minecraft.servers.buttons.back"), callback_data="nav:minecraft"),
         ],
-    ]
+    ])
 
     return Screen(text=text, reply_markup=InlineKeyboardMarkup(inline_keyboard=buttons))
 

@@ -42,7 +42,7 @@
         </a>
 
         <div v-if="isAuthenticated" class="user-pill">
-          <router-link to="/admin" class="btn-admin-link">
+          <router-link v-if="isAdmin" to="/admin" class="btn-admin-link">
             <Shield :size="14" />
             <span>Админка</span>
           </router-link>
@@ -81,11 +81,11 @@
         <Send :size="16" />
         <span>Telegram Бот</span>
       </a>
-      <router-link v-if="isAuthenticated" to="/admin" class="mobile-link" @click="mobileMenuOpen = false">
+      <router-link v-if="isAuthenticated && isAdmin" to="/admin" class="mobile-link" @click="mobileMenuOpen = false">
         <Shield :size="16" />
         <span>Панель управления</span>
       </router-link>
-      <router-link v-else to="/login" class="mobile-link" @click="mobileMenuOpen = false">
+      <router-link v-else-if="!isAuthenticated" to="/login" class="mobile-link" @click="mobileMenuOpen = false">
         <KeyRound :size="16" />
         <span>Вход для организаторов</span>
       </router-link>
@@ -97,13 +97,16 @@
 import { ref, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { Home, Trophy, Info, Send, Shield, LogOut, Menu, X, KeyRound } from 'lucide-vue-next'
+import { isUserAdmin } from '../utils/auth'
 
 const router = useRouter()
 const mobileMenuOpen = ref(false)
 const isAuthenticated = ref(!!localStorage.getItem('access_token'))
+const isAdmin = ref(isUserAdmin())
 
 const updateAuth = () => {
   isAuthenticated.value = !!localStorage.getItem('access_token')
+  isAdmin.value = isAuthenticated.value && isUserAdmin()
 }
 
 const logout = () => {

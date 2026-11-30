@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { authApi } from '../services/api'
+import { isUserAdmin } from '../utils/auth'
 
 import Home from '../views/Home.vue'
 import About from '../views/About.vue'
@@ -26,12 +27,12 @@ const routes = [
   { path: '/tournaments', component: Tournaments },
   { path: '/lootbox', component: Lootbox },
   { path: '/login', component: Login },
-  
+
   // Admin Routes with Left Sidebar Layout
-  { 
-    path: '/admin', 
+  {
+    path: '/admin',
     component: AdminLayout,
-    meta: { requiresAuth: true },
+    meta: { requiresAuth: true, requiresAdmin: true },
     children: [
       { path: '', component: Admin },
       { path: 'dashboard', component: Dashboard },
@@ -62,8 +63,12 @@ router.beforeEach(async (to, from, next) => {
     try {
       const res = await authApi.loginTelegramWebApp(window.Telegram.WebApp.initData)
       if (res.data?.access_token) {
+        const userObj = {
+          ...(res.data.user || {}),
+          is_admin: Boolean(res.data.is_admin ?? res.data.user?.is_admin),
+        }
         localStorage.setItem('access_token', res.data.access_token)
-        localStorage.setItem('user', JSON.stringify(res.data.user))
+        localStorage.setItem('user', JSON.stringify(userObj))
         window.dispatchEvent(new Event('auth-changed'))
         isAuthenticated = true
       }
@@ -72,10 +77,16 @@ router.beforeEach(async (to, from, next) => {
     }
   }
 
-  if (to.meta.requiresAuth && !isAuthenticated) {
+  const requiresAuth = to.matched.some(record => record.meta.requiresAuth)
+  const requiresAdmin = to.matched.some(record => record.meta.requiresAdmin)
+  const isAdmin = isAuthenticated && isUserAdmin()
+
+  if (requiresAuth && !isAuthenticated) {
     next('/login')
+  } else if (requiresAdmin && !isAdmin) {
+    next('/')
   } else if (to.path === '/login' && isAuthenticated) {
-    next('/admin')
+    next(isAdmin ? '/admin' : '/')
   } else {
     next()
   }
