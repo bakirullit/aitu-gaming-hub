@@ -1,3 +1,4 @@
+import asyncio
 import json
 import logging
 import re
@@ -65,6 +66,16 @@ def format_ban_message(user: User) -> str:
     return f"Аккаунт заблокирован навсегда. Причина: {reason}"
 
 
+def is_whitelist_active(user: User, wl: Optional[MinecraftWhitelist] = None) -> bool:
+    expires_at = getattr(user, "whitelist_expires_at", None)
+    if expires_at is not None:
+        if expires_at.tzinfo is None:
+            expires_at = expires_at.replace(tzinfo=timezone.utc)
+        if expires_at <= datetime.now(timezone.utc):
+            return False
+    return bool(getattr(user, "is_whitelisted", False) or (wl and wl.is_active))
+
+
 async def check_mc_access(
     user: User,
     wl: Optional[MinecraftWhitelist],
@@ -73,8 +84,13 @@ async def check_mc_access(
     if await is_ban_active(user, session):
         return False, format_ban_message(user)
 
-    whitelisted = bool(getattr(user, "is_whitelisted", False) or (wl and wl.is_active))
-    if not whitelisted:
+    if not is_whitelist_active(user, wl):
+        expires_at = getattr(user, "whitelist_expires_at", None)
+        if expires_at is not None:
+            if expires_at.tzinfo is None:
+                expires_at = expires_at.replace(tzinfo=timezone.utc)
+            if expires_at <= datetime.now(timezone.utc):
+                return False, "Срок действия вайтлиста истёк"
         return False, "Аккаунт не добавлен в вайтлист сервера"
 
     return True, None
@@ -261,6 +277,80 @@ async def set_whitelist_status(
         sync_msg = msg if ok else f"Mod API unavailable: {msg}"
 
     return user, sync_msg
+
+
+async def grant_whitelist_to_verified_users(
+    session: AsyncSession,
+    days: int = 30,
+) -> tuple[int, datetime]:
+    now = datetime.now(timezone.utc)
+    target_expiry = now + timedelta(days=days)
+
+    users = list(
+        (
+            await session.execute(
+                select(User).where(
+                    User.is_verified == True,
+                    User.is_banned == False,
+                )
+            )
+        )
+        .scalars()
+        .all()
+    )
+
+    if not users:
+        return 0, target_expiry
+
+    user_ids = [u.telegram_id for u in users]
+    existing_wls = {
+        wl.user_id: wl
+        for wl in (
+            await session.execute(
+                select(MinecraftWhitelist).where(MinecraftWhitelist.user_id.in_(user_ids))
+            )
+        )
+        .scalars()
+        .all()
+    }
+
+    sync_targets: list[tuple[int, Optional[str]]] = []
+    for user in users:
+        user.is_whitelisted = True
+        user.whitelist_expires_at = target_expiry
+
+        wl = existing_wls.get(user.telegram_id)
+        effective_nick = user.minecraft_nickname or (wl.nickname if wl else None)
+        if wl:
+            wl.is_active = True
+            if user.minecraft_nickname:
+                wl.nickname = user.minecraft_nickname
+        elif effective_nick:
+            session.add(
+                MinecraftWhitelist(
+                    user_id=user.telegram_id,
+                    nickname=effective_nick,
+                    is_active=True,
+                )
+            )
+        sync_targets.append((user.telegram_id, effective_nick))
+
+    await session.commit()
+
+    await asyncio.gather(
+        *(
+            push_whitelist(
+                telegram_id=tid,
+                uuid_str=generate_mc_uuid(tid),
+                mc_nickname=nick,
+                whitelisted=True,
+            )
+            for tid, nick in sync_targets
+        ),
+        return_exceptions=True,
+    )
+
+    return len(users), target_expiry
 
 
 async def ban_player(

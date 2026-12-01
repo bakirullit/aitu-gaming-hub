@@ -1,4 +1,5 @@
 import re
+from datetime import datetime
 from enum import Enum
 from typing import Any
 from pydantic import BaseModel, ConfigDict, EmailStr, field_validator, model_validator
@@ -164,6 +165,8 @@ class UserResponse(BaseModel):
     student_barcode: str | None = None
     steam_id: str | None = None
     is_verified: bool = False
+    is_whitelisted: bool = False
+    whitelist_expires_at: datetime | None = None
 
     @model_validator(mode="before")
     @classmethod
@@ -189,6 +192,8 @@ class UserResponse(BaseModel):
                 "student_barcode": barcode_val,
                 "steam_id": getattr(data, "steam_id", None),
                 "is_verified": getattr(data, "is_verified", False),
+                "is_whitelisted": getattr(data, "is_whitelisted", False),
+                "whitelist_expires_at": getattr(data, "whitelist_expires_at", None),
             }
         return data
 

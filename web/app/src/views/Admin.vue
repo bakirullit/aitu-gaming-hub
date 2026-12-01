@@ -45,6 +45,13 @@
           <button @click="showImportModal = true" class="btn-secondary">
             📥 Import CSV
           </button>
+          <button
+            @click="confirmWhitelistVerified"
+            class="btn-secondary"
+            :disabled="grantingWhitelist"
+          >
+            {{ grantingWhitelist ? 'Выдача...' : 'Выдать Whitelist (30 дн.)' }}
+          </button>
           <button @click="openPrecreateModal" class="btn-primary">
             + Pre-create Staff
           </button>
@@ -646,6 +653,29 @@ const prevPage = () => {
 }
 
 const togglingVerifyId = ref(null)
+const grantingWhitelist = ref(false)
+
+const confirmWhitelistVerified = () => {
+  const verifiedCount = users.value.filter(u => u.is_verified && !u.is_banned).length
+  confirmDialog.value = {
+    show: true,
+    title: 'Массовая выдача Whitelist',
+    message: `Выдать вайтлист Minecraft на 30 дней всем верифицированным пользователям (в текущей таблице: ${verifiedCount})?`,
+    confirmText: 'Выдать (30 дн.)',
+    action: async () => {
+      grantingWhitelist.value = true
+      try {
+        const res = await api.post('/admin/users/whitelist-verified', { days: 30 })
+        showToast(`Whitelist выдан: ${res.data.updated_count} пользователей`, 'success')
+        fetchUsers()
+      } catch (err) {
+        showToast(err.response?.data?.detail || 'Не удалось выдать вайтлист', 'error')
+      } finally {
+        grantingWhitelist.value = false
+      }
+    }
+  }
+}
 
 const toggleVerification = async (user) => {
   if (togglingVerifyId.value === user.telegram_id) return

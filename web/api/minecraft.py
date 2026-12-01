@@ -49,6 +49,7 @@ from services.minecraft_access_service import (
     generate_mc_uuid,
     get_live_server_state,
     is_ban_active,
+    is_whitelist_active,
     set_mc_nickname,
     set_whitelist_status,
     unban_player,
@@ -414,7 +415,7 @@ async def verify_code(
     wl_check = (
         await session.execute(select(MinecraftWhitelist).where(MinecraftWhitelist.user_id == user.telegram_id))
     ).scalar_one_or_none()
-    is_whitelisted = bool(getattr(user, "is_whitelisted", False) or (wl_check and wl_check.is_active))
+    is_whitelisted = is_whitelist_active(user, wl_check)
     mc_uuid = generate_mc_uuid(user.telegram_id)
 
     formatted_tag = f"@{user.username}" if user.username else f"@{clean_tag}"
@@ -732,7 +733,7 @@ async def verify_server_token(
     # 4. Check Whitelist & Ban status
     wl_stmt = select(MinecraftWhitelist).where(MinecraftWhitelist.user_id == user_id)
     wl = (await session.execute(wl_stmt)).scalar_one_or_none()
-    is_whitelisted = bool(getattr(user, "is_whitelisted", False) or (wl and wl.is_active))
+    is_whitelisted = is_whitelist_active(user, wl)
     allowed, deny_reason = await check_mc_access(user, wl, session)
     mc_uuid = generate_mc_uuid(user.telegram_id)
 
@@ -1236,7 +1237,7 @@ async def get_my_minecraft_profile(
         "username": current_user.username,
         "mc_nickname": current_user.minecraft_nickname or (wl.nickname if wl else None),
         "uuid": mc_uuid,
-        "is_whitelisted": bool(current_user.is_whitelisted or (wl and wl.is_active)),
+        "is_whitelisted": is_whitelist_active(current_user, wl),
         "is_banned": banned,
         "ban_reason": current_user.ban_reason if banned else None,
         "banned_until": current_user.banned_until.isoformat() if (banned and current_user.banned_until) else None,
@@ -1326,7 +1327,7 @@ async def list_minecraft_players(
             "academic_group": u.academic_group,
             "mc_nickname": u.minecraft_nickname or (wl.nickname if wl else None),
             "uuid": mc_uuid,
-            "is_whitelisted": bool(u.is_whitelisted or (wl and wl.is_active)),
+            "is_whitelisted": is_whitelist_active(u, wl),
             "is_banned": banned,
             "ban_reason": u.ban_reason if banned else None,
             "banned_until": u.banned_until.isoformat() if (banned and u.banned_until) else None,
