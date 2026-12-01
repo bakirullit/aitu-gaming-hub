@@ -165,3 +165,69 @@ async def test_admin_settings_workflow(test_env):
         )
         assert res.status_code == 200
         assert res.json()["settings"]["club_name"] == "AITU Esports"
+
+
+@pytest.mark.asyncio
+async def test_admin_whitelist_verified_users(test_env):
+    from datetime import datetime, timedelta, timezone
+    from sqlalchemy import select
+    from services.minecraft_access_service import is_whitelist_active
+
+    async with test_env() as session:
+        session.add_all([
+            User(
+                telegram_id=91001,
+                username="verified_player",
+                first_name="Verified",
+                role="student",
+                is_verified=True,
+                is_banned=False,
+                minecraft_nickname="Verified_MC",
+            ),
+            User(
+                telegram_id=91002,
+                username="guest_player",
+                first_name="Guest",
+                role="guest",
+                is_verified=False,
+                is_banned=False,
+                minecraft_nickname="Guest_MC",
+            ),
+            User(
+                telegram_id=91003,
+                username="banned_verified",
+                first_name="Banned",
+                role="student",
+                is_verified=True,
+                is_banned=True,
+                minecraft_nickname="Banned_MC",
+            ),
+        ])
+        await session.commit()
+
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        res = await client.post(
+            "/api/admin/users/whitelist-verified",
+            headers={"Authorization": "Bearer fake"},
+            json={"days": 30},
+        )
+        assert res.status_code == 200
+        data = res.json()
+        assert data["updated_count"] >= 1
+        assert "expires_at" in data
+
+    async with test_env() as session:
+        u1 = (await session.execute(select(User).where(User.telegram_id == 91001))).scalar_one()
+        u2 = (await session.execute(select(User).where(User.telegram_id == 91002))).scalar_one()
+        u3 = (await session.execute(select(User).where(User.telegram_id == 91003))).scalar_one()
+
+        assert u1.is_whitelisted is True
+        assert u1.whitelist_expires_at is not None
+        assert is_whitelist_active(u1) is True
+
+        assert u2.is_whitelisted is False
+        assert u3.is_whitelisted is False
+
+        u1.whitelist_expires_at = datetime.now(timezone.utc) - timedelta(minutes=1)
+        assert is_whitelist_active(u1) is False

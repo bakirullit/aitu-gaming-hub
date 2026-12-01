@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from pydantic import BaseModel, Field
 from sqlalchemy import select, or_, func
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Optional
@@ -58,6 +59,30 @@ public_router.include_router(lootbox_router)
 
 
 users_router = APIRouter(prefix="/users", tags=["Users"])
+
+
+class WhitelistVerifiedRequest(BaseModel):
+    days: int = Field(default=30, ge=1, le=365)
+
+
+@users_router.post("/whitelist-verified")
+async def whitelist_verified_users(
+    payload: Optional[WhitelistVerifiedRequest] = None,
+    session: AsyncSession = Depends(get_db_session),
+    admin: User = Depends(get_current_admin),
+):
+    from services.minecraft_access_service import grant_whitelist_to_verified_users
+
+    days = payload.days if payload else 30
+    updated_count, expires_at = await grant_whitelist_to_verified_users(
+        session=session,
+        days=days,
+    )
+    return {
+        "updated_count": updated_count,
+        "expires_at": expires_at.isoformat(),
+    }
+
 
 @users_router.get("", response_model=PaginatedUsersResponse)
 async def get_users(
