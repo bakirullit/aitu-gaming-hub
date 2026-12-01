@@ -216,6 +216,9 @@ async def auth_telegram_webapp(
     now = datetime.now(timezone.utc)
 
     if not user:
+        from services.minecraft_access_service import derive_unique_mc_nickname
+
+        mc_nick = await derive_unique_mc_nickname(session, username, int(telegram_id))
         full_name = f"{first_name} {last_name}".strip() or username or "Telegram User"
         user = User(
             telegram_id=int(telegram_id),
@@ -223,6 +226,7 @@ async def auth_telegram_webapp(
             first_name=first_name or "Telegram User",
             last_name=last_name or None,
             full_name=full_name,
+            minecraft_nickname=mc_nick,
             role="guest",
             roles=[],
             is_verified=False,
@@ -231,9 +235,14 @@ async def auth_telegram_webapp(
         )
         session.add(user)
     else:
-        # Update username/names if provided
         if username and user.username != username:
             user.username = username
+        if not user.minecraft_nickname and (username or user.username):
+            from services.minecraft_access_service import derive_unique_mc_nickname
+
+            user.minecraft_nickname = await derive_unique_mc_nickname(
+                session, username or user.username, int(telegram_id)
+            )
         if first_name and not user.first_name:
             user.first_name = first_name
         if last_name and not user.last_name:

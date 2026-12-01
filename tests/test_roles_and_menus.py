@@ -55,7 +55,7 @@ def test_menu_layout_by_role():
     assert any("Мой профиль" in t for t in guest_buttons)
     assert any("Служба поддержки" in t for t in guest_buttons)
     assert not any("Бронирование турниров" in t or "Турниры и киберспорт" in t for t in guest_buttons)
-    assert not any("Minecraft" in t for t in guest_buttons)
+    assert any("Minecraft" in t for t in guest_buttons)
 
     # 2. Student: disciplines, minecraft, profile, helpdesk (NO tournament booking!)
     student_menu = get_authorized_menu_screen(

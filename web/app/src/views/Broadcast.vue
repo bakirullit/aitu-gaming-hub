@@ -141,7 +141,7 @@ import { broadcastApi } from '../services/api'
 const target = ref('students')
 const message = ref('🏆 <b>Внимание, игроки AITU!</b>\n\nВ эти выходные стартует турнир по <b>CS2 2v2</b>.\nПриглашаем всех студентов принять участие и побороться за призовой фонд!\n\nРегистрация бесплатна прямо через бота.')
 const buttonText = ref('🎮 Открыть Турниры')
-const buttonUrl = ref('https://aitu-gaming.y-not-devs.com/tournaments')
+const buttonUrl = ref('https://aitu-gaming-hub.y-not-devs.com/tournaments')
 
 const audiencesData = ref({ audiences: [], chats: [] })
 const sending = ref(false)

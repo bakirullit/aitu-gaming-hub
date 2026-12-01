@@ -87,6 +87,9 @@ class UserService:
             )
             role_str = "guest"
         is_verified = (role_str == "student")
+        from services.minecraft_access_service import derive_unique_mc_nickname
+
+        mc_nick = await derive_unique_mc_nickname(self.session, data.username, data.telegram_id)
 
         user = User(
             telegram_id=data.telegram_id,
@@ -99,6 +102,7 @@ class UserService:
             role=role_str,
             barcode=data.student_barcode,
             steam_id=data.steam_id,
+            minecraft_nickname=mc_nick,
             is_verified=is_verified,
         )
 

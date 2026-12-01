@@ -343,6 +343,9 @@ async def steam_openid_callback(
         first_name = parts[0] if parts else "Гость"
         last_name = parts[1] if len(parts) > 1 else ""
 
+        from services.minecraft_access_service import derive_unique_mc_nickname
+
+        mc_nick = await derive_unique_mc_nickname(session, extra_data.get("username"), telegram_id)
         user = User(
             telegram_id=telegram_id,
             username=extra_data.get("username"),
@@ -352,6 +355,7 @@ async def steam_openid_callback(
             phone_number=extra_data.get("phone"),
             email=extra_data.get("gmail"),
             steam_id=steam_id,
+            minecraft_nickname=mc_nick,
             role="verified_guest",
             is_verified=False,
         )

@@ -128,6 +128,34 @@ async def invalidate_mc_sessions(
             logger.warning("Failed to clear Redis sessions for %s: %s", telegram_id, exc)
 
 
+async def derive_unique_mc_nickname(
+    session: AsyncSession,
+    username: str | None,
+    telegram_id: int,
+) -> str | None:
+    if not username or not username.strip():
+        return None
+    base = re.sub(r"[^A-Za-z0-9_]", "_", username.strip().lstrip("@"))[:16]
+    if not base:
+        return None
+    if len(base) < 3:
+        base = base.ljust(3, "_")
+
+    candidate = base
+    dup = (
+        await session.execute(
+            select(User.telegram_id).where(
+                func.lower(User.minecraft_nickname) == candidate.lower(),
+                User.telegram_id != telegram_id,
+            )
+        )
+    ).scalar_one_or_none()
+    if dup is not None:
+        suffix = f"_{str(telegram_id)[-4:]}"
+        candidate = f"{base[: 16 - len(suffix)]}{suffix}"
+    return candidate
+
+
 async def set_mc_nickname(
     session: AsyncSession,
     redis,

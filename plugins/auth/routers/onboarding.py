@@ -605,7 +605,16 @@ def setup_onboarding_router(core: CoreContext) -> Router:
             user.email = gmail
             user.role = "guest"
             user.is_verified = False
+            if not user.minecraft_nickname:
+                from services.minecraft_access_service import derive_unique_mc_nickname
+
+                user.minecraft_nickname = await derive_unique_mc_nickname(
+                    session, callback.from_user.username, user_id
+                )
         else:
+            from services.minecraft_access_service import derive_unique_mc_nickname
+
+            mc_nick = await derive_unique_mc_nickname(session, callback.from_user.username, user_id)
             user = User(
                 telegram_id=user_id,
                 username=callback.from_user.username,
@@ -614,6 +623,7 @@ def setup_onboarding_router(core: CoreContext) -> Router:
                 last_name=last_name,
                 phone_number=phone,
                 email=gmail,
+                minecraft_nickname=mc_nick,
                 role="guest",
                 is_verified=False,
             )
