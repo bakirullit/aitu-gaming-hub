@@ -20,7 +20,7 @@ class Settings(BaseSettings):
     # Telegram Bot
     BOT_TOKEN: str = Field(default="mock_token_for_tests")
     BOT_USERNAME: str = Field(default="aitu_gaming_bot")
-    WEBAPP_URL: str = Field(default="https://aitu-gaming.y-not-devs.com")
+    WEBAPP_URL: str = Field(default="https://aitu-gaming-hub.y-not-devs.com")
     WEBHOOK_URL: str | None = None
     WEBHOOK_PATH: str = "/webhook"
     WEBHOOK_SECRET: str | None = None

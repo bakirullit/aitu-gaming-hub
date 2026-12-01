@@ -218,15 +218,11 @@
       }
     },
     "profile": {
-      "text": "👤 <b>Профиль игрока Minecraft</b>\n\n• <b>Статус аккаунта:</b> {acc_status}\n• <b>Minecraft Никнейм:</b> {nick_display}\n• <b>Telegram:</b> {tg_display}\n• <b>Статус мода:</b> {mod_status}\n\n<i>Используйте кнопки ниже для настройки вашего профиля, привязки никнейма и получения кода для входа через клиентский мод:</i>",
-      "status_linked": "✅ Привязан",
-      "status_unlinked": "⚠️ Не привязан",
+      "text": "👤 <b>Профиль игрока Minecraft</b>\n\n• <b>Minecraft Никнейм:</b> {nick_display}\n• <b>Telegram:</b> {tg_display}\n• <b>Статус мода:</b> {mod_status}\n\n<i>Используйте кнопку ниже, чтобы изменить отображаемый игровой никнейм:</i>",
       "mod_active": "🟢 Активная сессия",
       "mod_inactive": "⚪ Не активен",
       "buttons": {
         "change_nick": "✏ Сменить никнейм",
-        "gen_code": "🔑 Сгенерировать код для входа",
-        "unlink": "🔓 Отвязать аккаунт",
         "back": "⬅ Назад"
       }
     },

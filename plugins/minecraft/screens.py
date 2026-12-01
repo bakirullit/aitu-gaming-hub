@@ -102,12 +102,7 @@ def get_minecraft_profile_screen(
     can_manage_whitelist: bool = True,
 ) -> Screen:
     """Submodule B: 👤 Профиль игрока screen."""
-    if nickname:
-        acc_status = get_text("minecraft.profile.status_linked", default="✅ Привязан")
-        nick_display = f"<code>{nickname}</code>"
-    else:
-        acc_status = get_text("minecraft.profile.status_unlinked", default="⚠️ Не привязан")
-        nick_display = "<i>Не установлен</i>"
+    nick_display = f"<code>{nickname}</code>" if nickname else "<i>Не установлен</i>"
 
     if username:
         tg_display = f"@{username} (ID: <code>{telegram_id}</code>)"
@@ -121,26 +116,19 @@ def get_minecraft_profile_screen(
 
     text = get_text(
         "minecraft.profile.text",
-        acc_status=acc_status,
         nick_display=nick_display,
         tg_display=tg_display,
         mod_status=mod_status,
     )
 
-    buttons = []
-    if can_manage_whitelist:
-        buttons.append([
+    buttons = [
+        [
             InlineKeyboardButton(text=get_text("minecraft.profile.buttons.change_nick"), callback_data="mc:change_nick"),
-        ])
-    buttons.append([
-        InlineKeyboardButton(text=get_text("minecraft.profile.buttons.gen_code"), callback_data="mc:gen_code"),
-    ])
-    buttons.append([
-        InlineKeyboardButton(text=get_text("minecraft.profile.buttons.unlink"), callback_data="mc:unlink"),
-    ])
-    buttons.append([
-        InlineKeyboardButton(text=get_text("minecraft.profile.buttons.back"), callback_data="nav:minecraft"),
-    ])
+        ],
+        [
+            InlineKeyboardButton(text=get_text("minecraft.profile.buttons.back"), callback_data="nav:minecraft"),
+        ],
+    ]
 
     return Screen(text=text, reply_markup=InlineKeyboardMarkup(inline_keyboard=buttons))
 

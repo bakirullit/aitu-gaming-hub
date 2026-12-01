@@ -88,34 +88,30 @@ def test_minecraft_servers_screen():
 
 def test_minecraft_profile_screen():
     """Verify player profile card displays link status, nickname, tg id, and actions."""
-    # 1. Unlinked profile
     unlinked_screen = get_minecraft_profile_screen(
         nickname=None,
         username="steve_tg",
         telegram_id=12345,
         has_active_session=False,
     )
-    assert "Не привязан" in unlinked_screen.text
     assert "Не установлен" in unlinked_screen.text
     assert "12345" in unlinked_screen.text
     assert "Не активен" in unlinked_screen.text
 
-    # 2. Linked profile with active session
     linked_screen = get_minecraft_profile_screen(
         nickname="SteveCraft",
         username="steve_tg",
         telegram_id=12345,
         has_active_session=True,
     )
-    assert "Привязан" in linked_screen.text
     assert "SteveCraft" in linked_screen.text
     assert "Активная сессия" in linked_screen.text
 
     buttons = [b for row in linked_screen.reply_markup.inline_keyboard for b in row]
     callbacks = [b.callback_data for b in buttons if b.callback_data]
     assert "mc:change_nick" in callbacks
-    assert "mc:gen_code" in callbacks
-    assert "mc:unlink" in callbacks
+    assert "mc:gen_code" not in callbacks
+    assert "mc:unlink" not in callbacks
     assert "nav:minecraft" in callbacks
 
 

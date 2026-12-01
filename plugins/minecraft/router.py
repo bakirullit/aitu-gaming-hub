@@ -61,10 +61,17 @@ def setup_minecraft_routes(core: CoreContext) -> Router:
     async def _get_user_and_nick(user_id: int, session: AsyncSession) -> tuple[User | None, str | None]:
         user_stmt = select(User).where(User.telegram_id == user_id)
         user = (await session.execute(user_stmt)).scalar_one_or_none()
+        if user and not user.minecraft_nickname and user.username:
+            from services.minecraft_access_service import derive_unique_mc_nickname
+
+            derived = await derive_unique_mc_nickname(session, user.username, user_id)
+            if derived:
+                user.minecraft_nickname = derived
+                await session.commit()
 
         wl_stmt = select(MinecraftWhitelist).where(MinecraftWhitelist.user_id == user_id)
         wl = (await session.execute(wl_stmt)).scalar_one_or_none()
-        nick = wl.nickname if (wl and wl.is_active) else (user.minecraft_nickname if user else None)
+        nick = user.minecraft_nickname if (user and user.minecraft_nickname) else (wl.nickname if (wl and wl.is_active) else None)
         return user, nick
 
     async def render_minecraft_home(user_id: int, chat_id: int, payload: dict) -> any:
@@ -89,9 +96,16 @@ def setup_minecraft_routes(core: CoreContext) -> Router:
         chat_id = callback.message.chat.id
 
         user, linked_nick = await _get_user_and_nick(user_id, session)
-        if not user or not user.is_verified:
+        if not user:
             await callback.answer(
-                "⚠️ Сначала пройдите верификацию студента AITU в главном меню!",
+                "⚠️ Сначала запустите бота через /start в главном меню!",
+                show_alert=True,
+            )
+            return
+        if user.is_banned:
+            reason = f"\nПричина: {user.ban_reason}" if user.ban_reason else ""
+            await callback.answer(
+                f"⛔ Ваш доступ к Minecraft заблокирован.{reason}",
                 show_alert=True,
             )
             return
@@ -118,10 +132,14 @@ def setup_minecraft_routes(core: CoreContext) -> Router:
         chat_id = message.chat.id
 
         user, linked_nick = await _get_user_and_nick(user_id, session)
-        if not user or not user.is_verified:
+        if not user:
             await message.answer(
-                "⚠️ Для доступа к Minecraft дисциплине пройдите верификацию студента AITU через главное меню."
+                "⚠️ Для доступа к Minecraft сначала запустите бота через /start."
             )
+            return
+        if user.is_banned:
+            reason = f" Причина: {user.ban_reason}" if user.ban_reason else ""
+            await message.answer(f"⛔ Ваш доступ к Minecraft заблокирован.{reason}")
             return
 
         screen = get_minecraft_home_screen(
@@ -235,22 +253,11 @@ def setup_minecraft_routes(core: CoreContext) -> Router:
 
         user_stmt = select(User).where(User.telegram_id == user_id)
         user = (await session.execute(user_stmt)).scalar_one_or_none()
-
-        is_staff = user.is_staff if user else False
-        is_disc_admin = user.is_discipline_admin if user else False
-        is_head_admin = user.has_role("head_admin") if user else False
-
-        from common.models.discipline import Discipline
-        disc_stmt = select(Discipline).where(Discipline.slug == "minecraft")
-        mc_disc = (await session.execute(disc_stmt)).scalar_one_or_none()
-        is_mc_curator = bool(mc_disc and mc_disc.admin_id == user_id)
-
-        can_manage_whitelist = is_staff and (is_head_admin or is_mc_curator or is_disc_admin)
-        if not can_manage_whitelist:
-            await callback.answer(
-                "⚠️ Управление вайтлистом доступно только администратору дисциплины Minecraft со статусом Staff.",
-                show_alert=True,
-            )
+        if not user:
+            await callback.answer("⚠️ Сначала запустите бота через /start.", show_alert=True)
+            return
+        if user.is_banned:
+            await callback.answer("⛔ Ваш доступ к Minecraft заблокирован.", show_alert=True)
             return
 
         await state.set_state(MinecraftProfileSG.waiting_for_nickname)
@@ -270,8 +277,7 @@ def setup_minecraft_routes(core: CoreContext) -> Router:
         chat_id = message.chat.id
         nickname = (message.text or "").strip()
 
-        # Minecraft Java nickname regex: 3-16 alphanumeric or underscore
-        if not re.fullmatch(r"^[a-zA-Z0-9_]{3,16}$", nickname):
+        if not re.fullmatch(r"^[A-Za-z0-9_]{3,16}$", nickname):
             screen = get_nickname_prompt_screen()
             error_screen = screen.__class__(
                 text=(
@@ -290,40 +296,35 @@ def setup_minecraft_routes(core: CoreContext) -> Router:
             )
             return
 
-        await state.clear()
+        from fastapi import HTTPException
+        from services.minecraft_access_service import set_mc_nickname
 
-        # Update User model
-        user_stmt = select(User).where(User.telegram_id == user_id)
-        user = (await session.execute(user_stmt)).scalar_one_or_none()
-        if user:
-            user.minecraft_nickname = nickname
-
-        # Upsert MinecraftWhitelist
-        wl_stmt = select(MinecraftWhitelist).where(MinecraftWhitelist.user_id == user_id)
-        wl = (await session.execute(wl_stmt)).scalar_one_or_none()
-        old_nick = wl.nickname if wl else None
-        if wl:
-            wl.nickname = nickname
-            wl.is_active = True
-        else:
-            wl = MinecraftWhitelist(
-                user_id=user_id,
-                nickname=nickname,
-                is_active=True,
+        try:
+            await set_mc_nickname(
+                session=session,
+                redis=core.redis,
+                telegram_id=user_id,
+                new_nickname=nickname,
             )
-            session.add(wl)
+        except HTTPException as exc:
+            screen = get_nickname_prompt_screen()
+            error_screen = screen.__class__(
+                text=f"❌ <b>{exc.detail}</b>\n\nПопробуйте другой никнейм:",
+                reply_markup=screen.reply_markup,
+            )
+            await core.navigator.render(
+                user_id=user_id,
+                chat_id=chat_id,
+                screen=error_screen,
+                push_to_history=False,
+            )
+            return
 
-        # Update active MinecraftSession entries
-        sess_stmt = select(MinecraftSession).where(MinecraftSession.user_id == user_id)
-        sessions = (await session.execute(sess_stmt)).scalars().all()
-        for s in sessions:
-            s.minecraft_nickname = nickname
-
-        await session.commit()
+        await state.clear()
 
         screen = get_whitelist_success_screen(
             nickname=nickname,
-            status_message="Успешно синхронизировано в базе данных",
+            status_message="Отображаемый никнейм обновлён",
         )
         await core.navigator.render(
             user_id=user_id,
@@ -331,101 +332,6 @@ def setup_minecraft_routes(core: CoreContext) -> Router:
             screen=screen,
             screen_id="minecraft:whitelist_success",
             push_to_history=True,
-        )
-
-    @router.callback_query(F.data == "mc:gen_code")
-    async def cb_mc_gen_code(callback: CallbackQuery, session: AsyncSession) -> None:
-        user_id = callback.from_user.id
-        chat_id = callback.message.chat.id
-
-        user, linked_nick = await _get_user_and_nick(user_id, session)
-        if not linked_nick:
-            await callback.answer(
-                "⚠️ Сначала установите игровой никнейм Minecraft в профиле!",
-                show_alert=True,
-            )
-            return
-
-        clean_tag = (user.username if user and user.username else str(user_id)).strip().lstrip("@").lower()
-
-        # Generate secure 6-digit numeric PIN
-        pin = f"{secrets.randbelow(900000) + 100000:06d}"
-
-        # Store in Redis with 3-minute TTL (matches REST API /api/auth/request-code key)
-        if core.redis:
-            redis_key = f"auth:pin:{clean_tag}"
-            pin_data = {
-                "pin": pin,
-                "mc_nick": linked_nick,
-                "user_id": user_id,
-            }
-            try:
-                await core.redis.set(redis_key, json.dumps(pin_data), ex=180)
-            except Exception as e:
-                logger.warning(f"Failed to set auth PIN in Redis: {e}")
-
-        screen = get_minecraft_code_screen(pin=pin, nickname=linked_nick)
-        await core.navigator.render(
-            user_id=user_id,
-            chat_id=chat_id,
-            screen=screen,
-            screen_id="minecraft:code",
-            push_to_history=True,
-        )
-        await callback.answer()
-
-    @router.callback_query(F.data == "mc:unlink")
-    async def cb_mc_unlink(callback: CallbackQuery, session: AsyncSession) -> None:
-        user_id = callback.from_user.id
-        chat_id = callback.message.chat.id
-
-        user, linked_nick = await _get_user_and_nick(user_id, session)
-        if not linked_nick:
-            await callback.answer("⚠️ Аккаунт еще не привязан.", show_alert=True)
-            return
-
-        old_nick = linked_nick
-
-        # Clear User nickname
-        if user:
-            user.minecraft_nickname = None
-
-        # Deactivate whitelist entry
-        wl_stmt = select(MinecraftWhitelist).where(MinecraftWhitelist.user_id == user_id)
-        wl = (await session.execute(wl_stmt)).scalar_one_or_none()
-        if wl:
-            wl.is_active = False
-
-        # Deactivate all sessions
-        sess_stmt = select(MinecraftSession).where(MinecraftSession.user_id == user_id)
-        sessions = (await session.execute(sess_stmt)).scalars().all()
-        for s in sessions:
-            s.is_active = False
-
-        await session.commit()
-
-        # Invalidate Redis caches
-        if core.redis:
-            try:
-                clean_tag = (user.username if user and user.username else str(user_id)).strip().lstrip("@").lower()
-                await core.redis.delete(f"auth:pin:{clean_tag}", f"mc:user_session:{user_id}")
-            except Exception as e:
-                logger.warning(f"Failed to delete redis session for user {user_id}: {e}")
-
-        await callback.answer("🔓 Аккаунт Minecraft успешно отвязан.", show_alert=True)
-
-        screen = get_minecraft_profile_screen(
-            nickname=None,
-            username=user.username if user else callback.from_user.username,
-            telegram_id=user_id,
-            has_active_session=False,
-        )
-        await core.navigator.render(
-            user_id=user_id,
-            chat_id=chat_id,
-            screen=screen,
-            screen_id="minecraft:profile",
-            push_to_history=False,
         )
 
     # --------------------------------------------------------------------------

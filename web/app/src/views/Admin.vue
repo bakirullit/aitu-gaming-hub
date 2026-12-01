@@ -98,10 +98,16 @@
                 <span v-else class="text-muted">—</span>
               </td>
               <td>
-                <div class="status-dot-wrap">
+                <button
+                  type="button"
+                  class="status-dot-wrap status-toggle-btn"
+                  :disabled="togglingVerifyId === user.telegram_id"
+                  @click="toggleVerification(user)"
+                  title="Нажмите, чтобы переключить статус верификации"
+                >
                   <span class="status-dot" :class="user.is_verified ? 'verified' : 'pending'"></span>
                   <span class="status-text">{{ user.is_verified ? 'Verified' : 'Pending' }}</span>
-                </div>
+                </button>
               </td>
               <td class="text-right">
                 <button 
@@ -639,6 +645,28 @@ const prevPage = () => {
   }
 }
 
+const togglingVerifyId = ref(null)
+
+const toggleVerification = async (user) => {
+  if (togglingVerifyId.value === user.telegram_id) return
+  togglingVerifyId.value = user.telegram_id
+  try {
+    const res = await api.patch(`/admin/users/${user.telegram_id}/verify`)
+    user.is_verified = res.data.is_verified
+    if (res.data.is_whitelisted !== undefined) {
+      user.is_whitelisted = res.data.is_whitelisted
+    }
+    showToast(
+      `${user.first_name || user.username || user.telegram_id}: ${user.is_verified ? 'Verified' : 'Pending'}`,
+      'success'
+    )
+  } catch (err) {
+    showToast(err.response?.data?.detail || 'Failed to toggle verification', 'error')
+  } finally {
+    togglingVerifyId.value = null
+  }
+}
+
 const updateRole = async (user, newRole) => {
   try {
     await api.patch(`/admin/users/${user.telegram_id}/role`, { role: newRole })
@@ -915,9 +943,29 @@ onMounted(() => {
 }
 
 .status-dot-wrap {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 0.4rem;
+}
+
+.status-toggle-btn {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  padding: 0.28rem 0.55rem;
+  color: inherit;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.status-toggle-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.status-toggle-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
 }
 
 .status-dot {

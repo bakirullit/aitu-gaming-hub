@@ -282,11 +282,9 @@ def get_authorized_menu_screen(
             InlineKeyboardButton(text=get_text("auth.menu.buttons.tournaments"), callback_data="nav:tournaments"),
         ])
 
-    # Minecraft button is available for verified students and staff
-    if is_verified or has_staff_privilege or role_norm in ["student", "admin"]:
-        buttons.append([
-            InlineKeyboardButton(text=get_text("auth.menu.buttons.minecraft"), callback_data="nav:minecraft"),
-        ])
+    buttons.append([
+        InlineKeyboardButton(text=get_text("auth.menu.buttons.minecraft"), callback_data="nav:minecraft"),
+    ])
 
     buttons.append([
         InlineKeyboardButton(text=get_text("auth.menu.buttons.profile"), callback_data="auth:profile"),
@@ -317,7 +315,7 @@ def get_authorized_menu_screen(
 
 def get_staff_mystery_box_screen(user: User) -> Screen:
     """Dedicated screen rendered immediately after registration when a staff role is waiting to be revealed."""
-    web_app_url = getattr(settings, "WEBAPP_URL", "https://aitu-gaming.y-not-devs.com")
+    web_app_url = getattr(settings, "WEBAPP_URL", "https://aitu-gaming-hub.y-not-devs.com")
     tma_lootbox_url = f"{web_app_url.rstrip('/')}/lootbox"
     first_name = user.first_name or (user.full_name.split()[0] if user.full_name else "Игрок")
     text = (

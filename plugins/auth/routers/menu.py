@@ -107,7 +107,7 @@ def setup_menu_router(core: CoreContext) -> Router:
         from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo
         from common.config import settings
 
-        url = getattr(settings, "WEBAPP_URL", "https://aitu-gaming.y-not-devs.com")
+        url = getattr(settings, "WEBAPP_URL", "https://aitu-gaming-hub.y-not-devs.com")
         keyboard = InlineKeyboardMarkup(
             inline_keyboard=[
                 [

@@ -159,6 +159,26 @@ async def update_role(
 
     return UserResponse.model_validate(user)
 
+
+@users_router.patch("/{telegram_id}/verify", response_model=UserResponse)
+async def toggle_user_verification(
+    telegram_id: int,
+    session: AsyncSession = Depends(get_db_session),
+    admin: User = Depends(get_current_admin),
+):
+    stmt = select(User).where(User.telegram_id == telegram_id)
+    user = (await session.execute(stmt)).scalar_one_or_none()
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    user.is_verified = not bool(user.is_verified)
+    if user.is_verified:
+        user.is_whitelisted = True
+    await session.commit()
+    await session.refresh(user)
+    return UserResponse.model_validate(user)
+
+
 @users_router.delete("/{telegram_id}")
 async def delete_user(
     telegram_id: int,
