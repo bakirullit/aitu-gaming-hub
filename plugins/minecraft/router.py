@@ -45,6 +45,8 @@ router = Router(name="minecraft_router")
 class MinecraftProfileSG(StatesGroup):
     waiting_for_nickname = State()
     waiting_for_friend_tag = State()
+    waiting_for_server_platform = State()
+    waiting_for_server_nick = State()
 
 
 # Aliases for backward compatibility and specification conformance
@@ -873,5 +875,271 @@ def setup_minecraft_routes(core: CoreContext) -> Router:
             f"• Бан: {ban_line}",
             parse_mode="HTML",
         )
+
+    @router.callback_query(F.data == "mc:apply_servers")
+    async def cb_mc_apply_servers(callback: CallbackQuery, session: AsyncSession, state: FSMContext) -> None:
+        await state.clear()
+        from common.models.minecraft import MinecraftServerAccess
+        from plugins.minecraft.screens import get_minecraft_servers_apply_screen
+
+        user_id = callback.from_user.id
+        rows = (
+            await session.execute(
+                select(MinecraftServerAccess).where(MinecraftServerAccess.user_id == user_id)
+            )
+        ).scalars().all()
+        access_map = {r.server_slug: r.status for r in rows}
+        screen = get_minecraft_servers_apply_screen(access_map)
+        await core.navigator.render(
+            user_id=user_id,
+            chat_id=callback.message.chat.id,
+            screen=screen,
+            screen_id="minecraft:apply_servers",
+            push_to_history=True,
+        )
+        await callback.answer()
+
+    @router.callback_query(F.data.startswith("mc:apply:"))
+    async def cb_mc_apply_choose_server(callback: CallbackQuery, session: AsyncSession, state: FSMContext) -> None:
+        server_slug = callback.data.split(":", 2)[2]
+        if server_slug not in settings.NORTHGRID_SERVERS:
+            await callback.answer("Неизвестный сервер.", show_alert=True)
+            return
+
+        from common.models.minecraft import MinecraftServerAccess
+        from plugins.minecraft.screens import get_minecraft_platform_screen
+
+        user_id = callback.from_user.id
+        user = (await session.execute(select(User).where(User.telegram_id == user_id))).scalar_one_or_none()
+        if not user:
+            await callback.answer("Сначала запустите бота через /start.", show_alert=True)
+            return
+        if user.is_banned:
+            await callback.answer("⛔ Ваш доступ к Minecraft заблокирован.", show_alert=True)
+            return
+
+        existing = (
+            await session.execute(
+                select(MinecraftServerAccess).where(
+                    MinecraftServerAccess.user_id == user_id,
+                    MinecraftServerAccess.server_slug == server_slug,
+                )
+            )
+        ).scalar_one_or_none()
+        if existing and existing.status in {"approved", "pending", "banned"}:
+            await callback.answer(f"Текущий статус заявки: {existing.status}", show_alert=True)
+            return
+
+        await state.update_data(server_slug=server_slug)
+        await state.set_state(MinecraftProfileSG.waiting_for_server_platform)
+        screen = get_minecraft_platform_screen(server_slug)
+        await core.navigator.render(
+            user_id=user_id,
+            chat_id=callback.message.chat.id,
+            screen=screen,
+            screen_id="minecraft:apply_platform",
+            push_to_history=True,
+        )
+        await callback.answer()
+
+    @router.callback_query(MinecraftProfileSG.waiting_for_server_platform, F.data.startswith("mc:plat:"))
+    async def cb_mc_apply_platform(callback: CallbackQuery, state: FSMContext) -> None:
+        platform = callback.data.split(":", 2)[2]
+        if platform not in {"java", "bedrock"}:
+            await callback.answer("Некорректная платформа.", show_alert=True)
+            return
+
+        from plugins.minecraft.screens import get_minecraft_server_nick_prompt
+
+        data = await state.get_data()
+        server_slug = data.get("server_slug", "northgrid-vanilla")
+        await state.update_data(platform=platform)
+        await state.set_state(MinecraftProfileSG.waiting_for_server_nick)
+        screen = get_minecraft_server_nick_prompt(server_slug, platform)
+        await core.navigator.render(
+            user_id=callback.from_user.id,
+            chat_id=callback.message.chat.id,
+            screen=screen,
+            screen_id="minecraft:apply_nick",
+            push_to_history=True,
+        )
+        await callback.answer()
+
+    @router.message(MinecraftProfileSG.waiting_for_server_nick)
+    async def process_mc_server_nick(message: Message, state: FSMContext, session: AsyncSession) -> None:
+        from common.models.minecraft import MinecraftServerAccess, format_mc_nickname_for_platform
+        from plugins.minecraft.screens import get_minecraft_server_nick_prompt, get_minecraft_servers_apply_screen
+
+        data = await state.get_data()
+        server_slug = data.get("server_slug", "northgrid-vanilla")
+        platform = data.get("platform", "java")
+        raw_nick = (message.text or "").strip().lstrip(".")
+
+        if not re.fullmatch(r"^[A-Za-z0-9_]{3,16}$", raw_nick):
+            screen = get_minecraft_server_nick_prompt(server_slug, platform)
+            err = screen.__class__(
+                text="❌ <b>Неверный формат никнейма!</b>\nИспользуйте 3–16 символов (латиница, цифры, _):",
+                reply_markup=screen.reply_markup,
+            )
+            await core.navigator.render(user_id=message.from_user.id, chat_id=message.chat.id, screen=err, push_to_history=False)
+            return
+
+        formatted_nick = format_mc_nickname_for_platform(raw_nick, platform)
+        user_id = message.from_user.id
+        user = (await session.execute(select(User).where(User.telegram_id == user_id))).scalar_one_or_none()
+        if not user:
+            await state.clear()
+            await message.answer("⚠️ Сначала запустите бота через /start.")
+            return
+
+        access = (
+            await session.execute(
+                select(MinecraftServerAccess).where(
+                    MinecraftServerAccess.user_id == user_id,
+                    MinecraftServerAccess.server_slug == server_slug,
+                )
+            )
+        ).scalar_one_or_none()
+        if access:
+            access.platform = platform
+            access.mc_nickname = formatted_nick
+            access.status = "pending"
+        else:
+            access = MinecraftServerAccess(
+                user_id=user_id,
+                server_slug=server_slug,
+                platform=platform,
+                mc_nickname=formatted_nick,
+                status="pending",
+            )
+            session.add(access)
+
+        if not user.minecraft_nickname:
+            user.minecraft_nickname = formatted_nick
+
+        await session.commit()
+        await session.refresh(access)
+        await state.clear()
+
+        admin_chat_id = settings.ADMIN_CHAT_ID or settings.HELPDESK_ADMIN_CHAT_ID or settings.STAFF_MAIN_CHAT_ID
+        if admin_chat_id and core.bot:
+            srv = settings.NORTHGRID_SERVERS.get(server_slug, {"name": server_slug})
+            admin_kb = InlineKeyboardMarkup(
+                inline_keyboard=[
+                    [
+                        InlineKeyboardButton(text="✅ Одобрить", callback_data=f"mc_wl:approve:{access.id}"),
+                        InlineKeyboardButton(text="❌ Отклонить", callback_data=f"mc_wl:reject:{access.id}"),
+                    ]
+                ]
+            )
+            try:
+                await core.bot.send_message(
+                    chat_id=admin_chat_id,
+                    text=(
+                        f"📥 <b>Заявка на сервер {srv['name']}</b>\n\n"
+                        f"• ФИО: <b>{user.full_name or '—'}</b>\n"
+                        f"• Группа: <b>{user.academic_group or '—'}</b>\n"
+                        f"• Телефон: <code>{user.phone_number or '—'}</code>\n"
+                        f"• Платформа: <b>{platform.upper()}</b>\n"
+                        f"• Никнейм: <code>{formatted_nick}</code>\n"
+                        f"• Telegram: @{user.username or '—'} (<code>{user_id}</code>)"
+                    ),
+                    parse_mode="HTML",
+                    reply_markup=admin_kb,
+                )
+            except Exception as exc:
+                logger.warning(f"Failed to send MC server application to admin chat: {exc}")
+
+        rows = (
+            await session.execute(select(MinecraftServerAccess).where(MinecraftServerAccess.user_id == user_id))
+        ).scalars().all()
+        screen = get_minecraft_servers_apply_screen({r.server_slug: r.status for r in rows})
+        await core.navigator.render(
+            user_id=user_id,
+            chat_id=message.chat.id,
+            screen=screen,
+            screen_id="minecraft:apply_servers",
+            push_to_history=True,
+        )
+
+    @router.callback_query(F.data.startswith("mc_wl:"))
+    async def cb_mc_server_wl_decision(callback: CallbackQuery, session: AsyncSession) -> None:
+        _, action, access_id_str = callback.data.split(":", 2)
+        if not access_id_str.isdigit() or action not in {"approve", "reject"}:
+            await callback.answer("Некорректный запрос.", show_alert=True)
+            return
+
+        from common.models.minecraft import MinecraftServerAccess
+
+        access = (
+            await session.execute(select(MinecraftServerAccess).where(MinecraftServerAccess.id == int(access_id_str)))
+        ).scalar_one_or_none()
+        if not access:
+            await callback.answer("Заявка не найдена.", show_alert=True)
+            return
+
+        new_status = "approved" if action == "approve" else "rejected"
+        access.status = new_status
+        access.reviewed_by = callback.from_user.id
+        await session.commit()
+
+        if callback.message:
+            badge = "✅ Одобрено" if new_status == "approved" else "❌ Отклонено"
+            await callback.message.edit_text(
+                f"{callback.message.html_text}\n\n<b>Решение:</b> {badge} (@{callback.from_user.username or callback.from_user.id})",
+                parse_mode="HTML",
+            )
+
+        if core.bot:
+            srv = settings.NORTHGRID_SERVERS.get(access.server_slug, {"name": access.server_slug, "address": "mc.y-not-devs.com", "java_port": "25565", "bedrock_port": "19132"})
+            if new_status == "approved":
+                port = srv["bedrock_port"] if access.platform == "bedrock" else srv["java_port"]
+                msg_text = (
+                    f"🎉 <b>Заявка одобрена!</b>\n\n"
+                    f"Сервер: <b>{srv['name']}</b>\n"
+                    f"Никнейм: <code>{access.mc_nickname}</code>\n"
+                    f"Адрес: <code>{srv['address']}</code>\n"
+                    f"Порт: <code>{port}</code>"
+                )
+            else:
+                msg_text = f"❌ Ваша заявка на сервер <b>{srv['name']}</b> отклонена администратором."
+            try:
+                await core.bot.send_message(chat_id=access.user_id, text=msg_text, parse_mode="HTML")
+            except Exception as exc:
+                logger.warning(f"Failed to notify player {access.user_id}: {exc}")
+
+        await callback.answer(f"Статус: {new_status}")
+
+    @router.callback_query(F.data.startswith("mc_2fa:"))
+    async def cb_mc_2fa_decision(callback: CallbackQuery) -> None:
+        _, action, server_slug, nick_lower = callback.data.split(":", 3)
+        pending_key = f"mc:pending_2fa:{server_slug}:{nick_lower}"
+        session_key = f"mc:session:{server_slug}:{nick_lower}"
+
+        if not core.redis:
+            await callback.answer("Redis недоступен.", show_alert=True)
+            return
+
+        if action == "allow":
+            pending_ip = await core.redis.get(pending_key)
+            if not pending_ip:
+                await callback.answer("⌛ Запрос 2FA истёк.", show_alert=True)
+                return
+            await core.redis.set(session_key, pending_ip, ex=6 * 3600)
+            await core.redis.delete(pending_key)
+            if callback.message:
+                await callback.message.edit_text(
+                    f"✅ Вход для <code>{nick_lower}</code> с IP <code>{pending_ip}</code> разрешён на 6 часов.",
+                    parse_mode="HTML",
+                )
+            await callback.answer("Вход разрешён!")
+        elif action == "deny":
+            await core.redis.delete(pending_key, session_key)
+            if callback.message:
+                await callback.message.edit_text(
+                    f"🚫 Вход для <code>{nick_lower}</code> отклонён.",
+                    parse_mode="HTML",
+                )
+            await callback.answer("Вход отклонён.")
 
     return router

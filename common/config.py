@@ -32,7 +32,7 @@ class Settings(BaseSettings):
     REDIS_URL: str = Field(default="redis://localhost:6379/0")
 
     # Minecraft Server Settings (Public Server Info)
-    ENABLE_MINECRAFT: bool = False
+    ENABLE_MINECRAFT: bool = True
     MINECRAFT_HOST: str = "127.0.0.1"
     MINECRAFT_SERVER_IP: str = "mc.aitu-gaming.y-not-devs.com:25565"
     MINECRAFT_SERVER_NAME: str = "AITU [Create 1.21.1 NeoForge]"
@@ -50,6 +50,24 @@ class Settings(BaseSettings):
     MC_SERVER_API_SECRET: str = ""
     MINECRAFT_MOD_API_URL: str = ""
     MINECRAFT_MOD_API_SECRET: str = ""
+    MC_INTERNAL_TOKEN: str = "CHANGE_ME_INTERNAL_SECRET"
+    ADMIN_CHAT_ID: int | None = None
+    NORTHGRID_SERVERS: dict[str, dict[str, str]] = Field(
+        default_factory=lambda: {
+            "northgrid-vanilla": {
+                "name": "NorthGrid Vanilla+",
+                "address": "mc.y-not-devs.com",
+                "java_port": "25565",
+                "bedrock_port": "19132",
+            },
+            "northgrid-modded": {
+                "name": "NorthGrid Modded (AoA)",
+                "address": "mod.mc.y-not-devs.com",
+                "java_port": "32849",
+                "bedrock_port": "-",
+            },
+        }
+    )
 
     # Helpdesk & Tournament Settings
     HELPDESK_ADMIN_CHAT_ID: int | None = None

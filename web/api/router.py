@@ -20,6 +20,7 @@ from web.api.minecraft import (
     mc_server_router,
     mc_friends_router,
     mc_profile_router,
+    mc_v1_router,
 )
 from web.api.staff import staff_admin_router
 from web.api.v1.lootbox import lootbox_router
@@ -56,6 +57,7 @@ if settings.ENABLE_MINECRAFT:
     public_router.include_router(mc_server_router)
     public_router.include_router(mc_friends_router)
     public_router.include_router(mc_profile_router)
+    public_router.include_router(mc_v1_router)
 public_router.include_router(lootbox_router)
 
 

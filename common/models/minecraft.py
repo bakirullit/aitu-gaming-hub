@@ -1,7 +1,14 @@
 from datetime import datetime
-from sqlalchemy import BigInteger, DateTime, ForeignKey, Integer, String
+from sqlalchemy import BigInteger, DateTime, ForeignKey, Integer, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 from common.database.base import Base, TimestampMixin
+
+
+def format_mc_nickname_for_platform(nickname: str, platform: str) -> str:
+    clean = nickname.strip()
+    if platform == "bedrock" and not clean.startswith("."):
+        return f".{clean}"
+    return clean
 
 
 class MinecraftWhitelist(Base, TimestampMixin):
@@ -103,4 +110,28 @@ class MinecraftServer(Base, TimestampMixin):
 
     def __repr__(self) -> str:
         return f"<MinecraftServer server_id='{self.server_id}' host={self.game_host}:{self.game_port}>"
+
+
+class MinecraftServerAccess(Base, TimestampMixin):
+    """Multi-server whitelist access per user and server_slug."""
+    __tablename__ = "mc_server_access"
+    __table_args__ = (
+        UniqueConstraint("user_id", "server_slug", name="uq_mc_server_access_user_slug"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[int] = mapped_column(
+        BigInteger,
+        ForeignKey("users.telegram_id", ondelete="CASCADE"),
+        index=True,
+        nullable=False,
+    )
+    server_slug: Mapped[str] = mapped_column(String(50), index=True, nullable=False)
+    platform: Mapped[str] = mapped_column(String(10), default="java", nullable=False)
+    mc_nickname: Mapped[str] = mapped_column(String(32), index=True, nullable=False)
+    status: Mapped[str] = mapped_column(String(15), default="pending", nullable=False)
+    reviewed_by: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+
+    def __repr__(self) -> str:
+        return f"<MinecraftServerAccess user_id={self.user_id} server='{self.server_slug}' status='{self.status}'>"
 
