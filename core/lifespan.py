@@ -93,7 +93,8 @@ async def app_lifespan(app: FastAPI) -> AsyncIterator[None]:
 
     # 5. Register and Setup Concrete Plugins
     plugin_manager.register(AuthPlugin())
-    plugin_manager.register(MinecraftPlugin())
+    if settings.ENABLE_MINECRAFT:
+        plugin_manager.register(MinecraftPlugin())
     plugin_manager.register(HelpdeskPlugin())
     plugin_manager.register(TournamentsPlugin())
     plugin_manager.register(DisciplinesPlugin())
@@ -128,7 +129,11 @@ async def app_lifespan(app: FastAPI) -> AsyncIterator[None]:
         except Exception as exc:
             logger.error(f"Failed to set webhook on startup: {exc}")
     else:
-        logger.info("Webhook URL not configured. Starting Aiogram background polling for local dev...")
+        logger.info("Webhook URL not configured. Deleting any existing webhook before starting polling...")
+        try:
+            await bot.delete_webhook(drop_pending_updates=False)
+        except Exception as exc:
+            logger.warning(f"Failed to delete webhook before polling: {exc}")
         runtime.polling_task = asyncio.create_task(
             dp.start_polling(bot, allowed_updates=used_updates)
         )

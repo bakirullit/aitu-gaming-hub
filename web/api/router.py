@@ -4,6 +4,7 @@ from sqlalchemy import select, or_, func
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Optional
 
+from common.config import settings
 from common.database.session import db_manager
 from common.models.user import User
 from common.enums import UserRole
@@ -19,6 +20,7 @@ from web.api.minecraft import (
     mc_server_router,
     mc_friends_router,
     mc_profile_router,
+    mc_v1_router,
 )
 from web.api.staff import staff_admin_router
 from web.api.v1.lootbox import lootbox_router
@@ -39,7 +41,8 @@ web_router.include_router(chats_router)
 web_router.include_router(staff_admin_router)
 web_router.include_router(helpdesk_admin_router)
 web_router.include_router(tournaments_admin_router)
-web_router.include_router(minecraft_admin_router)
+if settings.ENABLE_MINECRAFT:
+    web_router.include_router(minecraft_admin_router)
 web_router.include_router(dashboard_admin_router)
 web_router.include_router(broadcast_admin_router)
 web_router.include_router(logs_admin_router)
@@ -49,10 +52,12 @@ web_router.include_router(settings_admin_router)
 public_router = APIRouter(prefix="/api", redirect_slashes=False)
 public_router.include_router(auth_router)
 public_router.include_router(tournaments_router)
-public_router.include_router(mc_auth_router)
-public_router.include_router(mc_server_router)
-public_router.include_router(mc_friends_router)
-public_router.include_router(mc_profile_router)
+if settings.ENABLE_MINECRAFT:
+    public_router.include_router(mc_auth_router)
+    public_router.include_router(mc_server_router)
+    public_router.include_router(mc_friends_router)
+    public_router.include_router(mc_profile_router)
+    public_router.include_router(mc_v1_router)
 public_router.include_router(lootbox_router)
 
 

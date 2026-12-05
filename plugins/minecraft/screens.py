@@ -45,6 +45,9 @@ def get_minecraft_home_screen(
             InlineKeyboardButton(text=get_text("minecraft.home.buttons.servers"), callback_data="cb_mc_servers"),
             InlineKeyboardButton(text=get_text("minecraft.home.buttons.profile"), callback_data="cb_mc_profile"),
         ],
+        [
+            InlineKeyboardButton(text="📝 Заявка на сервер (NorthGrid)", callback_data="mc:apply_servers"),
+        ],
         second_row,
         [
             InlineKeyboardButton(text=get_text("minecraft.home.buttons.back_disciplines"), callback_data="nav:disciplines"),
@@ -381,3 +384,69 @@ def get_rules_screen() -> Screen:
         ]
     )
     return Screen(text=text, reply_markup=keyboard)
+
+
+def _server_status_badge(status: str | None) -> str:
+    mapping = {
+        "approved": "✅ Одобрен",
+        "pending": "⏳ На рассмотрении",
+        "rejected": "❌ Отклонён",
+        "banned": "🚫 Заблокирован",
+    }
+    return mapping.get(status or "", "⚪ Не подана")
+
+
+def get_minecraft_servers_apply_screen(access_map: dict[str, str]) -> Screen:
+    rows = []
+    for slug, info in settings.NORTHGRID_SERVERS.items():
+        badge = _server_status_badge(access_map.get(slug))
+        rows.append([
+            InlineKeyboardButton(
+                text=f"{info['name']} ({badge})",
+                callback_data=f"mc:apply:{slug}",
+            )
+        ])
+    rows.append([InlineKeyboardButton(text="⬅ Назад в Minecraft", callback_data="nav:minecraft")])
+    return Screen(
+        text=(
+            "🌐 <b>Серверы NorthGrid Minecraft</b>\n\n"
+            "Выберите сервер для подачи заявки в вайтлист.\n"
+            "Данные вашего профиля (ФИО, группа, телефон) подтянутся автоматически:"
+        ),
+        reply_markup=InlineKeyboardMarkup(inline_keyboard=rows),
+    )
+
+
+def get_minecraft_platform_screen(server_slug: str) -> Screen:
+    server_name = settings.NORTHGRID_SERVERS.get(server_slug, {}).get("name", server_slug)
+    kb = InlineKeyboardMarkup(
+        inline_keyboard=[
+            [
+                InlineKeyboardButton(text="☕ Java Edition", callback_data="mc:plat:java"),
+                InlineKeyboardButton(text="🪨 Bedrock Edition", callback_data="mc:plat:bedrock"),
+            ],
+            [InlineKeyboardButton(text="◀️ Отмена", callback_data="mc:apply_servers")],
+        ]
+    )
+    return Screen(
+        text=f"🎮 <b>Заявка на {server_name}</b>\n\nВыберите вашу платформу Minecraft:",
+        reply_markup=kb,
+    )
+
+
+def get_minecraft_server_nick_prompt(server_slug: str, platform: str) -> Screen:
+    server_name = settings.NORTHGRID_SERVERS.get(server_slug, {}).get("name", server_slug)
+    note = " (префикс <code>.</code> для Floodgate добавится автоматически)" if platform == "bedrock" else ""
+    kb = InlineKeyboardMarkup(
+        inline_keyboard=[
+            [InlineKeyboardButton(text="◀️ Отмена", callback_data="mc:apply_servers")],
+        ]
+    )
+    return Screen(
+        text=(
+            f"✏️ <b>Никнейм для {server_name} ({platform.upper()})</b>\n\n"
+            f"Введите ваш игровой никнейм{note}:\n"
+            f"<i>3–16 символов: латиница, цифры и _</i>"
+        ),
+        reply_markup=kb,
+    )

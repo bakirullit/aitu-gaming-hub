@@ -9,7 +9,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, status
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -37,6 +37,7 @@ from common.models.minecraft import (
     MinecraftFriendRequest,
     MinecraftFriendship,
     MinecraftServer,
+    MinecraftServerAccess,
     MinecraftSession,
     MinecraftWhitelist,
 )
@@ -1397,5 +1398,90 @@ async def admin_unban_player(
         "is_banned": user.is_banned,
         "mod_sync": sync_msg,
     }
+
+
+mc_v1_router = APIRouter(prefix="/v1/mc", tags=["Minecraft Multi-Server Auth"])
+
+
+class McV1VerifyRequest(BaseModel):
+    server_slug: str
+    nickname: str
+    uuid: str
+    ip: str
+    is_bedrock: bool = False
+    xuid: Optional[str] = None
+
+
+class McV1VerifyResponse(BaseModel):
+    allow: bool
+    code: str
+
+
+@mc_v1_router.post("/verify", response_model=McV1VerifyResponse)
+async def verify_v1_mc_login(
+    payload: McV1VerifyRequest,
+    x_internal_token: str = Header(..., alias="X-Internal-Token"),
+    session: AsyncSession = Depends(get_db_session),
+) -> McV1VerifyResponse:
+    expected = (settings.MC_INTERNAL_TOKEN or "").strip()
+    if not expected or not secrets.compare_digest(x_internal_token.strip(), expected):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Invalid internal token")
+
+    stmt = select(MinecraftServerAccess).where(
+        MinecraftServerAccess.server_slug == payload.server_slug.strip(),
+        func.lower(MinecraftServerAccess.mc_nickname) == payload.nickname.strip().lower(),
+    )
+    access = (await session.execute(stmt)).scalar_one_or_none()
+    if not access or access.status != "approved":
+        return McV1VerifyResponse(allow=False, code="NOT_APPROVED")
+
+    if payload.is_bedrock and access.platform == "bedrock":
+        return McV1VerifyResponse(allow=True, code="OK")
+
+    nick_lower = access.mc_nickname.lower()
+    session_key = f"mc:session:{payload.server_slug}:{nick_lower}"
+    active_ip = await _cache_get(session_key)
+    if active_ip and active_ip == payload.ip:
+        return McV1VerifyResponse(allow=True, code="OK")
+
+    lock_key = f"mc:2fa_lock:{payload.server_slug}:{nick_lower}"
+    if not await _cache_get(lock_key):
+        await _cache_set(lock_key, "1", ex=30)
+        await _cache_set(f"mc:pending_2fa:{payload.server_slug}:{nick_lower}", payload.ip, ex=300)
+        if runtime.bot is not None:
+            from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
+
+            server_name = settings.NORTHGRID_SERVERS.get(payload.server_slug, {}).get("name", payload.server_slug)
+            kb = InlineKeyboardMarkup(
+                inline_keyboard=[
+                    [
+                        InlineKeyboardButton(
+                            text="✅ Разрешить вход",
+                            callback_data=f"mc_2fa:allow:{payload.server_slug}:{nick_lower}",
+                        ),
+                        InlineKeyboardButton(
+                            text="🚫 Это не я",
+                            callback_data=f"mc_2fa:deny:{payload.server_slug}:{nick_lower}",
+                        ),
+                    ]
+                ]
+            )
+            try:
+                await runtime.bot.send_message(
+                    chat_id=access.user_id,
+                    text=(
+                        f"🔐 <b>Подтверждение входа (2FA)</b>\n\n"
+                        f"• Сервер: <b>{server_name}</b>\n"
+                        f"• Никнейм: <code>{access.mc_nickname}</code>\n"
+                        f"• IP-адрес: <code>{payload.ip}</code>\n\n"
+                        f"Разрешить вход с этого IP на 6 часов?"
+                    ),
+                    parse_mode="HTML",
+                    reply_markup=kb,
+                )
+            except Exception as exc:
+                logger.warning("Failed to send 2FA prompt to %s: %s", access.user_id, exc)
+
+    return McV1VerifyResponse(allow=False, code="REQUIRE_2FA")
 
 
