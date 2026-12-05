@@ -65,3 +65,32 @@ async def handle_supergroup_migration_from(message: Message, session: AsyncSessi
     service = ChatService(session=session)
     await service.migrate_chat_id(old_chat_id=old_chat_id, new_chat_id=new_chat_id)
     logger.info(f"Handled group migration from: {old_chat_id} -> {new_chat_id}")
+
+
+@chat_events_router.message(~F.chat.type.in_({"private"}), flags={"passive": True})
+async def track_active_group_chat(message: Message, session: AsyncSession) -> None:
+    chat = message.chat
+    if chat.type == "private":
+        return
+
+    from core.lifespan import runtime
+
+    redis = runtime.redis
+    seen_key = f"chat_seen:{chat.id}"
+    if redis is not None:
+        try:
+            if await redis.get(seen_key):
+                return
+            await redis.setex(seen_key, 3600, "1")
+        except Exception as exc:
+            logger.debug(f"Redis chat_seen check skipped for {chat.id}: {exc}")
+
+    title = chat.title or chat.full_name or "Untitled Chat"
+    service = ChatService(session=session)
+    await service.upsert_chat(
+        chat_id=chat.id,
+        title=title,
+        chat_type=chat.type,
+        username=chat.username,
+        is_active=True,
+    )

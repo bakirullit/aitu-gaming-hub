@@ -32,9 +32,10 @@ class Settings(BaseSettings):
     REDIS_URL: str = Field(default="redis://localhost:6379/0")
 
     # Minecraft Server Settings (Public Server Info)
+    ENABLE_MINECRAFT: bool = False
     MINECRAFT_HOST: str = "127.0.0.1"
     MINECRAFT_SERVER_IP: str = "mc.aitu-gaming.y-not-devs.com:25565"
-    MINECRAFT_SERVER_NAME: str = "AITU SMP [Create 1.21.1 NeoForge]"
+    MINECRAFT_SERVER_NAME: str = "AITU [Create 1.21.1 NeoForge]"
     MINECRAFT_SERVER_VERSION: str = "Create 1.21.1 NeoForge"
     MINECRAFT_SERVER_MOTD: str = "Welcome to AITU Gaming Network!"
     MINECRAFT_MAX_PLAYERS: int = 50
