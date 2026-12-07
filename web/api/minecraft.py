@@ -73,6 +73,23 @@ async def _cache_set(key: str, value: str, ex: int = 300) -> None:
             logger.warning(f"Redis set failed for {key}: {exc}")
 
 
+async def _cache_set_nx(key: str, value: str, ex: int = 30) -> bool:
+    if runtime.redis:
+        try:
+            acquired = await runtime.redis.set(key, value, ex=ex, nx=True)
+            if acquired:
+                _fallback_cache[key] = (value, time.time() + ex)
+            return bool(acquired)
+        except Exception as exc:
+            logger.warning(f"Redis set nx failed for {key}: {exc}")
+    now = time.time()
+    entry = _fallback_cache.get(key)
+    if entry and now <= entry[1]:
+        return False
+    _fallback_cache[key] = (value, now + ex)
+    return True
+
+
 async def _cache_get(key: str) -> Optional[str]:
     if runtime.redis:
         try:
@@ -1804,8 +1821,7 @@ async def verify_v1_mc_login(
         return McV1VerifyResponse(allow=True, code="OK", uuid=effective_uuid)
 
     lock_key = f"mc:2fa_lock:{payload.server_slug}:{nick_lower}"
-    if not await _cache_get(lock_key):
-        await _cache_set(lock_key, "1", ex=30)
+    if await _cache_set_nx(lock_key, "1", ex=30):
         await _cache_set(f"mc:pending_2fa:{payload.server_slug}:{nick_lower}", payload.ip, ex=300)
         if runtime.bot is not None:
             from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
