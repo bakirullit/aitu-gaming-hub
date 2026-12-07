@@ -344,7 +344,15 @@ def setup_minecraft_routes(core: CoreContext) -> Router:
                 "⏳ <b>Заявка отправлена, ожидайте подтверждения администратора.</b>",
                 parse_mode="HTML",
             )
-            admin_chat_id = settings.ADMIN_CHAT_ID or settings.HELPDESK_ADMIN_CHAT_ID or settings.STAFF_MAIN_CHAT_ID
+            from web.api.minecraft import get_mc_chat_configs
+
+            configs = await get_mc_chat_configs()
+            admin_chat_id = (
+                configs.get("staff_chat_id")
+                or settings.ADMIN_CHAT_ID
+                or settings.HELPDESK_ADMIN_CHAT_ID
+                or settings.STAFF_MAIN_CHAT_ID
+            )
             if admin_chat_id and core.bot:
                 admin_kb = InlineKeyboardMarkup(
                     inline_keyboard=[
@@ -1377,13 +1385,37 @@ def setup_minecraft_routes(core: CoreContext) -> Router:
             await callback.message.edit_text(
                 f"{callback.message.html_text}\n\n<b>Решение:</b> {badge} (@{callback.from_user.username or callback.from_user.id})",
                 parse_mode="HTML",
+                reply_markup=None,
             )
 
         if core.bot:
+            menu_kb = InlineKeyboardMarkup(
+                inline_keyboard=[[InlineKeyboardButton(text="🎮 Меню Minecraft", callback_data="nav:minecraft")]]
+            )
+            sent = False
             try:
-                await core.bot.send_message(chat_id=notify_user_id, text=notify_text, parse_mode="HTML")
-            except Exception as exc:
-                logger.warning(f"Failed to notify player {notify_user_id}: {exc}")
+                anchor_id = await core.navigator.get_anchor_id(notify_user_id)
+                if anchor_id:
+                    await core.bot.edit_message_text(
+                        chat_id=notify_user_id,
+                        message_id=anchor_id,
+                        text=notify_text,
+                        parse_mode="HTML",
+                        reply_markup=menu_kb,
+                    )
+                    sent = True
+            except Exception:
+                sent = False
+            if not sent:
+                try:
+                    await core.bot.send_message(
+                        chat_id=notify_user_id,
+                        text=notify_text,
+                        parse_mode="HTML",
+                        reply_markup=menu_kb,
+                    )
+                except Exception as exc:
+                    logger.warning(f"Failed to notify player {notify_user_id}: {exc}")
 
         await callback.answer(f"Статус: {new_status}")
 
@@ -1397,6 +1429,10 @@ def setup_minecraft_routes(core: CoreContext) -> Router:
             await callback.answer("Redis недоступен.", show_alert=True)
             return
 
+        menu_kb = InlineKeyboardMarkup(
+            inline_keyboard=[[InlineKeyboardButton(text="🎮 Меню Minecraft", callback_data="nav:minecraft")]]
+        )
+
         if action == "allow":
             pending_ip = await core.redis.get(pending_key)
             if not pending_ip:
@@ -1404,19 +1440,68 @@ def setup_minecraft_routes(core: CoreContext) -> Router:
                 return
             await core.redis.set(session_key, pending_ip, ex=6 * 3600)
             await core.redis.delete(pending_key)
+            text_out = f"✅ Вход для <code>{nick_lower}</code> с IP <code>{pending_ip}</code> разрешён на 6 часов."
             if callback.message:
-                await callback.message.edit_text(
-                    f"✅ Вход для <code>{nick_lower}</code> с IP <code>{pending_ip}</code> разрешён на 6 часов.",
-                    parse_mode="HTML",
-                )
+                await callback.message.edit_text(text_out, parse_mode="HTML", reply_markup=menu_kb)
+            if core.bot:
+                try:
+                    anchor_id = await core.navigator.get_anchor_id(callback.from_user.id)
+                    if anchor_id and (not callback.message or anchor_id != callback.message.message_id):
+                        await core.bot.edit_message_text(
+                            chat_id=callback.from_user.id,
+                            message_id=anchor_id,
+                            text=text_out,
+                            parse_mode="HTML",
+                            reply_markup=menu_kb,
+                        )
+                except Exception:
+                    pass
             await callback.answer("Вход разрешён!")
         elif action == "deny":
             await core.redis.delete(pending_key, session_key)
+            text_out = f"🚫 Вход для <code>{nick_lower}</code> отклонён."
             if callback.message:
-                await callback.message.edit_text(
-                    f"🚫 Вход для <code>{nick_lower}</code> отклонён.",
-                    parse_mode="HTML",
-                )
+                await callback.message.edit_text(text_out, parse_mode="HTML", reply_markup=menu_kb)
+            if core.bot:
+                try:
+                    anchor_id = await core.navigator.get_anchor_id(callback.from_user.id)
+                    if anchor_id and (not callback.message or anchor_id != callback.message.message_id):
+                        await core.bot.edit_message_text(
+                            chat_id=callback.from_user.id,
+                            message_id=anchor_id,
+                            text=text_out,
+                            parse_mode="HTML",
+                            reply_markup=menu_kb,
+                        )
+                except Exception:
+                    pass
             await callback.answer("Вход отклонён.")
+
+    @router.message(Command("online"))
+    async def cmd_mc_online(message: Message, session: AsyncSession) -> None:
+        from common.models.minecraft import MinecraftServer
+        from services.minecraft_access_service import get_live_server_state
+
+        async def _redis_get(key: str):
+            return await core.redis.get(key) if core.redis else None
+
+        server_online, primary_live, online_tg_ids, _ = await get_live_server_state(session, _redis_get)
+        servers = (await session.execute(select(MinecraftServer))).scalars().all()
+        lines = ["🟢 <b>Онлайн серверов NorthGrid Minecraft</b>\n"]
+        if servers:
+            for s in servers:
+                raw_live = await _redis_get(f"mc:server_live:{s.server_id}")
+                live = json.loads(raw_live) if raw_live else {}
+                players = live.get("players_online", 0)
+                tps = live.get("tps")
+                status_icon = "🟢" if raw_live else "⚪"
+                tps_txt = f" · TPS: <code>{tps}</code>" if tps is not None else ""
+                lines.append(f"• {status_icon} <b>{s.name}</b>: <code>{players}/{s.max_players}</code>{tps_txt}")
+        else:
+            players = primary_live.get("players_online", 0) if primary_live else len(online_tg_ids)
+            status_icon = "🟢" if server_online else "⚪"
+            lines.append(f"• {status_icon} <b>NorthGrid</b>: <code>{players}</code> игроков онлайн")
+
+        await message.answer("\n".join(lines), parse_mode="HTML")
 
     return router

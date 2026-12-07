@@ -11,6 +11,107 @@
     </transition>
 
     <main class="page-body">
+      <div class="server-tabs" style="margin-bottom: 14px;">
+        <button
+          class="server-tab"
+          :class="{ active: activeSection === 'servers' }"
+          @click="activeSection = 'servers'"
+        >
+          <span class="tab-name">🎮 Серверы и вайтлист</span>
+        </button>
+        <button
+          class="server-tab"
+          :class="{ active: activeSection === 'configs' }"
+          @click="activeSection = 'configs'; fetchChatConfigs()"
+        >
+          <span class="tab-name">⚙️ Конфиги и чаты</span>
+        </button>
+      </div>
+
+      <div v-if="activeSection === 'configs'" class="minecraft-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="header-title-wrap">
+              <h3>💬 Привязка Telegram-чатов</h3>
+            </div>
+          </div>
+          <form @submit.prevent="saveChatConfigs" class="modal-form" style="padding: 18px;">
+            <div class="form-group">
+              <label>Чат сервера (онлайн по /online, краши, перезагрузки)</label>
+              <select v-model="chatConfigs.server_chat_id" class="form-input" style="margin-bottom: 8px;">
+                <option :value="null">— Не выбран —</option>
+                <option v-for="c in availableChats" :key="c.chat_id" :value="c.chat_id">
+                  {{ c.title }} ({{ c.chat_id }})
+                </option>
+              </select>
+              <input
+                v-model.number="chatConfigs.server_chat_id"
+                type="number"
+                placeholder="-1001234567890"
+                class="form-input"
+              />
+            </div>
+
+            <div class="form-group">
+              <label>Чат стафф-сервера (апрувы вайтлиста)</label>
+              <select v-model="chatConfigs.staff_chat_id" class="form-input" style="margin-bottom: 8px;">
+                <option :value="null">— Не выбран —</option>
+                <option v-for="c in availableChats" :key="c.chat_id" :value="c.chat_id">
+                  {{ c.title }} ({{ c.chat_id }})
+                </option>
+              </select>
+              <input
+                v-model.number="chatConfigs.staff_chat_id"
+                type="number"
+                placeholder="-1001234567890"
+                class="form-input"
+              />
+            </div>
+
+            <div class="modal-actions" style="justify-content: flex-start;">
+              <button type="submit" :disabled="savingConfigs" class="btn-submit">
+                {{ savingConfigs ? 'Сохранение...' : 'Сохранить конфиг' }}
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div class="header-title-wrap">
+              <h3>📢 Оповещения в чат сервера</h3>
+            </div>
+          </div>
+          <div class="modal-form" style="padding: 18px;">
+            <div class="form-group">
+              <label>Плановая перезагрузка (через минут)</label>
+              <div style="display: flex; gap: 10px;">
+                <input v-model.number="notifyMinutes" type="number" min="1" max="120" class="form-input" style="max-width: 110px;" />
+                <button type="button" class="btn-primary-mini" :disabled="sendingNotify" @click="sendServerAlert('restart')">
+                  🔄 Плановая перезагрузка
+                </button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Аварийное оповещение</label>
+              <button type="button" class="btn-primary-mini" style="background: #dc2626;" :disabled="sendingNotify" @click="sendServerAlert('crash')">
+                🚨 Сообщить о краше сервера
+              </button>
+            </div>
+
+            <div class="form-group">
+              <label>Произвольное сообщение в чат сервера</label>
+              <textarea v-model="notifyCustomMessage" rows="3" placeholder="Технические работы завершены, сервер снова онлайн!" class="form-input" />
+              <button type="button" class="btn-submit" style="margin-top: 8px;" :disabled="sendingNotify" @click="sendServerAlert('custom')">
+                📨 Отправить в чат сервера
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <template v-if="activeSection === 'servers'">
       <!-- Server Selector Tabs (Isolated per Server) -->
       <div v-if="serversList.length" class="server-tabs">
         <button
@@ -294,6 +395,7 @@
           </table>
         </div>
       </div>
+      </template>
     </main>
 
     <!-- Ban Player Modal -->
@@ -351,7 +453,66 @@
 <script setup>
 import { ref, computed, onMounted, nextTick } from 'vue'
 import AdminNav from '../components/AdminNav.vue'
-import { minecraftAdminApi, minecraftProfileApi } from '../services/api'
+import { chatApi, minecraftAdminApi, minecraftProfileApi } from '../services/api'
+
+const activeSection = ref('servers')
+const availableChats = ref([])
+const chatConfigs = ref({ server_chat_id: null, staff_chat_id: null })
+const savingConfigs = ref(false)
+const sendingNotify = ref(false)
+const notifyMinutes = ref(5)
+const notifyCustomMessage = ref('')
+
+const fetchChatConfigs = async () => {
+  try {
+    const [cfgRes, chatsRes] = await Promise.all([
+      minecraftAdminApi.getConfigs(),
+      chatApi.getChats({ active_only: true }).catch(() => ({ data: [] })),
+    ])
+    chatConfigs.value = {
+      server_chat_id: cfgRes.data?.server_chat_id ?? null,
+      staff_chat_id: cfgRes.data?.staff_chat_id ?? null,
+    }
+    availableChats.value = chatsRes.data || []
+  } catch (err) {
+    console.warn('Could not fetch MC configs:', err)
+  }
+}
+
+const saveChatConfigs = async () => {
+  savingConfigs.value = true
+  try {
+    const payload = {
+      server_chat_id: chatConfigs.value.server_chat_id ? Number(chatConfigs.value.server_chat_id) : null,
+      staff_chat_id: chatConfigs.value.staff_chat_id ? Number(chatConfigs.value.staff_chat_id) : null,
+    }
+    const res = await minecraftAdminApi.updateConfigs(payload)
+    chatConfigs.value = res.data
+    showToast('Конфиги чатов сохранены', 'success')
+  } catch (err) {
+    showToast(err.response?.data?.detail || 'Ошибка сохранения конфига', 'error')
+  } finally {
+    savingConfigs.value = false
+  }
+}
+
+const sendServerAlert = async (eventType) => {
+  sendingNotify.value = true
+  try {
+    await minecraftAdminApi.sendNotification({
+      event_type: eventType,
+      server_id: selectedServerId.value || undefined,
+      minutes: eventType === 'restart' ? Number(notifyMinutes.value || 5) : undefined,
+      message: eventType === 'custom' ? notifyCustomMessage.value : undefined,
+    })
+    if (eventType === 'custom') notifyCustomMessage.value = ''
+    showToast('Уведомление отправлено в чат сервера', 'success')
+  } catch (err) {
+    showToast(err.response?.data?.detail || 'Не удалось отправить уведомление', 'error')
+  } finally {
+    sendingNotify.value = false
+  }
+}
 
 const loading = ref(false)
 const serverStatus = ref(null)

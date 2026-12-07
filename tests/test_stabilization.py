@@ -294,3 +294,38 @@ async def test_mc_registration_auto_whitelist_and_nick_change_preserves_uuid():
 
     await engine.dispose()
 
+
+@pytest.mark.asyncio
+async def test_mc_chat_configs_and_notifications():
+    from httpx import ASGITransport, AsyncClient
+    from main import app
+    from web.api.dependencies import get_current_admin
+    from web.api import minecraft as mc_api
+
+    app.dependency_overrides[get_current_admin] = lambda: SimpleNamespace(telegram_id=1, role="head_admin", is_admin=True)
+    mc_api._fallback_cache.clear()
+
+    mock_bot = SimpleNamespace(send_message=AsyncMock())
+    with patch("web.api.minecraft.runtime", SimpleNamespace(redis=None, bot=mock_bot)):
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+            r_put = await client.put(
+                "/api/admin/minecraft/configs",
+                json={"server_chat_id": -100111222, "staff_chat_id": -100333444},
+            )
+            assert r_put.status_code == 200
+            assert r_put.json() == {"server_chat_id": -100111222, "staff_chat_id": -100333444}
+
+            r_get = await client.get("/api/admin/minecraft/configs")
+            assert r_get.status_code == 200
+            assert r_get.json() == {"server_chat_id": -100111222, "staff_chat_id": -100333444}
+
+            r_notify = await client.post(
+                "/api/admin/minecraft/notify",
+                json={"event_type": "restart", "server_id": "northgrid-vanilla", "minutes": 5},
+            )
+            assert r_notify.status_code == 200
+            mock_bot.send_message.assert_awaited_once()
+            assert mock_bot.send_message.call_args.kwargs["chat_id"] == -100111222
+
+    app.dependency_overrides.clear()
+
