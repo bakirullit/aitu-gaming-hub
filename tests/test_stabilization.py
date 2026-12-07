@@ -299,10 +299,20 @@ async def test_mc_registration_auto_whitelist_and_nick_change_preserves_uuid():
 async def test_mc_chat_configs_and_notifications():
     from httpx import ASGITransport, AsyncClient
     from main import app
-    from web.api.dependencies import get_current_admin
+    from web.api.dependencies import get_current_admin, get_db_session
     from web.api import minecraft as mc_api
 
+    engine = create_async_engine("sqlite+aiosqlite:///:memory:", echo=False)
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+    session_factory = async_sessionmaker(engine, expire_on_commit=False)
+
+    async def override_db():
+        async with session_factory() as session:
+            yield session
+
     app.dependency_overrides[get_current_admin] = lambda: SimpleNamespace(telegram_id=1, role="head_admin", is_admin=True)
+    app.dependency_overrides[get_db_session] = override_db
     mc_api._fallback_cache.clear()
 
     mock_bot = SimpleNamespace(send_message=AsyncMock())
@@ -328,6 +338,7 @@ async def test_mc_chat_configs_and_notifications():
             assert mock_bot.send_message.call_args.kwargs["chat_id"] == -100111222
 
     app.dependency_overrides.clear()
+    await engine.dispose()
 
 
 @pytest.mark.asyncio

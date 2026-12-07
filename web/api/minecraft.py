@@ -1724,17 +1724,33 @@ async def get_minecraft_admin_configs(
 @minecraft_admin_router.put("/configs")
 async def update_minecraft_admin_configs(
     payload: MinecraftChatConfigsRequest,
+    session: AsyncSession = Depends(get_db_session),
     admin: User = Depends(get_current_admin),
 ):
-    return await save_mc_chat_configs(
+    saved = await save_mc_chat_configs(
         server_chat_id=payload.server_chat_id,
         staff_chat_id=payload.staff_chat_id,
     )
+    from services.audit_service import log_audit_event
+
+    actor_name = getattr(admin, "full_name", None) or (
+        f"@{getattr(admin, 'username', None)}" if getattr(admin, "username", None) else str(admin.telegram_id)
+    )
+    await log_audit_event(
+        session=session,
+        category="admin",
+        summary=f"⚙️ Обновлены конфиги чатов MC: server_chat={payload.server_chat_id}, staff_chat={payload.staff_chat_id}",
+        actor_tg_id=admin.telegram_id,
+        actor_name=actor_name,
+        commit=True,
+    )
+    return saved
 
 
 @minecraft_admin_router.post("/notify")
 async def admin_notify_server_chat(
     payload: MinecraftServerNotifyRequest,
+    session: AsyncSession = Depends(get_db_session),
     admin: User = Depends(get_current_admin),
 ):
     ok, msg = await dispatch_server_chat_alert(
@@ -1745,6 +1761,19 @@ async def admin_notify_server_chat(
     )
     if not ok:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=msg)
+    from services.audit_service import log_audit_event
+
+    actor_name = getattr(admin, "full_name", None) or (
+        f"@{getattr(admin, 'username', None)}" if getattr(admin, "username", None) else str(admin.telegram_id)
+    )
+    await log_audit_event(
+        session=session,
+        category="admin",
+        summary=f"📢 Оповещение в чат сервера ({payload.event_type}): {payload.server_id or 'NorthGrid'}",
+        actor_tg_id=admin.telegram_id,
+        actor_name=actor_name,
+        commit=True,
+    )
     return {"status": "ok", "message": msg}
 
 
@@ -1801,6 +1830,15 @@ async def verify_v1_mc_login(
     )
     access = (await session.execute(stmt)).scalars().first()
     if not access or access.status != "approved":
+        from services.audit_service import log_audit_event
+
+        await log_audit_event(
+            session=session,
+            category="auth",
+            summary=f"🚫 Отказ входа MC ({payload.server_slug}): {payload.nickname} (IP: {payload.ip}) — NOT_APPROVED",
+            mc_nickname=payload.nickname.strip(),
+            commit=True,
+        )
         return McV1VerifyResponse(allow=False, code="NOT_APPROVED")
 
     user = (await session.execute(select(User).where(User.telegram_id == access.user_id))).scalar_one_or_none()
@@ -1812,17 +1850,47 @@ async def verify_v1_mc_login(
             await session.commit()
 
     if payload.is_bedrock and access.platform == "bedrock":
+        from services.audit_service import log_audit_event
+
+        await log_audit_event(
+            session=session,
+            category="auth",
+            summary=f"🟢 Вход в MC ({payload.server_slug}): {access.mc_nickname} (IP: {payload.ip}, Bedrock)",
+            actor_tg_id=access.user_id,
+            mc_nickname=access.mc_nickname,
+            commit=True,
+        )
         return McV1VerifyResponse(allow=True, code="OK", uuid=effective_uuid)
 
     nick_lower = access.mc_nickname.lower()
     session_key = f"mc:session:{payload.server_slug}:{nick_lower}"
     active_ip = await _cache_get(session_key)
     if active_ip and active_ip == payload.ip:
+        from services.audit_service import log_audit_event
+
+        await log_audit_event(
+            session=session,
+            category="auth",
+            summary=f"🟢 Вход в MC ({payload.server_slug}): {access.mc_nickname} (IP: {payload.ip}, Java 2FA)",
+            actor_tg_id=access.user_id,
+            mc_nickname=access.mc_nickname,
+            commit=True,
+        )
         return McV1VerifyResponse(allow=True, code="OK", uuid=effective_uuid)
 
     lock_key = f"mc:2fa_lock:{payload.server_slug}:{nick_lower}"
     if await _cache_set_nx(lock_key, "1", ex=30):
         await _cache_set(f"mc:pending_2fa:{payload.server_slug}:{nick_lower}", payload.ip, ex=300)
+        from services.audit_service import log_audit_event
+
+        await log_audit_event(
+            session=session,
+            category="auth",
+            summary=f"🔐 Запрос 2FA ({payload.server_slug}): {access.mc_nickname} (IP: {payload.ip})",
+            actor_tg_id=access.user_id,
+            mc_nickname=access.mc_nickname,
+            commit=True,
+        )
         if runtime.bot is not None:
             from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 

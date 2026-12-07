@@ -329,6 +329,19 @@ def setup_minecraft_routes(core: CoreContext) -> Router:
                     )
                 )
 
+        from services.audit_service import log_audit_event
+
+        status_label = "auto-approved (контакт)" if is_phone_shared else "pending (вручную)"
+        tg_tag = f"@{message.from_user.username}" if message.from_user.username else f"#{user_id}"
+        await log_audit_event(
+            session=session,
+            category="registration",
+            summary=f"🆕 Регистрация: {full_name} ({tg_tag}, #{user_id}) | Ник: {raw_nick} | Статус: {status_label}",
+            actor_tg_id=user_id,
+            actor_name=full_name or tg_tag,
+            mc_nickname=raw_nick,
+        )
+
         await session.commit()
         await state.clear()
 
@@ -780,6 +793,7 @@ def setup_minecraft_routes(core: CoreContext) -> Router:
             status="pending",
         )
         session.add(new_req)
+
         await session.commit()
         await state.clear()
 
@@ -1224,6 +1238,18 @@ def setup_minecraft_routes(core: CoreContext) -> Router:
             )
 
         if core.bot:
+            from services.audit_service import log_audit_event
+
+            admin_tag = f"@{callback.from_user.username}" if callback.from_user.username else str(callback.from_user.id)
+            wl_verb = "✅ Одобрен вайтлист" if new_status == "approved" else "❌ Отклонён вайтлист"
+            await log_audit_event(
+                session=session,
+                category="whitelist",
+                summary=f"{wl_verb}: {admin_tag} (#{callback.from_user.id}) → Игрок #{notify_user_id}",
+                actor_tg_id=callback.from_user.id,
+                actor_name=admin_tag,
+                commit=True,
+            )
             menu_kb = InlineKeyboardMarkup(
                 inline_keyboard=[[InlineKeyboardButton(text="🎮 Меню Minecraft", callback_data="nav:minecraft")]]
             )
@@ -1255,7 +1281,7 @@ def setup_minecraft_routes(core: CoreContext) -> Router:
         await callback.answer(f"Статус: {new_status}")
 
     @router.callback_query(F.data.startswith("mc_2fa:"))
-    async def cb_mc_2fa_decision(callback: CallbackQuery) -> None:
+    async def cb_mc_2fa_decision(callback: CallbackQuery, session: AsyncSession) -> None:
         _, action, server_slug, nick_lower = callback.data.split(":", 3)
         pending_key = f"mc:pending_2fa:{server_slug}:{nick_lower}"
         session_key = f"mc:session:{server_slug}:{nick_lower}"
@@ -1263,6 +1289,8 @@ def setup_minecraft_routes(core: CoreContext) -> Router:
         if not core.redis:
             await callback.answer("Redis недоступен.", show_alert=True)
             return
+
+        from services.audit_service import log_audit_event
 
         menu_kb = InlineKeyboardMarkup(
             inline_keyboard=[[InlineKeyboardButton(text="🎮 Меню Minecraft", callback_data="nav:minecraft")]]
@@ -1275,6 +1303,15 @@ def setup_minecraft_routes(core: CoreContext) -> Router:
                 return
             await core.redis.set(session_key, pending_ip, ex=6 * 3600)
             await core.redis.delete(pending_key)
+            await log_audit_event(
+                session=session,
+                category="auth",
+                summary=f"✅ 2FA подтверждена ({server_slug}): {nick_lower} (IP: {pending_ip})",
+                actor_tg_id=callback.from_user.id,
+                actor_name=f"@{callback.from_user.username}" if callback.from_user.username else str(callback.from_user.id),
+                mc_nickname=nick_lower,
+                commit=True,
+            )
             text_out = f"✅ Вход для <code>{nick_lower}</code> с IP <code>{pending_ip}</code> разрешён на 6 часов."
             if callback.message:
                 await callback.message.edit_text(text_out, parse_mode="HTML", reply_markup=menu_kb)
@@ -1294,6 +1331,15 @@ def setup_minecraft_routes(core: CoreContext) -> Router:
             await callback.answer("Вход разрешён!")
         elif action == "deny":
             await core.redis.delete(pending_key, session_key)
+            await log_audit_event(
+                session=session,
+                category="auth",
+                summary=f"🚫 2FA отклонена ({server_slug}): {nick_lower}",
+                actor_tg_id=callback.from_user.id,
+                actor_name=f"@{callback.from_user.username}" if callback.from_user.username else str(callback.from_user.id),
+                mc_nickname=nick_lower,
+                commit=True,
+            )
             text_out = f"🚫 Вход для <code>{nick_lower}</code> отклонён."
             if callback.message:
                 await callback.message.edit_text(text_out, parse_mode="HTML", reply_markup=menu_kb)

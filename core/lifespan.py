@@ -28,6 +28,7 @@ from plugins.minecraft.plugin import MinecraftPlugin
 from plugins.helpdesk.plugin import HelpdeskPlugin
 from plugins.tournaments.plugin import TournamentsPlugin
 from plugins.disciplines.plugin import DisciplinesPlugin
+from plugins.audit.plugin import AuditPlugin
 from core.routers.chat_events import chat_events_router
 
 
@@ -98,6 +99,7 @@ async def app_lifespan(app: FastAPI) -> AsyncIterator[None]:
     plugin_manager.register(HelpdeskPlugin())
     plugin_manager.register(TournamentsPlugin())
     plugin_manager.register(DisciplinesPlugin())
+    plugin_manager.register(AuditPlugin())
 
     await plugin_manager.setup_all(core)
 

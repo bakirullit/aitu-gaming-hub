@@ -299,6 +299,9 @@ def get_authorized_menu_screen(
             buttons.append([
                 InlineKeyboardButton(text="⚡ Админ Панель (Web)", web_app=WebAppInfo(url=admin_url)),
             ])
+            buttons.append([
+                InlineKeyboardButton(text="📋 Журнал активности и аудита", callback_data="nav:audit"),
+            ])
 
     # If role already revealed, provide direct link to view role card
     if staff_role_norm and staff_role_norm != "none" and is_role_revealed and tma_lootbox_url:
