@@ -391,3 +391,59 @@ async def test_mc_wl_decision_rejects_non_admin_outside_staff_chat():
 
     await engine.dispose()
 
+
+@pytest.mark.asyncio
+async def test_v1_mc_verify_concurrent_requests_send_single_2fa():
+    import asyncio
+    from httpx import ASGITransport, AsyncClient
+    from common.models.minecraft import MinecraftServerAccess
+    from common.models.user import User
+    from core.config import settings
+    from main import app
+    from web.api.dependencies import get_db_session
+    from web.api import minecraft as mc_api
+
+    engine = create_async_engine("sqlite+aiosqlite:///:memory:", echo=False)
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+    session_factory = async_sessionmaker(engine, expire_on_commit=False)
+
+    async def override_db():
+        async with session_factory() as session:
+            yield session
+
+    app.dependency_overrides[get_db_session] = override_db
+    mc_api._fallback_cache.clear()
+
+    async with session_factory() as session:
+        session.add(User(telegram_id=90001, username="race_user", first_name="Race", role="student", is_verified=True))
+        await session.flush()
+        session.add(
+            MinecraftServerAccess(
+                user_id=90001,
+                server_slug="northgrid-vanilla",
+                platform="java",
+                mc_nickname="RaceHero",
+                status="approved",
+            )
+        )
+        await session.commit()
+
+    mock_bot = SimpleNamespace(send_message=AsyncMock())
+    headers = {"X-Internal-Token": settings.MC_INTERNAL_TOKEN}
+    body = {"server_slug": "northgrid-vanilla", "nickname": "RaceHero", "uuid": "u1", "ip": "1.2.3.4", "is_bedrock": False}
+
+    with patch("web.api.minecraft.runtime", SimpleNamespace(redis=None, bot=mock_bot)):
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+            r1, r2 = await asyncio.gather(
+                client.post("/api/v1/mc/verify", headers=headers, json=body),
+                client.post("/api/v1/mc/verify", headers=headers, json=body),
+            )
+            assert r1.status_code == 200 and r2.status_code == 200
+            assert r1.json()["code"] == "REQUIRE_2FA"
+            assert r2.json()["code"] == "REQUIRE_2FA"
+            assert mock_bot.send_message.await_count == 1
+
+    app.dependency_overrides.clear()
+    await engine.dispose()
+
