@@ -11,35 +11,52 @@
     </transition>
 
     <main class="page-body">
+      <!-- Server Selector Tabs (Isolated per Server) -->
+      <div v-if="serversList.length" class="server-tabs">
+        <button
+          v-for="srv in serversList"
+          :key="srv.server_id"
+          class="server-tab"
+          :class="{ active: selectedServerId === srv.server_id }"
+          @click="selectServer(srv.server_id)"
+        >
+          <span class="tab-dot" :class="srv.online ? 'online' : 'offline'" />
+          <span class="tab-name">{{ srv.name }}</span>
+          <span class="tab-meta font-mono">{{ srv.players_online }}/{{ srv.max_players }} · WL {{ srv.whitelist_count ?? 0 }}</span>
+        </button>
+      </div>
+
       <!-- Top Metrics & Server Status Card -->
       <div class="server-status-card">
         <div class="status-main">
           <div class="server-icon">⛏️</div>
           <div class="server-info">
             <div class="server-title-row">
-              <h2>AITU Minecraft Network</h2>
-              <span class="status-indicator" :class="serverStatus?.online ? 'online' : 'offline'">
-                {{ serverStatus?.online ? `🟢 Онлайн (TPS: ${serverStatus?.tps ?? '20.0'})` : '⚪ Оффлайн' }}
+              <h2>{{ activeServer?.name || 'AITU Minecraft Network' }}</h2>
+              <span class="status-indicator" :class="activeServer?.online ? 'online' : 'offline'">
+                {{ activeServer?.online ? `🟢 Онлайн (TPS: ${activeServer?.tps ?? '20.0'})` : '⚪ Оффлайн' }}
               </span>
             </div>
             <p class="server-host">
-              <code>{{ serverStatus?.server_host }}</code> · Версия: <strong>{{ serverStatus?.server_version }}</strong>
+              <code>{{ activeServer?.public_address || serverStatus?.server_host }}</code>
+              · ID: <code>{{ selectedServerId }}</code>
+              · Версия: <strong>{{ activeServer?.version || serverStatus?.server_version }}</strong>
             </p>
           </div>
         </div>
 
         <div class="status-stats">
           <div class="stat-box">
-            <span class="stat-num">{{ serverStatus?.players_online || 0 }} / {{ serverStatus?.max_players || 50 }}</span>
+            <span class="stat-num">{{ activeServer?.players_online || 0 }} / {{ activeServer?.max_players || 50 }}</span>
             <span class="stat-lbl">Игроков онлайн</span>
           </div>
           <div class="stat-box">
-            <span class="stat-num">{{ serverStatus?.whitelist_count || 0 }}</span>
+            <span class="stat-num">{{ total }}</span>
             <span class="stat-lbl">В вайтлисте</span>
           </div>
           <div class="stat-box">
-            <span class="stat-num">{{ serverStatus?.active_sessions_count || 0 }}</span>
-            <span class="stat-lbl">Активных сессий</span>
+            <span class="stat-num">{{ activeServer?.mspt ?? '—' }}</span>
+            <span class="stat-lbl">MSPT</span>
           </div>
         </div>
       </div>
@@ -130,7 +147,7 @@
             <div class="detail-block">
               <span class="detail-label">Адрес подключения (Java Edition)</span>
               <div class="copy-field">
-                <code>{{ serverStatus?.server_host || 'mc.aitu-gaming.y-not-devs.com:25565' }}</code>
+                <code>{{ activeServer?.public_address || serverStatus?.server_host || 'mc.y-not-devs.com' }}</code>
                 <button @click="copyIp" class="btn-copy">
                   {{ copied ? 'Скопировано ✓' : 'Копировать' }}
                 </button>
@@ -140,19 +157,19 @@
             <div class="detail-grid">
               <div class="detail-item">
                 <span class="detail-label">Версия сборки</span>
-                <span class="detail-val">{{ serverStatus?.server_version || 'Create 1.21.1 NeoForge' }}</span>
+                <span class="detail-val">{{ activeServer?.version || serverStatus?.server_version || 'Paper 26.3' }}</span>
               </div>
               <div class="detail-item">
                 <span class="detail-label">Игроков онлайн</span>
-                <span class="detail-val">{{ serverStatus?.players_online || 0 }} / {{ serverStatus?.max_players || 50 }}</span>
+                <span class="detail-val">{{ activeServer?.players_online || 0 }} / {{ activeServer?.max_players || 50 }}</span>
               </div>
               <div class="detail-item">
-                <span class="detail-label">Вайтлист</span>
+                <span class="detail-label">Вайтлист ({{ selectedServerId }})</span>
                 <span class="detail-val text-green">{{ total }} игроков</span>
               </div>
               <div class="detail-item">
-                <span class="detail-label">Активных сессий</span>
-                <span class="detail-val text-blue">{{ serverStatus?.active_sessions_count || 0 }}</span>
+                <span class="detail-label">Порт игры</span>
+                <span class="detail-val text-blue">{{ activeServer?.game_port || 25565 }}</span>
               </div>
             </div>
 
@@ -332,17 +349,31 @@
 </template>
 
 <script setup>
-import { ref, onMounted, nextTick } from 'vue'
+import { ref, computed, onMounted, nextTick } from 'vue'
 import AdminNav from '../components/AdminNav.vue'
 import { minecraftAdminApi, minecraftProfileApi } from '../services/api'
 
 const loading = ref(false)
 const serverStatus = ref(null)
+const selectedServerId = ref('northgrid-vanilla')
 const whitelist = ref([])
 const total = ref(0)
 const limit = ref(25)
 const offset = ref(0)
 const searchQuery = ref('')
+
+const serversList = computed(() => serverStatus.value?.servers || [])
+const activeServer = computed(
+  () => serversList.value.find((s) => s.server_id === selectedServerId.value) || serversList.value[0] || null
+)
+
+const selectServer = (serverId) => {
+  if (selectedServerId.value === serverId) return
+  selectedServerId.value = serverId
+  offset.value = 0
+  fetchWhitelist()
+  fetchPlayers()
+}
 
 const showAddModal = ref(false)
 const adding = ref(false)
@@ -362,6 +393,10 @@ const fetchStatus = async () => {
   try {
     const res = await minecraftAdminApi.getStatus()
     serverStatus.value = res.data
+    const list = res.data?.servers || []
+    if (list.length && !list.some((s) => s.server_id === selectedServerId.value)) {
+      selectedServerId.value = list[0].server_id
+    }
   } catch (err) {
     console.warn('Could not fetch server status:', err)
   }
@@ -371,6 +406,7 @@ const fetchWhitelist = async () => {
   loading.value = true
   try {
     const res = await minecraftAdminApi.getWhitelist({
+      server_id: selectedServerId.value || undefined,
       query: searchQuery.value || undefined,
       limit: limit.value,
       offset: offset.value,
@@ -409,8 +445,11 @@ const nextPage = () => {
 const addWhitelist = async () => {
   adding.value = true
   try {
-    await minecraftAdminApi.addWhitelist(addForm.value)
-    showToast(`Ник «${addForm.value.nickname}» добавлен в вайтлист!`, 'success')
+    await minecraftAdminApi.addWhitelist({
+      ...addForm.value,
+      server_id: selectedServerId.value,
+    })
+    showToast(`Ник «${addForm.value.nickname}» добавлен в вайтлист (${selectedServerId.value})!`, 'success')
     showAddModal.value = false
     addForm.value = { nickname: '', barcode: '' }
     fetchWhitelist()
@@ -423,9 +462,9 @@ const addWhitelist = async () => {
 }
 
 const deleteWhitelist = async (w) => {
-  if (!confirm(`Удалить игрока «${w.nickname}» из вайтлиста?`)) return
+  if (!confirm(`Удалить игрока «${w.nickname}» из вайтлиста (${selectedServerId.value})?`)) return
   try {
-    await minecraftAdminApi.removeWhitelist(w.id)
+    await minecraftAdminApi.removeWhitelist(w.id, selectedServerId.value)
     showToast(`Игрок «${w.nickname}» исключен из вайтлиста`, 'info')
     fetchWhitelist()
     fetchStatus()
@@ -435,7 +474,7 @@ const deleteWhitelist = async (w) => {
 }
 
 const copyIp = async () => {
-  const ip = serverStatus.value?.server_host || 'mc.aitu-gaming.y-not-devs.com:25565'
+  const ip = activeServer.value?.public_address || serverStatus.value?.server_host || 'mc.y-not-devs.com'
   try {
     await navigator.clipboard.writeText(ip)
     copied.value = true
@@ -491,6 +530,7 @@ const saveMyNickname = async () => {
 const fetchPlayers = async () => {
   try {
     const res = await minecraftAdminApi.getPlayers({
+      server_id: selectedServerId.value || undefined,
       query: playersQuery.value || undefined,
       limit: 50,
       offset: 0,
@@ -511,8 +551,13 @@ const debouncePlayersSearch = () => {
 
 const togglePlayerWhitelist = async (p) => {
   try {
-    await minecraftAdminApi.setWhitelist(p.telegram_id, !p.is_whitelisted)
-    showToast(p.is_whitelisted ? 'Вайтлист снят' : 'Вайтлист выдан', 'info')
+    await minecraftAdminApi.setWhitelist(p.telegram_id, !p.is_whitelisted, selectedServerId.value)
+    showToast(
+      p.is_whitelisted
+        ? `Вайтлист снят (${selectedServerId.value})`
+        : `Вайтлист выдан (${selectedServerId.value})`,
+      'info'
+    )
     fetchPlayers()
     fetchWhitelist()
     fetchStatus()
@@ -1075,5 +1120,60 @@ onMounted(() => {
   padding: 0.25rem 0.55rem;
   border-radius: 4px;
   cursor: pointer;
+}
+
+.server-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-bottom: 1rem;
+}
+
+.server-tab {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.55rem 0.9rem;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(15, 17, 26, 0.75);
+  color: #94a3b8;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.server-tab:hover {
+  border-color: rgba(255, 255, 255, 0.2);
+  color: #e2e8f0;
+}
+
+.server-tab.active {
+  background: rgba(255, 107, 0, 0.12);
+  border-color: #ff6b00;
+  color: #ffffff;
+}
+
+.tab-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.tab-dot.online {
+  background: #22c55e;
+}
+
+.tab-dot.offline {
+  background: #64748b;
+}
+
+.tab-name {
+  font-weight: 600;
+}
+
+.tab-meta {
+  font-size: 0.75rem;
+  opacity: 0.8;
 }
 </style>

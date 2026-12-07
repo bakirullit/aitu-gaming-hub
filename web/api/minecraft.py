@@ -1044,6 +1044,8 @@ minecraft_admin_router = APIRouter(prefix="/minecraft", tags=["Admin Minecraft"]
 class MinecraftAdminWhitelistAddRequest(BaseModel):
     nickname: str = Field(..., min_length=3, max_length=32)
     barcode: Optional[str] = Field(None, description="Optional 6-digit student barcode to link")
+    server_id: Optional[str] = Field(None, description="Target server slug/id for isolated whitelist")
+    platform: str = Field("java", description="Platform: java or bedrock")
 
 
 @minecraft_admin_router.get("/status")
@@ -1051,9 +1053,9 @@ async def get_minecraft_admin_status(
     session: AsyncSession = Depends(get_db_session),
     admin: User = Depends(get_current_admin),
 ):
-    """Returns live status for all self-registered Minecraft servers and whitelist counts."""
-    whitelist_count = (await session.execute(select(func.count(MinecraftWhitelist.id)))).scalar_one() or 0
-    active_whitelist_count = (
+    """Returns live status for all Minecraft servers and isolated whitelist counts."""
+    legacy_wl_count = (await session.execute(select(func.count(MinecraftWhitelist.id)))).scalar_one() or 0
+    legacy_active_wl_count = (
         await session.execute(
             select(func.count(MinecraftWhitelist.id)).where(MinecraftWhitelist.is_active == True)
         )
@@ -1064,7 +1066,47 @@ async def get_minecraft_admin_status(
         )
     ).scalar_one() or 0
 
+    access_counts_rows = (
+        await session.execute(
+            select(MinecraftServerAccess.server_slug, func.count(MinecraftServerAccess.id))
+            .where(MinecraftServerAccess.status == "approved")
+            .group_by(MinecraftServerAccess.server_slug)
+        )
+    ).all()
+    access_counts = {slug: cnt for slug, cnt in access_counts_rows}
+
     servers = await _build_servers_snapshot(session)
+    known_ids = {s["server_id"] for s in servers}
+
+    for slug, info in settings.NORTHGRID_SERVERS.items():
+        if slug not in known_ids:
+            is_modded = slug == "northgrid-modded"
+            servers.append({
+                "server_id": slug,
+                "name": info.get("name", slug),
+                "public_address": info.get("address", "mc.y-not-devs.com"),
+                "game_host": info.get("address", "mc.y-not-devs.com"),
+                "game_port": int(info.get("java_port", 25565)) if str(info.get("java_port", "")).isdigit() else 25565,
+                "http_port": 25565,
+                "api_url": "",
+                "version": "1.21.1 NeoForge" if is_modded else "Paper 26.3",
+                "status": "offline",
+                "online": False,
+                "players_online": 0,
+                "max_players": 50,
+                "tps": None,
+                "mspt": None,
+                "players": [],
+                "last_seen_at": None,
+            })
+
+    for s in servers:
+        sid = s["server_id"]
+        if sid == "northgrid-modded":
+            s["whitelist_count"] = legacy_active_wl_count + access_counts.get(sid, 0)
+        else:
+            s["whitelist_count"] = access_counts.get(sid, 0)
+
     if servers:
         primary = next((s for s in servers if s["online"]), servers[0])
         any_online = any(s["online"] for s in servers)
@@ -1090,8 +1132,8 @@ async def get_minecraft_admin_status(
         "max_players": max_players,
         "tps": tps,
         "mspt": mspt,
-        "whitelist_count": whitelist_count,
-        "active_whitelist_count": active_whitelist_count,
+        "whitelist_count": legacy_wl_count,
+        "active_whitelist_count": legacy_active_wl_count,
         "active_sessions_count": active_sessions_count,
         "server_version": server_version,
         "servers": servers,
@@ -1100,13 +1142,63 @@ async def get_minecraft_admin_status(
 
 @minecraft_admin_router.get("/whitelist")
 async def list_minecraft_whitelist(
+    server_id: Optional[str] = Query(None),
     query: Optional[str] = Query(None),
     limit: int = Query(50, ge=1, le=100),
     offset: int = Query(0, ge=0),
     session: AsyncSession = Depends(get_db_session),
     admin: User = Depends(get_current_admin),
 ):
-    """Lists whitelisted players with linked student profiles."""
+    """Lists whitelisted players isolated by server_id (or legacy MinecraftWhitelist when omitted/modded)."""
+    use_per_server = bool(server_id and server_id != "northgrid-modded")
+    if use_per_server:
+        stmt = (
+            select(MinecraftServerAccess, User)
+            .outerjoin(User, User.telegram_id == MinecraftServerAccess.user_id)
+            .where(
+                MinecraftServerAccess.server_slug == server_id,
+                MinecraftServerAccess.status == "approved",
+            )
+        )
+        if query:
+            pattern = f"%{query}%"
+            stmt = stmt.where(
+                or_(
+                    MinecraftServerAccess.mc_nickname.ilike(pattern),
+                    User.first_name.ilike(pattern),
+                    User.last_name.ilike(pattern),
+                    User.barcode.ilike(pattern),
+                    User.academic_group.ilike(pattern),
+                    User.username.ilike(pattern),
+                )
+            )
+        count_stmt = select(func.count()).select_from(stmt.subquery())
+        total = (await session.execute(count_stmt)).scalar_one()
+        stmt = stmt.order_by(MinecraftServerAccess.created_at.desc()).limit(limit).offset(offset)
+        results = (await session.execute(stmt)).all()
+        items = []
+        for acc, user in results:
+            items.append({
+                "id": acc.id,
+                "server_id": acc.server_slug,
+                "nickname": acc.mc_nickname,
+                "platform": acc.platform,
+                "is_active": acc.status == "approved",
+                "user_id": acc.user_id,
+                "created_at": acc.created_at,
+                "student_name": f"{user.first_name or ''} {user.last_name or ''}".strip() if user else None,
+                "barcode": user.barcode if user else None,
+                "academic_group": user.academic_group if user else None,
+                "username": user.username if user else None,
+            })
+        return {
+            "items": items,
+            "total": total,
+            "limit": limit,
+            "offset": offset,
+            "server_id": server_id,
+        }
+
     stmt = (
         select(MinecraftWhitelist, User)
         .outerjoin(User, User.telegram_id == MinecraftWhitelist.user_id)
@@ -1135,7 +1227,9 @@ async def list_minecraft_whitelist(
     for wl, user in results:
         items.append({
             "id": wl.id,
+            "server_id": server_id or "northgrid-modded",
             "nickname": wl.nickname,
+            "platform": "java",
             "is_active": wl.is_active,
             "user_id": wl.user_id,
             "created_at": wl.created_at,
@@ -1150,6 +1244,7 @@ async def list_minecraft_whitelist(
         "total": total,
         "limit": limit,
         "offset": offset,
+        "server_id": server_id or "northgrid-modded",
     }
 
 
@@ -1160,18 +1255,61 @@ async def add_minecraft_whitelist(
     admin: User = Depends(get_current_admin),
 ):
     clean_nick = payload.nickname.strip()
-    # Check duplicate
-    stmt = select(MinecraftWhitelist).where(func.lower(MinecraftWhitelist.nickname) == clean_nick.lower())
-    existing = (await session.execute(stmt)).scalar_one_or_none()
-    if existing:
-        raise HTTPException(status_code=409, detail=f"Ник '{clean_nick}' уже есть в вайтлисте")
-
     user_id = admin.telegram_id
     if payload.barcode:
         bc_stmt = select(User).where(or_(User.barcode == payload.barcode, User.student_barcode == payload.barcode))
         linked_user = (await session.execute(bc_stmt)).scalar_one_or_none()
         if linked_user:
             user_id = linked_user.telegram_id
+
+    if payload.server_id and payload.server_id != "northgrid-modded":
+        dup_stmt = select(MinecraftServerAccess).where(
+            MinecraftServerAccess.server_slug == payload.server_id,
+            func.lower(MinecraftServerAccess.mc_nickname) == clean_nick.lower(),
+            MinecraftServerAccess.status == "approved",
+        )
+        if (await session.execute(dup_stmt)).scalar_one_or_none():
+            raise HTTPException(status_code=409, detail=f"Ник '{clean_nick}' уже есть в вайтлисте {payload.server_id}")
+
+        existing_user_access = (
+            await session.execute(
+                select(MinecraftServerAccess).where(
+                    MinecraftServerAccess.user_id == user_id,
+                    MinecraftServerAccess.server_slug == payload.server_id,
+                )
+            )
+        ).scalar_one_or_none()
+
+        if existing_user_access:
+            existing_user_access.mc_nickname = clean_nick
+            existing_user_access.platform = payload.platform or "java"
+            existing_user_access.status = "approved"
+            existing_user_access.reviewed_by = admin.telegram_id
+            entry = existing_user_access
+        else:
+            entry = MinecraftServerAccess(
+                user_id=user_id,
+                server_slug=payload.server_id,
+                platform=payload.platform or "java",
+                mc_nickname=clean_nick,
+                status="approved",
+                reviewed_by=admin.telegram_id,
+            )
+            session.add(entry)
+        await session.commit()
+        await session.refresh(entry)
+        return {
+            "status": "ok",
+            "id": entry.id,
+            "nickname": entry.mc_nickname,
+            "server_id": entry.server_slug,
+        }
+
+    # Legacy / northgrid-modded
+    stmt = select(MinecraftWhitelist).where(func.lower(MinecraftWhitelist.nickname) == clean_nick.lower())
+    existing = (await session.execute(stmt)).scalar_one_or_none()
+    if existing:
+        raise HTTPException(status_code=409, detail=f"Ник '{clean_nick}' уже есть в вайтлисте")
 
     entry = MinecraftWhitelist(
         user_id=user_id,
@@ -1186,15 +1324,30 @@ async def add_minecraft_whitelist(
         "status": "ok",
         "id": entry.id,
         "nickname": entry.nickname,
+        "server_id": "northgrid-modded",
     }
 
 
 @minecraft_admin_router.delete("/whitelist/{entry_id}")
 async def remove_minecraft_whitelist(
     entry_id: int,
+    server_id: Optional[str] = Query(None),
     session: AsyncSession = Depends(get_db_session),
     admin: User = Depends(get_current_admin),
 ):
+    if server_id and server_id != "northgrid-modded":
+        stmt = select(MinecraftServerAccess).where(
+            MinecraftServerAccess.id == entry_id,
+            MinecraftServerAccess.server_slug == server_id,
+        )
+        acc = (await session.execute(stmt)).scalar_one_or_none()
+        if not acc:
+            raise HTTPException(status_code=404, detail="Запись вайтлиста не найдена")
+        nick = acc.mc_nickname
+        await session.delete(acc)
+        await session.commit()
+        return {"status": "deleted", "nickname": nick, "server_id": server_id}
+
     stmt = select(MinecraftWhitelist).where(MinecraftWhitelist.id == entry_id)
     entry = (await session.execute(stmt)).scalar_one_or_none()
     if not entry:
@@ -1275,6 +1428,7 @@ async def update_my_minecraft_nickname(
 
 class MinecraftAdminWhitelistToggleRequest(BaseModel):
     enabled: bool
+    server_id: Optional[str] = None
 
 
 class MinecraftAdminBanRequest(BaseModel):
@@ -1284,13 +1438,15 @@ class MinecraftAdminBanRequest(BaseModel):
 
 @minecraft_admin_router.get("/players")
 async def list_minecraft_players(
+    server_id: Optional[str] = Query(None),
     query: Optional[str] = Query(None),
     limit: int = Query(50, ge=1, le=100),
     offset: int = Query(0, ge=0),
     session: AsyncSession = Depends(get_db_session),
     admin: User = Depends(get_current_admin),
 ):
-    """Lists players with telegram_id, @username, mc_nickname, UUID, whitelist & ban state."""
+    """Lists players with telegram_id, @username, mc_nickname, UUID, whitelist (isolated by server_id) & ban state."""
+    use_per_server = bool(server_id and server_id != "northgrid-modded")
     stmt = (
         select(User, MinecraftWhitelist)
         .outerjoin(MinecraftWhitelist, MinecraftWhitelist.user_id == User.telegram_id)
@@ -1315,20 +1471,37 @@ async def list_minecraft_players(
     stmt = stmt.order_by(User.updated_at.desc()).limit(limit).offset(offset)
     rows = (await session.execute(stmt)).all()
 
+    per_server_access: dict[int, MinecraftServerAccess] = {}
+    if use_per_server and rows:
+        tg_ids = [u.telegram_id for u, _ in rows]
+        acc_rows = (
+            await session.execute(
+                select(MinecraftServerAccess).where(
+                    MinecraftServerAccess.server_slug == server_id,
+                    MinecraftServerAccess.user_id.in_(tg_ids),
+                )
+            )
+        ).scalars().all()
+        per_server_access = {a.user_id: a for a in acc_rows}
+
     server_online, primary_live, online_tg_ids, online_uuids = await get_live_server_state(session, _cache_get)
     items = []
     for u, wl in rows:
         banned = await is_ban_active(u, session)
         mc_uuid = generate_mc_uuid(u.telegram_id)
+        acc = per_server_access.get(u.telegram_id) if use_per_server else None
+        is_wl = (acc is not None and acc.status == "approved") if use_per_server else is_whitelist_active(u, wl)
+        nick = (acc.mc_nickname if acc else None) or u.minecraft_nickname or (wl.nickname if wl else None)
         items.append({
             "telegram_id": u.telegram_id,
             "username": u.username,
             "first_name": u.first_name,
             "last_name": u.last_name,
             "academic_group": u.academic_group,
-            "mc_nickname": u.minecraft_nickname or (wl.nickname if wl else None),
+            "mc_nickname": nick,
             "uuid": mc_uuid,
-            "is_whitelisted": is_whitelist_active(u, wl),
+            "server_id": server_id or "northgrid-modded",
+            "is_whitelisted": is_wl,
             "is_banned": banned,
             "ban_reason": u.ban_reason if banned else None,
             "banned_until": u.banned_until.isoformat() if (banned and u.banned_until) else None,
@@ -1340,6 +1513,7 @@ async def list_minecraft_players(
         "total": total,
         "limit": limit,
         "offset": offset,
+        "server_id": server_id or "northgrid-modded",
         "server_online": server_online,
         "server_tps": primary_live.get("tps") if primary_live else None,
     }
@@ -1352,10 +1526,48 @@ async def admin_toggle_player_whitelist(
     session: AsyncSession = Depends(get_db_session),
     admin: User = Depends(get_current_admin),
 ):
+    if payload.server_id and payload.server_id != "northgrid-modded":
+        user = (await session.execute(select(User).where(User.telegram_id == telegram_id))).scalar_one_or_none()
+        if not user:
+            raise HTTPException(status_code=404, detail="Пользователь не найден")
+
+        acc = (
+            await session.execute(
+                select(MinecraftServerAccess).where(
+                    MinecraftServerAccess.user_id == telegram_id,
+                    MinecraftServerAccess.server_slug == payload.server_id,
+                )
+            )
+        ).scalar_one_or_none()
+
+        new_status = "approved" if payload.enabled else "rejected"
+        if acc:
+            acc.status = new_status
+            acc.reviewed_by = admin.telegram_id
+        else:
+            nick = (user.minecraft_nickname or user.username or f"Player_{telegram_id}")[:32]
+            acc = MinecraftServerAccess(
+                user_id=telegram_id,
+                server_slug=payload.server_id,
+                platform="java",
+                mc_nickname=nick,
+                status=new_status,
+                reviewed_by=admin.telegram_id,
+            )
+            session.add(acc)
+        await session.commit()
+        return {
+            "status": "ok",
+            "telegram_id": telegram_id,
+            "server_id": payload.server_id,
+            "is_whitelisted": payload.enabled,
+        }
+
     user, sync_msg = await set_whitelist_status(session, telegram_id, payload.enabled)
     return {
         "status": "ok",
         "telegram_id": user.telegram_id,
+        "server_id": "northgrid-modded",
         "is_whitelisted": user.is_whitelisted,
         "mod_sync": sync_msg,
     }
