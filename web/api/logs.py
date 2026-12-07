@@ -7,6 +7,7 @@ from sqlalchemy import text, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from common.config import settings
+from common.models.audit import AuditLog
 from common.models.ticket import HelpdeskTicket
 from common.models.tournament import TournamentBooking
 from common.models.user import User
@@ -92,6 +93,20 @@ async def get_audit_logs(
     admin: User = Depends(get_current_admin),
 ) -> dict[str, Any]:
     events = []
+
+    audit_rows = (
+        await session.execute(
+            select(AuditLog).order_by(AuditLog.created_at.desc(), AuditLog.id.desc()).limit(30)
+        )
+    ).scalars().all()
+    for a in audit_rows:
+        events.append({
+            "source": f"Audit:{a.category}",
+            "level": "INFO",
+            "event": a.summary,
+            "actor": a.actor_name or (f"ID {a.actor_tg_id}" if a.actor_tg_id else "System"),
+            "timestamp": a.created_at,
+        })
 
     # Recent tickets
     tickets = (

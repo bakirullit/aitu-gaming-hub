@@ -12,6 +12,7 @@ from common.models.tournament import DisciplineAdmin, TournamentBooking
 from common.models.discipline import Discipline, DisciplineTier
 from common.models.chat import TelegramChat
 from common.models.pending_staff import PendingStaffMember
+from common.models.audit import AuditLog
 
 __all__ = [
     "User",
@@ -28,6 +29,7 @@ __all__ = [
     "DisciplineTier",
     "TelegramChat",
     "PendingStaffMember",
+    "AuditLog",
 ]
 
 

@@ -223,9 +223,21 @@ async def set_mc_nickname(
     if dup_acc:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=f"Никнейм '{clean_nick}' уже занят")
 
+    old_nick = user.minecraft_nickname
     if not user.mc_uuid:
-        user.mc_uuid = offline_player_uuid(user.minecraft_nickname or clean_nick)
+        user.mc_uuid = offline_player_uuid(old_nick or clean_nick)
     user.minecraft_nickname = clean_nick
+
+    from services.audit_service import log_audit_event
+
+    await log_audit_event(
+        session=session,
+        category="nickname",
+        summary=f"✏️ Смена ника: {old_nick or '—'} → {clean_nick} (#{telegram_id}, UUID: {user.mc_uuid})",
+        actor_tg_id=telegram_id,
+        actor_name=user.full_name or (f"@{user.username}" if user.username else str(telegram_id)),
+        mc_nickname=clean_nick,
+    )
 
     acc_rows = (
         await session.execute(select(MinecraftServerAccess).where(MinecraftServerAccess.user_id == telegram_id))
