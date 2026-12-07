@@ -160,6 +160,29 @@ async def test_v1_mc_verify_java_2fa_and_bedrock_bypass():
         )
         assert r_java_2.json() == {"allow": True, "code": "OK"}
 
+        async with session_factory() as session:
+            u_dup = User(telegram_id=50003, username="dup_user", first_name="Dup", role="guest", is_verified=False)
+            session.add(u_dup)
+            await session.flush()
+            session.add(
+                MinecraftServerAccess(
+                    user_id=50003,
+                    server_slug="northgrid-vanilla",
+                    platform="java",
+                    mc_nickname="JavaHero",
+                    status="rejected",
+                )
+            )
+            await session.commit()
+
+        r_dup = await client.post(
+            "/api/v1/mc/verify",
+            headers=headers,
+            json={"server_slug": "northgrid-vanilla", "nickname": "JavaHero", "uuid": "u1", "ip": "1.2.3.4", "is_bedrock": False},
+        )
+        assert r_dup.status_code == 200
+        assert r_dup.json() == {"allow": True, "code": "OK"}
+
     app.dependency_overrides.clear()
     await engine.dispose()
 
