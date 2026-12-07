@@ -1639,11 +1639,15 @@ async def verify_v1_mc_login(
     if not expected or not secrets.compare_digest(x_internal_token.strip(), expected):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Invalid internal token")
 
-    stmt = select(MinecraftServerAccess).where(
-        MinecraftServerAccess.server_slug == payload.server_slug.strip(),
-        func.lower(MinecraftServerAccess.mc_nickname) == payload.nickname.strip().lower(),
+    stmt = (
+        select(MinecraftServerAccess)
+        .where(
+            MinecraftServerAccess.server_slug == payload.server_slug.strip(),
+            func.lower(MinecraftServerAccess.mc_nickname) == payload.nickname.strip().lower(),
+        )
+        .order_by((MinecraftServerAccess.status == "approved").desc(), MinecraftServerAccess.id.desc())
     )
-    access = (await session.execute(stmt)).scalar_one_or_none()
+    access = (await session.execute(stmt)).scalars().first()
     if not access or access.status != "approved":
         return McV1VerifyResponse(allow=False, code="NOT_APPROVED")
 
