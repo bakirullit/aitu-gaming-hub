@@ -82,6 +82,16 @@ def setup_onboarding_router(core: CoreContext) -> Router:
 
     @router.callback_query(F.data.in_(["auth:start_reg", "auth:start"]))
     async def cb_start_registration(callback: CallbackQuery, state: FSMContext) -> None:
+        from services.platform_settings_service import get_platform_settings
+
+        platform_cfg = await get_platform_settings(core.redis)
+        if platform_cfg.get("maintenance_mode"):
+            await callback.answer("🛠 Бот находится на техническом обслуживании.", show_alert=True)
+            return
+        if not platform_cfg.get("registration_open", True):
+            await callback.answer("⚠️ Регистрация временно закрыта администратором.", show_alert=True)
+            return
+
         user_id = callback.from_user.id
         chat_id = callback.message.chat.id
         await state.clear()
@@ -358,7 +368,10 @@ def setup_onboarding_router(core: CoreContext) -> Router:
         # =====================================================================
         # Если верификация почты отключена: сразу регистрируем студента!
         # =====================================================================
-        if BYPASS_EMAIL_VERIFICATION:
+        from services.platform_settings_service import get_platform_settings
+
+        platform_cfg = await get_platform_settings(core.redis)
+        if BYPASS_EMAIL_VERIFICATION or bool(platform_cfg.get("otp_bypass_enabled", False)):
             phone = data.get("phone", "")
             gmail = data.get("gmail") or f"{barcode}@astanait.edu.kz"
 

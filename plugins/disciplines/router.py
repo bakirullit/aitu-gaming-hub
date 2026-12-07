@@ -22,10 +22,17 @@ def setup_disciplines_routes(core: CoreContext) -> Router:
 
     # Register screen renderer for deterministic Back navigation in Anchor Navigator
     async def render_disciplines_catalog(user_id: int, chat_id: int, payload: dict) -> any:
+        from services.platform_settings_service import get_platform_settings
+
         page = payload.get("page", 1)
+        platform_cfg = await get_platform_settings(core.redis)
         async with core.db_session_factory() as session:
             disciplines = await DisciplineService.get_all(session=session, active_only=True)
-            return get_disciplines_catalog_screen(disciplines=disciplines, page=page)
+            return get_disciplines_catalog_screen(
+                disciplines=disciplines,
+                page=page,
+                discord_url=platform_cfg.get("discord_url"),
+            )
 
     core.navigator.register_screen_renderer("disciplines:catalog", render_disciplines_catalog)  # type: ignore
 
@@ -35,8 +42,15 @@ def setup_disciplines_routes(core: CoreContext) -> Router:
         user_id = callback.from_user.id
         chat_id = callback.message.chat.id
 
+        from services.platform_settings_service import get_platform_settings
+
+        platform_cfg = await get_platform_settings(core.redis)
         disciplines = await DisciplineService.get_all(session=session, active_only=True)
-        screen = get_disciplines_catalog_screen(disciplines=disciplines, page=1)
+        screen = get_disciplines_catalog_screen(
+            disciplines=disciplines,
+            page=1,
+            discord_url=platform_cfg.get("discord_url"),
+        )
 
         await core.navigator.render(
             user_id=user_id,
@@ -59,8 +73,15 @@ def setup_disciplines_routes(core: CoreContext) -> Router:
         user_id = callback.from_user.id
         chat_id = callback.message.chat.id
 
+        from services.platform_settings_service import get_platform_settings
+
+        platform_cfg = await get_platform_settings(core.redis)
         disciplines = await DisciplineService.get_all(session=session, active_only=True)
-        screen = get_disciplines_catalog_screen(disciplines=disciplines, page=page)
+        screen = get_disciplines_catalog_screen(
+            disciplines=disciplines,
+            page=page,
+            discord_url=platform_cfg.get("discord_url"),
+        )
 
         await core.navigator.render(
             user_id=user_id,

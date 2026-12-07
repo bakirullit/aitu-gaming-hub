@@ -12,6 +12,7 @@ def get_disciplines_catalog_screen(
     disciplines: list[Discipline],
     page: int = 1,
     page_size: int = PAGE_SIZE,
+    discord_url: str | None = None,
 ) -> Screen:
     """Dynamic paginated disciplines catalog with native non-shifting inline controls."""
     total_items = len(disciplines)
@@ -31,13 +32,14 @@ def get_disciplines_catalog_screen(
 
     keyboard_rows: list[list[InlineKeyboardButton]] = []
 
-    # 1. Pinned top button: Discord community link
-    keyboard_rows.append([
-        InlineKeyboardButton(
-            text=get_text("disciplines.catalog.buttons.discord"),
-            url=DISCORD_INVITE_URL,
-        )
-    ])
+    effective_discord_url = (discord_url or DISCORD_INVITE_URL).strip()
+    if effective_discord_url:
+        keyboard_rows.append([
+            InlineKeyboardButton(
+                text=get_text("disciplines.catalog.buttons.discord"),
+                url=effective_discord_url,
+            )
+        ])
 
     # 2. Middle grid: 2 columns of dynamic discipline buttons
     current_row: list[InlineKeyboardButton] = []
