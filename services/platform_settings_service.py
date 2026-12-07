@@ -49,3 +49,4 @@ async def save_platform_settings(updates: dict[str, Any], redis: Any = None) -> 
         except Exception as exc:
             logger.warning("Could not save settings to Redis: %s", exc)
     return current
+
