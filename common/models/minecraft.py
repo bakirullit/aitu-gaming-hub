@@ -1,7 +1,17 @@
+import hashlib
+import uuid
 from datetime import datetime
 from sqlalchemy import BigInteger, DateTime, ForeignKey, Integer, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 from common.database.base import Base, TimestampMixin
+
+
+def offline_player_uuid(nickname: str) -> str:
+    raw = hashlib.md5(f"OfflinePlayer:{nickname}".encode("utf-8")).digest()
+    b = bytearray(raw)
+    b[6] = (b[6] & 0x0F) | 0x30
+    b[8] = (b[8] & 0x3F) | 0x80
+    return str(uuid.UUID(bytes=bytes(b)))
 
 
 def format_mc_nickname_for_platform(nickname: str, platform: str) -> str:

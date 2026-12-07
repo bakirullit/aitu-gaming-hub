@@ -31,26 +31,15 @@ def get_minecraft_home_screen(
         addr=addr,
     )
 
-    second_row = []
-    if ENABLE_MINECRAFT_FRIENDS:
-        second_row.append(
-            InlineKeyboardButton(text=get_text("minecraft.home.buttons.friends"), callback_data="cb_mc_friends")
-        )
-    second_row.append(
-        InlineKeyboardButton(text=get_text("minecraft.home.buttons.channel"), callback_data="cb_mc_channel")
-    )
-
     buttons = [
         [
-            InlineKeyboardButton(text=get_text("minecraft.home.buttons.servers"), callback_data="cb_mc_servers"),
-            InlineKeyboardButton(text=get_text("minecraft.home.buttons.profile"), callback_data="cb_mc_profile"),
+            InlineKeyboardButton(text="🌲 Vanilla+ (Paper 26.1)", callback_data="mc:srv:northgrid-vanilla"),
         ],
         [
-            InlineKeyboardButton(text="📝 Заявка на сервер (NorthGrid)", callback_data="mc:apply_servers"),
+            InlineKeyboardButton(text="⚙️ Modded (Ascension of Ages)", callback_data="mc:srv:northgrid-modded"),
         ],
-        second_row,
         [
-            InlineKeyboardButton(text=get_text("minecraft.home.buttons.back_disciplines"), callback_data="nav:disciplines"),
+            InlineKeyboardButton(text="👤 Профиль", callback_data="cb_mc_profile"),
         ],
     ]
 
@@ -103,33 +92,28 @@ def get_minecraft_profile_screen(
     telegram_id: int,
     has_active_session: bool,
     can_manage_whitelist: bool = True,
+    full_name: str | None = None,
+    phone_number: str | None = None,
 ) -> Screen:
     """Submodule B: 👤 Профиль игрока screen."""
     nick_display = f"<code>{nickname}</code>" if nickname else "<i>Не установлен</i>"
+    fio_display = full_name or "<i>Не указано</i>"
+    phone_display = f"<code>{phone_number}</code>" if phone_number else "<i>Не указан</i>"
 
-    if username:
-        tg_display = f"@{username} (ID: <code>{telegram_id}</code>)"
-    else:
-        tg_display = f"ID: <code>{telegram_id}</code>"
-
-    if has_active_session:
-        mod_status = get_text("minecraft.profile.mod_active", default="🟢 Активная сессия")
-    else:
-        mod_status = get_text("minecraft.profile.mod_inactive", default="⚪ Не активен")
-
-    text = get_text(
-        "minecraft.profile.text",
-        nick_display=nick_display,
-        tg_display=tg_display,
-        mod_status=mod_status,
+    text = (
+        "👤 <b>Профиль игрока Minecraft</b>\n\n"
+        f"• <b>ФИО:</b> {fio_display}\n"
+        f"• <b>Телефон:</b> {phone_display}\n"
+        f"• <b>Minecraft Никнейм:</b> {nick_display}\n\n"
+        "<i>Вы можете сменить игровой никнейм без потери прогресса и статуса вайтлиста:</i>"
     )
 
     buttons = [
         [
-            InlineKeyboardButton(text=get_text("minecraft.profile.buttons.change_nick"), callback_data="mc:change_nick"),
+            InlineKeyboardButton(text="✏️ Сменить никнейм", callback_data="mc:change_nick"),
         ],
         [
-            InlineKeyboardButton(text=get_text("minecraft.profile.buttons.back"), callback_data="nav:minecraft"),
+            InlineKeyboardButton(text="⬅ Назад", callback_data="nav:minecraft"),
         ],
     ]
 
@@ -388,12 +372,37 @@ def get_rules_screen() -> Screen:
 
 def _server_status_badge(status: str | None) -> str:
     mapping = {
-        "approved": "✅ Одобрен",
-        "pending": "⏳ На рассмотрении",
-        "rejected": "❌ Отклонён",
+        "approved": "✅ В вайтлисте",
+        "pending": "⏳ Ожидает одобрения",
+        "rejected": "❌ Отклонено",
         "banned": "🚫 Заблокирован",
     }
     return mapping.get(status or "", "⚪ Не подана")
+
+
+def get_minecraft_server_card_screen(server_slug: str, status: str | None) -> Screen:
+    if server_slug == "northgrid-vanilla":
+        title = "🌲 Vanilla+ (Paper 26.1)"
+        ip = "mc.y-not-devs.com"
+        version = "Paper 26.1 (Java + Bedrock)"
+    else:
+        title = "⚙️ Modded (Ascension of Ages)"
+        ip = "mod.mc.y-not-devs.com:32849"
+        version = "NeoForge 1.21.1"
+
+    badge = _server_status_badge(status)
+    text = (
+        f"<b>{title}</b>\n\n"
+        f"• <b>IP:</b> <code>{ip}</code>\n"
+        f"• <b>Версия:</b> <code>{version}</code>\n"
+        f"• <b>Статус доступа:</b> {badge}"
+    )
+    kb = InlineKeyboardMarkup(
+        inline_keyboard=[
+            [InlineKeyboardButton(text="⬅ Назад", callback_data="nav:minecraft")],
+        ]
+    )
+    return Screen(text=text, reply_markup=kb)
 
 
 def get_minecraft_servers_apply_screen(access_map: dict[str, str]) -> Screen:

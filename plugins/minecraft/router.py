@@ -6,7 +6,7 @@ from aiogram import F, Router
 from aiogram.filters import Command
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
-from aiogram.types import CallbackQuery, Message
+from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, KeyboardButton, Message, ReplyKeyboardMarkup, ReplyKeyboardRemove
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -47,6 +47,12 @@ class MinecraftProfileSG(StatesGroup):
     waiting_for_friend_tag = State()
     waiting_for_server_platform = State()
     waiting_for_server_nick = State()
+
+
+class MinecraftRegSG(StatesGroup):
+    full_name = State()
+    phone = State()
+    mc_nickname = State()
 
 
 # Aliases for backward compatibility and specification conformance
@@ -97,19 +103,35 @@ def setup_minecraft_routes(core: CoreContext) -> Router:
         user_id = callback.from_user.id
         chat_id = callback.message.chat.id
 
+        from common.models.minecraft import MinecraftServerAccess
+
         user, linked_nick = await _get_user_and_nick(user_id, session)
-        if not user:
-            await callback.answer(
-                "⚠️ Сначала запустите бота через /start в главном меню!",
-                show_alert=True,
-            )
-            return
-        if user.is_banned:
+        if user and user.is_banned:
             reason = f"\nПричина: {user.ban_reason}" if user.ban_reason else ""
             await callback.answer(
                 f"⛔ Ваш доступ к Minecraft заблокирован.{reason}",
                 show_alert=True,
             )
+            return
+
+        has_access = False
+        if user:
+            acc = (
+                await session.execute(
+                    select(MinecraftServerAccess.id).where(MinecraftServerAccess.user_id == user_id)
+                )
+            ).first()
+            has_access = acc is not None
+
+        if not user or not has_access or not linked_nick:
+            await state.set_state(MinecraftRegSG.full_name)
+            await callback.message.answer(
+                "🎮 <b>Регистрация в NorthGrid Minecraft</b>\n\n"
+                "Шаг 1/3: Введите ваше <b>ФИО</b> (минимум 2 слова):",
+                parse_mode="HTML",
+                reply_markup=ReplyKeyboardRemove(),
+            )
+            await callback.answer()
             return
 
         screen = get_minecraft_home_screen(
@@ -133,15 +155,31 @@ def setup_minecraft_routes(core: CoreContext) -> Router:
         user_id = message.from_user.id
         chat_id = message.chat.id
 
+        from common.models.minecraft import MinecraftServerAccess
+
         user, linked_nick = await _get_user_and_nick(user_id, session)
-        if not user:
-            await message.answer(
-                "⚠️ Для доступа к Minecraft сначала запустите бота через /start."
-            )
-            return
-        if user.is_banned:
+        if user and user.is_banned:
             reason = f" Причина: {user.ban_reason}" if user.ban_reason else ""
             await message.answer(f"⛔ Ваш доступ к Minecraft заблокирован.{reason}")
+            return
+
+        has_access = False
+        if user:
+            acc = (
+                await session.execute(
+                    select(MinecraftServerAccess.id).where(MinecraftServerAccess.user_id == user_id)
+                )
+            ).first()
+            has_access = acc is not None
+
+        if not user or not has_access or not linked_nick:
+            await state.set_state(MinecraftRegSG.full_name)
+            await message.answer(
+                "🎮 <b>Регистрация в NorthGrid Minecraft</b>\n\n"
+                "Шаг 1/3: Введите ваше <b>ФИО</b> (минимум 2 слова):",
+                parse_mode="HTML",
+                reply_markup=ReplyKeyboardRemove(),
+            )
             return
 
         screen = get_minecraft_home_screen(
@@ -157,6 +195,218 @@ def setup_minecraft_routes(core: CoreContext) -> Router:
             screen_id="minecraft:home",
             push_to_history=True,
         )
+
+    @router.message(MinecraftRegSG.full_name)
+    async def mc_reg_full_name(message: Message, state: FSMContext) -> None:
+        full_name = (message.text or "").strip()
+        if len(full_name.split()) < 2:
+            await message.answer("❌ Введите минимум 2 слова (Имя и Фамилия):")
+            return
+
+        await state.update_data(full_name=full_name[:255])
+        await state.set_state(MinecraftRegSG.phone)
+        kb = ReplyKeyboardMarkup(
+            keyboard=[[KeyboardButton(text="📱 Поделиться номером", request_contact=True)]],
+            resize_keyboard=True,
+            one_time_keyboard=True,
+        )
+        await message.answer(
+            "Шаг 2/3: Нажмите кнопку <b>«📱 Поделиться номером»</b> для автоматического вайтлиста или введите номер телефона текстом:",
+            parse_mode="HTML",
+            reply_markup=kb,
+        )
+
+    @router.message(MinecraftRegSG.phone)
+    async def mc_reg_phone(message: Message, state: FSMContext) -> None:
+        is_phone_shared = False
+        if message.contact is not None:
+            phone = (message.contact.phone_number or "").strip()
+            if message.contact.user_id == message.from_user.id:
+                is_phone_shared = True
+        else:
+            phone = (message.text or "").strip()
+
+        if len(phone) < 6:
+            await message.answer("❌ Введите корректный номер телефона или нажмите «📱 Поделиться номером»:")
+            return
+
+        await state.update_data(phone=phone[:32], is_phone_shared=is_phone_shared)
+        await state.set_state(MinecraftRegSG.mc_nickname)
+        await message.answer(
+            "Шаг 3/3: Введите ваш <b>Minecraft никнейм</b> (3–16 символов: латиница, цифры и _):",
+            parse_mode="HTML",
+            reply_markup=ReplyKeyboardRemove(),
+        )
+
+    @router.message(MinecraftRegSG.mc_nickname)
+    async def mc_reg_nickname(message: Message, state: FSMContext, session: AsyncSession) -> None:
+        from common.models.minecraft import MinecraftServerAccess, offline_player_uuid
+
+        raw_nick = (message.text or "").strip()
+        if not re.fullmatch(r"^[a-zA-Z0-9_]{3,16}$", raw_nick):
+            await message.answer("❌ Неверный формат ника. Используйте 3–16 символов: латиница, цифры и _.")
+            return
+
+        user_id = message.from_user.id
+        dup_user = (
+            await session.execute(
+                select(User.telegram_id).where(
+                    func.lower(User.minecraft_nickname) == raw_nick.lower(),
+                    User.telegram_id != user_id,
+                )
+            )
+        ).scalar_one_or_none()
+        dup_acc = (
+            await session.execute(
+                select(MinecraftServerAccess.user_id).where(
+                    func.lower(MinecraftServerAccess.mc_nickname) == raw_nick.lower(),
+                    MinecraftServerAccess.user_id != user_id,
+                )
+            )
+        ).scalars().first()
+        if dup_user is not None or dup_acc is not None:
+            await message.answer(f"❌ Никнейм <code>{raw_nick}</code> уже занят другим игроком. Введите другой:", parse_mode="HTML")
+            return
+
+        data = await state.get_data()
+        full_name = data.get("full_name", "")
+        phone = data.get("phone", "")
+        is_phone_shared = bool(data.get("is_phone_shared", False))
+
+        parts = full_name.split(maxsplit=1)
+        first_name = parts[0] if parts else ""
+        last_name = parts[1] if len(parts) > 1 else ""
+
+        user = (await session.execute(select(User).where(User.telegram_id == user_id))).scalar_one_or_none()
+        if user:
+            user.full_name = full_name
+            user.first_name = first_name or user.first_name
+            user.last_name = last_name or user.last_name
+            user.phone_number = phone
+            user.minecraft_nickname = raw_nick
+            user.is_phone_shared = is_phone_shared
+            if not user.mc_uuid:
+                user.mc_uuid = offline_player_uuid(raw_nick)
+            if is_phone_shared:
+                user.is_whitelisted = True
+        else:
+            user = User(
+                telegram_id=user_id,
+                username=message.from_user.username,
+                full_name=full_name,
+                first_name=first_name,
+                last_name=last_name,
+                phone_number=phone,
+                minecraft_nickname=raw_nick,
+                mc_uuid=offline_player_uuid(raw_nick),
+                is_phone_shared=is_phone_shared,
+                is_whitelisted=is_phone_shared,
+                role="guest",
+                is_verified=False,
+            )
+            session.add(user)
+            await session.flush()
+
+        target_status = "approved" if is_phone_shared else "pending"
+        for slug in ("northgrid-vanilla", "northgrid-modded"):
+            acc = (
+                await session.execute(
+                    select(MinecraftServerAccess).where(
+                        MinecraftServerAccess.user_id == user_id,
+                        MinecraftServerAccess.server_slug == slug,
+                    )
+                )
+            ).scalar_one_or_none()
+            if acc:
+                acc.mc_nickname = raw_nick
+                acc.status = target_status
+            else:
+                session.add(
+                    MinecraftServerAccess(
+                        user_id=user_id,
+                        server_slug=slug,
+                        platform="java",
+                        mc_nickname=raw_nick,
+                        status=target_status,
+                    )
+                )
+
+        await session.commit()
+        await state.clear()
+
+        if is_phone_shared:
+            await message.answer(
+                "✅ <b>Вы автоматически добавлены в вайтлист обоих серверов NorthGrid!</b>",
+                parse_mode="HTML",
+            )
+        else:
+            await message.answer(
+                "⏳ <b>Заявка отправлена, ожидайте подтверждения администратора.</b>",
+                parse_mode="HTML",
+            )
+            admin_chat_id = settings.ADMIN_CHAT_ID or settings.HELPDESK_ADMIN_CHAT_ID or settings.STAFF_MAIN_CHAT_ID
+            if admin_chat_id and core.bot:
+                admin_kb = InlineKeyboardMarkup(
+                    inline_keyboard=[
+                        [
+                            InlineKeyboardButton(text="✅ Одобрить", callback_data=f"mc_wl:approve_user:{user_id}"),
+                            InlineKeyboardButton(text="❌ Отклонить", callback_data=f"mc_wl:reject_user:{user_id}"),
+                        ]
+                    ]
+                )
+                try:
+                    await core.bot.send_message(
+                        chat_id=admin_chat_id,
+                        text=(
+                            f"📥 <b>Новая заявка в вайтлист NorthGrid</b>\n\n"
+                            f"• ФИО: <b>{full_name}</b>\n"
+                            f"• Телефон: <code>{phone}</code> (введён вручную)\n"
+                            f"• Никнейм: <code>{raw_nick}</code>\n"
+                            f"• Telegram: @{message.from_user.username or '—'} (<code>{user_id}</code>)"
+                        ),
+                        parse_mode="HTML",
+                        reply_markup=admin_kb,
+                    )
+                except Exception as exc:
+                    logger.warning(f"Failed to send registration card to admin chat: {exc}")
+
+        screen = get_minecraft_home_screen(
+            linked_nick=raw_nick,
+            online=settings.MINECRAFT_DEFAULT_ONLINE,
+            max_players=settings.MINECRAFT_MAX_PLAYERS,
+            server_ip=settings.MINECRAFT_SERVER_IP,
+        )
+        await core.navigator.render(
+            user_id=user_id,
+            chat_id=message.chat.id,
+            screen=screen,
+            screen_id="minecraft:home",
+            push_to_history=True,
+        )
+
+    @router.callback_query(F.data.startswith("mc:srv:"))
+    async def cb_mc_server_card(callback: CallbackQuery, session: AsyncSession) -> None:
+        server_slug = callback.data.split(":", 2)[2]
+        from common.models.minecraft import MinecraftServerAccess
+        from plugins.minecraft.screens import get_minecraft_server_card_screen
+
+        acc = (
+            await session.execute(
+                select(MinecraftServerAccess).where(
+                    MinecraftServerAccess.user_id == callback.from_user.id,
+                    MinecraftServerAccess.server_slug == server_slug,
+                )
+            )
+        ).scalar_one_or_none()
+        screen = get_minecraft_server_card_screen(server_slug, acc.status if acc else None)
+        await core.navigator.render(
+            user_id=callback.from_user.id,
+            chat_id=callback.message.chat.id,
+            screen=screen,
+            screen_id=f"minecraft:srv:{server_slug}",
+            push_to_history=True,
+        )
+        await callback.answer()
 
     # --------------------------------------------------------------------------
     # 2. Submodule A: 🌐 Сервера (cb_mc_servers)
@@ -238,6 +488,8 @@ def setup_minecraft_routes(core: CoreContext) -> Router:
             telegram_id=user_id,
             has_active_session=has_active_session,
             can_manage_whitelist=can_manage_whitelist,
+            full_name=user.full_name if user else None,
+            phone_number=user.phone_number if user else None,
         )
         await core.navigator.render(
             user_id=user_id,
@@ -1064,24 +1316,61 @@ def setup_minecraft_routes(core: CoreContext) -> Router:
 
     @router.callback_query(F.data.startswith("mc_wl:"))
     async def cb_mc_server_wl_decision(callback: CallbackQuery, session: AsyncSession) -> None:
-        _, action, access_id_str = callback.data.split(":", 2)
-        if not access_id_str.isdigit() or action not in {"approve", "reject"}:
+        _, action, target_id_str = callback.data.split(":", 2)
+        if not target_id_str.isdigit() or action not in {"approve", "reject", "approve_user", "reject_user"}:
             await callback.answer("Некорректный запрос.", show_alert=True)
             return
 
         from common.models.minecraft import MinecraftServerAccess
 
-        access = (
-            await session.execute(select(MinecraftServerAccess).where(MinecraftServerAccess.id == int(access_id_str)))
-        ).scalar_one_or_none()
-        if not access:
-            await callback.answer("Заявка не найдена.", show_alert=True)
-            return
+        new_status = "approved" if action.startswith("approve") else "rejected"
+        target_id = int(target_id_str)
 
-        new_status = "approved" if action == "approve" else "rejected"
-        access.status = new_status
-        access.reviewed_by = callback.from_user.id
-        await session.commit()
+        if action.endswith("_user"):
+            rows = (
+                await session.execute(
+                    select(MinecraftServerAccess).where(MinecraftServerAccess.user_id == target_id)
+                )
+            ).scalars().all()
+            if not rows:
+                await callback.answer("Заявка не найдена.", show_alert=True)
+                return
+            for r in rows:
+                r.status = new_status
+                r.reviewed_by = callback.from_user.id
+            user = (await session.execute(select(User).where(User.telegram_id == target_id))).scalar_one_or_none()
+            if user and new_status == "approved":
+                user.is_whitelisted = True
+            await session.commit()
+            notify_user_id = target_id
+            notify_text = (
+                "🎉 <b>Ваша заявка в вайтлист NorthGrid одобрена!</b>"
+                if new_status == "approved"
+                else "❌ Ваша заявка в вайтлист NorthGrid отклонена администратором."
+            )
+        else:
+            access = (
+                await session.execute(select(MinecraftServerAccess).where(MinecraftServerAccess.id == target_id))
+            ).scalar_one_or_none()
+            if not access:
+                await callback.answer("Заявка не найдена.", show_alert=True)
+                return
+            access.status = new_status
+            access.reviewed_by = callback.from_user.id
+            await session.commit()
+            notify_user_id = access.user_id
+            srv = settings.NORTHGRID_SERVERS.get(access.server_slug, {"name": access.server_slug, "address": "mc.y-not-devs.com", "java_port": "25565", "bedrock_port": "19132"})
+            if new_status == "approved":
+                port = srv["bedrock_port"] if access.platform == "bedrock" else srv["java_port"]
+                notify_text = (
+                    f"🎉 <b>Заявка одобрена!</b>\n\n"
+                    f"Сервер: <b>{srv['name']}</b>\n"
+                    f"Никнейм: <code>{access.mc_nickname}</code>\n"
+                    f"Адрес: <code>{srv['address']}</code>\n"
+                    f"Порт: <code>{port}</code>"
+                )
+            else:
+                notify_text = f"❌ Ваша заявка на сервер <b>{srv['name']}</b> отклонена администратором."
 
         if callback.message:
             badge = "✅ Одобрено" if new_status == "approved" else "❌ Отклонено"
@@ -1091,22 +1380,10 @@ def setup_minecraft_routes(core: CoreContext) -> Router:
             )
 
         if core.bot:
-            srv = settings.NORTHGRID_SERVERS.get(access.server_slug, {"name": access.server_slug, "address": "mc.y-not-devs.com", "java_port": "25565", "bedrock_port": "19132"})
-            if new_status == "approved":
-                port = srv["bedrock_port"] if access.platform == "bedrock" else srv["java_port"]
-                msg_text = (
-                    f"🎉 <b>Заявка одобрена!</b>\n\n"
-                    f"Сервер: <b>{srv['name']}</b>\n"
-                    f"Никнейм: <code>{access.mc_nickname}</code>\n"
-                    f"Адрес: <code>{srv['address']}</code>\n"
-                    f"Порт: <code>{port}</code>"
-                )
-            else:
-                msg_text = f"❌ Ваша заявка на сервер <b>{srv['name']}</b> отклонена администратором."
             try:
-                await core.bot.send_message(chat_id=access.user_id, text=msg_text, parse_mode="HTML")
+                await core.bot.send_message(chat_id=notify_user_id, text=notify_text, parse_mode="HTML")
             except Exception as exc:
-                logger.warning(f"Failed to notify player {access.user_id}: {exc}")
+                logger.warning(f"Failed to notify player {notify_user_id}: {exc}")
 
         await callback.answer(f"Статус: {new_status}")
 

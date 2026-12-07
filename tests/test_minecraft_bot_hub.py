@@ -38,7 +38,7 @@ async def in_memory_db():
 
 
 def test_minecraft_home_screen_navigation():
-    """Verify Minecraft home screen has the exact requested 5 inline buttons."""
+    """Verify Minecraft home screen has the exact requested 3 inline buttons."""
     screen = get_minecraft_home_screen(linked_nick="Steve", online=15, max_players=50)
     assert "Steve" in screen.text
     assert "15 / 50" in screen.text
@@ -48,11 +48,14 @@ def test_minecraft_home_screen_navigation():
     buttons = [b for row in kb.inline_keyboard for b in row]
 
     callbacks = [b.callback_data for b in buttons if b.callback_data]
-    assert "cb_mc_servers" in callbacks
-    assert "cb_mc_profile" in callbacks
-    assert "cb_mc_friends" not in callbacks
-    assert "cb_mc_channel" in callbacks
-    assert "nav:disciplines" in callbacks
+    assert callbacks == [
+        "mc:srv:northgrid-vanilla",
+        "mc:srv:northgrid-modded",
+        "cb_mc_profile",
+    ]
+    assert "🌲 Vanilla+ (Paper 26.1)" in buttons[0].text
+    assert "⚙️ Modded (Ascension of Ages)" in buttons[1].text
+    assert "👤 Профиль" in buttons[2].text
 
 
 def test_minecraft_servers_screen():
@@ -87,7 +90,7 @@ def test_minecraft_servers_screen():
 
 
 def test_minecraft_profile_screen():
-    """Verify player profile card displays link status, nickname, tg id, and actions."""
+    """Verify player profile card displays FIO, phone, nickname, and change_nick action."""
     unlinked_screen = get_minecraft_profile_screen(
         nickname=None,
         username="steve_tg",
@@ -95,17 +98,18 @@ def test_minecraft_profile_screen():
         has_active_session=False,
     )
     assert "Не установлен" in unlinked_screen.text
-    assert "12345" in unlinked_screen.text
-    assert "Не активен" in unlinked_screen.text
 
     linked_screen = get_minecraft_profile_screen(
         nickname="SteveCraft",
         username="steve_tg",
         telegram_id=12345,
         has_active_session=True,
+        full_name="Steve Miner",
+        phone_number="+77001234567",
     )
     assert "SteveCraft" in linked_screen.text
-    assert "Активная сессия" in linked_screen.text
+    assert "Steve Miner" in linked_screen.text
+    assert "+77001234567" in linked_screen.text
 
     buttons = [b for row in linked_screen.reply_markup.inline_keyboard for b in row]
     callbacks = [b.callback_data for b in buttons if b.callback_data]
