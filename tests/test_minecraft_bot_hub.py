@@ -52,6 +52,7 @@ def test_minecraft_home_screen_navigation():
         "mc:srv:northgrid-vanilla",
         "mc:srv:northgrid-modded",
         "cb_mc_profile",
+        "nav:disciplines",
     ]
     assert "🌲 Vanilla+ (Paper 26.1)" in buttons[0].text
     assert "⚙️ Modded (Ascension of Ages)" in buttons[1].text

@@ -338,6 +338,16 @@ async def grant_whitelist_to_verified_users(
         .scalars()
         .all()
     }
+    existing_accs = {
+        (acc.user_id, acc.server_slug): acc
+        for acc in (
+            await session.execute(
+                select(MinecraftServerAccess).where(MinecraftServerAccess.user_id.in_(user_ids))
+            )
+        )
+        .scalars()
+        .all()
+    }
 
     sync_targets: list[tuple[int, Optional[str]]] = []
     for user in users:
@@ -346,6 +356,8 @@ async def grant_whitelist_to_verified_users(
 
         wl = existing_wls.get(user.telegram_id)
         effective_nick = user.minecraft_nickname or (wl.nickname if wl else None)
+        if effective_nick and not user.mc_uuid:
+            user.mc_uuid = offline_player_uuid(effective_nick)
         if wl:
             wl.is_active = True
             if user.minecraft_nickname:
@@ -358,6 +370,22 @@ async def grant_whitelist_to_verified_users(
                     is_active=True,
                 )
             )
+        for slug in ("northgrid-vanilla", "northgrid-modded"):
+            acc = existing_accs.get((user.telegram_id, slug))
+            if acc:
+                acc.status = "approved"
+                if effective_nick:
+                    acc.mc_nickname = f".{effective_nick.lstrip('.')}" if acc.platform == "bedrock" else effective_nick
+            elif effective_nick:
+                session.add(
+                    MinecraftServerAccess(
+                        user_id=user.telegram_id,
+                        server_slug=slug,
+                        platform="java",
+                        mc_nickname=effective_nick,
+                        status="approved",
+                    )
+                )
         sync_targets.append((user.telegram_id, effective_nick))
 
     await session.commit()

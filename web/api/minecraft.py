@@ -1613,6 +1613,139 @@ async def admin_unban_player(
     }
 
 
+async def get_mc_chat_configs() -> dict[str, Optional[int]]:
+    fallback_staff = settings.ADMIN_CHAT_ID or settings.HELPDESK_ADMIN_CHAT_ID or settings.STAFF_MAIN_CHAT_ID
+    data: dict[str, Optional[int]] = {
+        "server_chat_id": None,
+        "staff_chat_id": fallback_staff,
+    }
+    raw = await _cache_get("mc:chat_configs")
+    if raw:
+        try:
+            parsed = json.loads(raw)
+            if "server_chat_id" in parsed:
+                data["server_chat_id"] = int(parsed["server_chat_id"]) if parsed["server_chat_id"] is not None else None
+            if "staff_chat_id" in parsed and parsed["staff_chat_id"] is not None:
+                data["staff_chat_id"] = int(parsed["staff_chat_id"])
+            elif "staff_chat_id" in parsed and parsed["staff_chat_id"] is None:
+                data["staff_chat_id"] = None
+        except Exception as exc:
+            logger.warning("Failed to parse mc:chat_configs: %s", exc)
+    return data
+
+
+async def save_mc_chat_configs(
+    server_chat_id: Optional[int],
+    staff_chat_id: Optional[int],
+) -> dict[str, Optional[int]]:
+    data = {
+        "server_chat_id": server_chat_id,
+        "staff_chat_id": staff_chat_id,
+    }
+    await _cache_set("mc:chat_configs", json.dumps(data), ex=86400 * 365)
+    return data
+
+
+async def dispatch_server_chat_alert(
+    event_type: str,
+    server_id: Optional[str] = None,
+    minutes: Optional[int] = None,
+    custom_message: Optional[str] = None,
+) -> tuple[bool, str]:
+    configs = await get_mc_chat_configs()
+    chat_id = configs.get("server_chat_id")
+    if not chat_id:
+        return False, "Чат сервера не настроен в конфигах Minecraft"
+    if not runtime.bot:
+        return False, "Telegram Bot runtime недоступен"
+
+    server_name = settings.NORTHGRID_SERVERS.get(server_id or "", {}).get("name", server_id or "NorthGrid")
+    if event_type == "crash":
+        text = (
+            f"🚨 <b>Сбой (краш) сервера {server_name}</b>\n\n"
+            f"Сервер аварийно завершил работу и перезапускается. Если вход временно недоступен, подождите 1–2 минуты."
+        )
+    elif event_type == "restart":
+        eta = f" через <b>{minutes} мин.</b>" if minutes else " в ближайшее время"
+        text = (
+            f"🔄 <b>Плановая перезагрузка сервера {server_name}</b>\n\n"
+            f"Сервер будет перезагружен{eta}. Пожалуйста, завершите важные действия."
+        )
+    else:
+        body = (custom_message or "").strip()
+        if not body:
+            return False, "Пустое сообщение"
+        text = f"📢 <b>{server_name}:</b>\n{body}"
+
+    try:
+        await runtime.bot.send_message(chat_id=chat_id, text=text, parse_mode="HTML")
+        return True, "Уведомление отправлено в чат сервера"
+    except Exception as exc:
+        logger.warning("Failed to send server chat alert to %s: %s", chat_id, exc)
+        return False, f"Ошибка отправки в Telegram: {exc}"
+
+
+class MinecraftChatConfigsRequest(BaseModel):
+    server_chat_id: Optional[int] = None
+    staff_chat_id: Optional[int] = None
+
+
+class MinecraftServerNotifyRequest(BaseModel):
+    event_type: str = Field(..., pattern="^(restart|crash|custom)$")
+    server_id: Optional[str] = None
+    minutes: Optional[int] = Field(None, ge=1, le=120)
+    message: Optional[str] = Field(None, max_length=1000)
+
+
+@minecraft_admin_router.get("/configs")
+async def get_minecraft_admin_configs(
+    admin: User = Depends(get_current_admin),
+):
+    return await get_mc_chat_configs()
+
+
+@minecraft_admin_router.put("/configs")
+async def update_minecraft_admin_configs(
+    payload: MinecraftChatConfigsRequest,
+    admin: User = Depends(get_current_admin),
+):
+    return await save_mc_chat_configs(
+        server_chat_id=payload.server_chat_id,
+        staff_chat_id=payload.staff_chat_id,
+    )
+
+
+@minecraft_admin_router.post("/notify")
+async def admin_notify_server_chat(
+    payload: MinecraftServerNotifyRequest,
+    admin: User = Depends(get_current_admin),
+):
+    ok, msg = await dispatch_server_chat_alert(
+        event_type=payload.event_type,
+        server_id=payload.server_id,
+        minutes=payload.minutes,
+        custom_message=payload.message,
+    )
+    if not ok:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=msg)
+    return {"status": "ok", "message": msg}
+
+
+@mc_server_router.post("/notify")
+async def server_mod_notify_chat(
+    payload: MinecraftServerNotifyRequest,
+    request: Request,
+):
+    _verify_mc_server_secret(request)
+    ok, msg = await dispatch_server_chat_alert(
+        event_type=payload.event_type,
+        server_id=payload.server_id,
+        minutes=payload.minutes,
+        custom_message=payload.message,
+    )
+    return {"status": "ok" if ok else "skipped", "message": msg}
+
+
 mc_v1_router = APIRouter(prefix="/v1/mc", tags=["Minecraft Multi-Server Auth"])
 
 

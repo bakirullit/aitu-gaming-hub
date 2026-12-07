@@ -41,6 +41,9 @@ def get_minecraft_home_screen(
         [
             InlineKeyboardButton(text="👤 Профиль", callback_data="cb_mc_profile"),
         ],
+        [
+            InlineKeyboardButton(text="⬅ Назад", callback_data="nav:disciplines"),
+        ],
     ]
 
     return Screen(text=text, reply_markup=InlineKeyboardMarkup(inline_keyboard=buttons))

@@ -98,6 +98,9 @@ export const minecraftAdminApi = {
     }),
   banPlayer: (telegramId, data) => api.post(`/admin/minecraft/players/${telegramId}/ban`, data),
   unbanPlayer: (telegramId) => api.post(`/admin/minecraft/players/${telegramId}/unban`),
+  getConfigs: () => api.get('/admin/minecraft/configs'),
+  updateConfigs: (data) => api.put('/admin/minecraft/configs', data),
+  sendNotification: (data) => api.post('/admin/minecraft/notify', data),
 }
 
 export const minecraftProfileApi = {
