@@ -1,33 +1,19 @@
-import json
-import logging
 from typing import Any
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from common.config import settings
 from common.models.user import User
 from core.lifespan import runtime
+from services.platform_settings_service import (
+    DEFAULT_SETTINGS,
+    SETTINGS_REDIS_KEY,
+    get_platform_settings as load_platform_settings,
+    save_platform_settings,
+)
 from web.api.dependencies import get_current_admin, get_db_session
 
-logger = logging.getLogger("web.api.settings")
-
 settings_admin_router = APIRouter(prefix="/settings", tags=["Admin Settings"])
-
-SETTINGS_REDIS_KEY = "club:platform_settings"
-
-DEFAULT_SETTINGS = {
-    "club_name": "AITU Gaming Hub",
-    "bot_username": getattr(settings, "BOT_USERNAME", "aitu_gaming_bot"),
-    "channel_url": "https://t.me/aitu_gaming",
-    "discord_url": "https://discord.gg/aitu-gaming",
-    "support_chat_url": "https://t.me/aitu_gaming_help",
-    "minecraft_server_host": getattr(settings, "MINECRAFT_SERVER_IP", "mc.aitu-gaming.y-not-devs.com:25565"),
-    "minecraft_version": getattr(settings, "MINECRAFT_SERVER_VERSION", "Create 1.21.1 NeoForge"),
-    "otp_bypass_enabled": True,
-    "maintenance_mode": False,
-    "registration_open": True,
-}
 
 
 class SettingsUpdateRequest(BaseModel):
@@ -48,16 +34,7 @@ async def get_platform_settings(
     session: AsyncSession = Depends(get_db_session),
     admin: User = Depends(get_current_admin),
 ) -> dict[str, Any]:
-    current = dict(DEFAULT_SETTINGS)
-    if runtime.redis:
-        try:
-            cached = await runtime.redis.get(SETTINGS_REDIS_KEY)
-            if cached:
-                current.update(json.loads(cached))
-        except Exception as exc:
-            logger.warning(f"Could not load settings from Redis: {exc}")
-
-    return current
+    return await load_platform_settings(runtime.redis)
 
 
 @settings_admin_router.post("")
@@ -66,23 +43,8 @@ async def update_platform_settings(
     session: AsyncSession = Depends(get_db_session),
     admin: User = Depends(get_current_admin),
 ) -> dict[str, Any]:
-    current = dict(DEFAULT_SETTINGS)
-    if runtime.redis:
-        try:
-            cached = await runtime.redis.get(SETTINGS_REDIS_KEY)
-            if cached:
-                current.update(json.loads(cached))
-        except Exception:
-            pass
-
     updates = payload.model_dump(exclude_unset=True)
-    current.update(updates)
-
-    if runtime.redis:
-        try:
-            await runtime.redis.set(SETTINGS_REDIS_KEY, json.dumps(current))
-        except Exception as exc:
-            logger.warning(f"Could not save settings to Redis: {exc}")
+    current = await save_platform_settings(updates, runtime.redis)
 
     return {
         "status": "ok",

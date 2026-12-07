@@ -447,3 +447,47 @@ async def test_v1_mc_verify_concurrent_requests_send_single_2fa():
     app.dependency_overrides.clear()
     await engine.dispose()
 
+
+@pytest.mark.asyncio
+async def test_disciplines_discord_button_uses_platform_settings():
+    from core.context import CoreContext
+    from plugins.disciplines.router import setup_disciplines_routes
+    from services.platform_settings_service import save_platform_settings
+
+    engine = create_async_engine("sqlite+aiosqlite:///:memory:", echo=False)
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+    session_factory = async_sessionmaker(engine, expire_on_commit=False)
+
+    await save_platform_settings({"discord_url": "https://discord.gg/custom-northgrid"})
+
+    nav = MagicMock()
+    nav.register_screen_renderer = MagicMock()
+    nav.render = AsyncMock()
+    core = CoreContext(
+        bot=None,
+        dp=MagicMock(),
+        redis=None,
+        db_session_factory=session_factory,
+        event_bus=MagicMock(),
+        navigator=nav,
+        settings=Settings(_env_file=None),
+        logger=MagicMock(),
+    )
+    router = setup_disciplines_routes(core)
+    handler = next(h.callback for h in router.callback_query.handlers if h.callback.__name__ == "cb_disciplines_catalog_home")
+
+    callback = MagicMock()
+    callback.from_user = SimpleNamespace(id=101)
+    callback.message = MagicMock(chat=SimpleNamespace(id=101))
+    callback.answer = AsyncMock()
+
+    async with session_factory() as session:
+        await handler(callback, session)
+
+    rendered_screen = nav.render.call_args.kwargs["screen"]
+    buttons = [b for row in rendered_screen.reply_markup.inline_keyboard for b in row]
+    assert any(b.url == "https://discord.gg/custom-northgrid" for b in buttons)
+
+    await engine.dispose()
+
