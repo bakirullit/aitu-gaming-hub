@@ -10,7 +10,13 @@ from fastapi import HTTPException, status
 from sqlalchemy import func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from common.models.minecraft import MinecraftServer, MinecraftSession, MinecraftWhitelist
+from common.models.minecraft import (
+    MinecraftServer,
+    MinecraftServerAccess,
+    MinecraftSession,
+    MinecraftWhitelist,
+    offline_player_uuid,
+)
 from common.models.user import User
 from services.minecraft_mod_client import push_ban, push_unban, push_whitelist
 
@@ -206,7 +212,26 @@ async def set_mc_nickname(
     if dup_wl:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=f"Никнейм '{clean_nick}' уже занят")
 
+    dup_acc = (
+        await session.execute(
+            select(MinecraftServerAccess).where(
+                func.lower(MinecraftServerAccess.mc_nickname) == clean_nick.lower(),
+                MinecraftServerAccess.user_id != telegram_id,
+            )
+        )
+    ).scalars().first()
+    if dup_acc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=f"Никнейм '{clean_nick}' уже занят")
+
+    if not user.mc_uuid:
+        user.mc_uuid = offline_player_uuid(user.minecraft_nickname or clean_nick)
     user.minecraft_nickname = clean_nick
+
+    acc_rows = (
+        await session.execute(select(MinecraftServerAccess).where(MinecraftServerAccess.user_id == telegram_id))
+    ).scalars().all()
+    for acc in acc_rows:
+        acc.mc_nickname = f".{clean_nick}" if acc.platform == "bedrock" else clean_nick
 
     wl = (
         await session.execute(select(MinecraftWhitelist).where(MinecraftWhitelist.user_id == telegram_id))

@@ -86,7 +86,7 @@ async def test_track_active_group_chat_redis_dedup():
 @pytest.mark.asyncio
 async def test_v1_mc_verify_java_2fa_and_bedrock_bypass():
     from httpx import ASGITransport, AsyncClient
-    from common.models.minecraft import MinecraftServerAccess, format_mc_nickname_for_platform
+    from common.models.minecraft import MinecraftServerAccess, format_mc_nickname_for_platform, offline_player_uuid
     from common.models.user import User
     from core.config import settings
     from main import app
@@ -136,21 +136,25 @@ async def test_v1_mc_verify_java_2fa_and_bedrock_bypass():
             json={"server_slug": "northgrid-modded", "nickname": "JavaHero", "uuid": "u1", "ip": "1.2.3.4", "is_bedrock": False},
         )
         assert r_unapproved.status_code == 200
-        assert r_unapproved.json() == {"allow": False, "code": "NOT_APPROVED"}
+        assert r_unapproved.json()["allow"] is False
+        assert r_unapproved.json()["code"] == "NOT_APPROVED"
 
         r_bedrock = await client.post(
             "/api/v1/mc/verify",
             headers=headers,
             json={"server_slug": "northgrid-vanilla", "nickname": ".BedrockHero", "uuid": "u2", "ip": "5.6.7.8", "is_bedrock": True, "xuid": "999"},
         )
-        assert r_bedrock.json() == {"allow": True, "code": "OK"}
+        assert r_bedrock.json()["allow"] is True
+        assert r_bedrock.json()["code"] == "OK"
+        assert r_bedrock.json()["uuid"] is not None
 
         r_java_1 = await client.post(
             "/api/v1/mc/verify",
             headers=headers,
             json={"server_slug": "northgrid-vanilla", "nickname": "JavaHero", "uuid": "u1", "ip": "1.2.3.4", "is_bedrock": False},
         )
-        assert r_java_1.json() == {"allow": False, "code": "REQUIRE_2FA"}
+        assert r_java_1.json()["allow"] is False
+        assert r_java_1.json()["code"] == "REQUIRE_2FA"
 
         await mc_api._cache_set("mc:session:northgrid-vanilla:javahero", "1.2.3.4", ex=21600)
         r_java_2 = await client.post(
@@ -158,7 +162,9 @@ async def test_v1_mc_verify_java_2fa_and_bedrock_bypass():
             headers=headers,
             json={"server_slug": "northgrid-vanilla", "nickname": "JavaHero", "uuid": "u1", "ip": "1.2.3.4", "is_bedrock": False},
         )
-        assert r_java_2.json() == {"allow": True, "code": "OK"}
+        assert r_java_2.json()["allow"] is True
+        assert r_java_2.json()["code"] == "OK"
+        assert r_java_2.json()["uuid"] is not None
 
         async with session_factory() as session:
             u_dup = User(telegram_id=50003, username="dup_user", first_name="Dup", role="guest", is_verified=False)
@@ -181,8 +187,110 @@ async def test_v1_mc_verify_java_2fa_and_bedrock_bypass():
             json={"server_slug": "northgrid-vanilla", "nickname": "JavaHero", "uuid": "u1", "ip": "1.2.3.4", "is_bedrock": False},
         )
         assert r_dup.status_code == 200
-        assert r_dup.json() == {"allow": True, "code": "OK"}
+        dup_data = r_dup.json()
+        assert dup_data["allow"] is True
+        assert dup_data["code"] == "OK"
+        assert dup_data["uuid"] == offline_player_uuid("JavaHero")
 
     app.dependency_overrides.clear()
+    await engine.dispose()
+
+
+@pytest.mark.asyncio
+async def test_mc_registration_auto_whitelist_and_nick_change_preserves_uuid():
+    from common.models.minecraft import MinecraftServerAccess, offline_player_uuid
+    from common.models.user import User
+    from core.context import CoreContext
+    from plugins.minecraft.router import MinecraftRegSG, setup_minecraft_routes
+    from services.minecraft_access_service import set_mc_nickname
+
+    engine = create_async_engine("sqlite+aiosqlite:///:memory:", echo=False)
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+    session_factory = async_sessionmaker(engine, expire_on_commit=False)
+
+    class DummyState:
+        def __init__(self, initial=None):
+            self.data = dict(initial or {})
+            self.state = None
+
+        async def update_data(self, **kwargs):
+            self.data.update(kwargs)
+
+        async def get_data(self):
+            return dict(self.data)
+
+        async def set_state(self, state):
+            self.state = state
+
+        async def clear(self):
+            self.state = None
+            self.data.clear()
+
+    nav = MagicMock()
+    nav.register_screen_renderer = MagicMock()
+    nav.render = AsyncMock()
+    core = CoreContext(
+        bot=None,
+        dp=MagicMock(),
+        redis=None,
+        db_session_factory=session_factory,
+        event_bus=MagicMock(),
+        navigator=nav,
+        settings=Settings(_env_file=None),
+        logger=MagicMock(),
+    )
+    router = setup_minecraft_routes(core)
+    nick_handler = next(h.callback for h in router.message.handlers if h.callback.__name__ == "mc_reg_nickname")
+
+    msg_auto = MagicMock()
+    msg_auto.from_user = SimpleNamespace(id=70001, username="auto_user")
+    msg_auto.chat = SimpleNamespace(id=70001)
+    msg_auto.text = "AutoNick"
+    msg_auto.answer = AsyncMock()
+
+    state_auto = DummyState({"full_name": "Ivan Ivanov", "phone": "+77001112233", "is_phone_shared": True})
+    async with session_factory() as session:
+        await nick_handler(msg_auto, state_auto, session)
+
+    async with session_factory() as session:
+        u_auto = (await session.execute(select(User).where(User.telegram_id == 70001))).scalar_one()
+        expected_uuid = offline_player_uuid("AutoNick")
+        assert u_auto.is_phone_shared is True
+        assert u_auto.mc_uuid == expected_uuid
+        acc_auto = (
+            await session.execute(select(MinecraftServerAccess).where(MinecraftServerAccess.user_id == 70001))
+        ).scalars().all()
+        assert len(acc_auto) == 2
+        assert all(a.status == "approved" for a in acc_auto)
+
+        await set_mc_nickname(session=session, redis=None, telegram_id=70001, new_nickname="NewAutoNick")
+
+    async with session_factory() as session:
+        u_after = (await session.execute(select(User).where(User.telegram_id == 70001))).scalar_one()
+        assert u_after.minecraft_nickname == "NewAutoNick"
+        assert u_after.mc_uuid == expected_uuid
+        acc_after = (
+            await session.execute(select(MinecraftServerAccess).where(MinecraftServerAccess.user_id == 70001))
+        ).scalars().all()
+        assert all(a.mc_nickname == "NewAutoNick" and a.status == "approved" for a in acc_after)
+
+    msg_manual = MagicMock()
+    msg_manual.from_user = SimpleNamespace(id=70002, username="manual_user")
+    msg_manual.chat = SimpleNamespace(id=70002)
+    msg_manual.text = "ManualNick"
+    msg_manual.answer = AsyncMock()
+
+    state_manual = DummyState({"full_name": "Petr Petrov", "phone": "+77009998877", "is_phone_shared": False})
+    async with session_factory() as session:
+        await nick_handler(msg_manual, state_manual, session)
+
+    async with session_factory() as session:
+        acc_manual = (
+            await session.execute(select(MinecraftServerAccess).where(MinecraftServerAccess.user_id == 70002))
+        ).scalars().all()
+        assert len(acc_manual) == 2
+        assert all(a.status == "pending" for a in acc_manual)
+
     await engine.dispose()
 

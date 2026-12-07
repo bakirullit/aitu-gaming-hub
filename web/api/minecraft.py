@@ -40,6 +40,7 @@ from common.models.minecraft import (
     MinecraftServerAccess,
     MinecraftSession,
     MinecraftWhitelist,
+    offline_player_uuid,
 )
 from common.models.user import User
 from core.lifespan import runtime
@@ -1627,6 +1628,7 @@ class McV1VerifyRequest(BaseModel):
 class McV1VerifyResponse(BaseModel):
     allow: bool
     code: str
+    uuid: Optional[str] = None
 
 
 @mc_v1_router.post("/verify", response_model=McV1VerifyResponse)
@@ -1651,14 +1653,22 @@ async def verify_v1_mc_login(
     if not access or access.status != "approved":
         return McV1VerifyResponse(allow=False, code="NOT_APPROVED")
 
+    user = (await session.execute(select(User).where(User.telegram_id == access.user_id))).scalar_one_or_none()
+    effective_uuid = user.mc_uuid if (user and user.mc_uuid) else None
+    if not effective_uuid:
+        effective_uuid = offline_player_uuid(access.mc_nickname)
+        if user:
+            user.mc_uuid = effective_uuid
+            await session.commit()
+
     if payload.is_bedrock and access.platform == "bedrock":
-        return McV1VerifyResponse(allow=True, code="OK")
+        return McV1VerifyResponse(allow=True, code="OK", uuid=effective_uuid)
 
     nick_lower = access.mc_nickname.lower()
     session_key = f"mc:session:{payload.server_slug}:{nick_lower}"
     active_ip = await _cache_get(session_key)
     if active_ip and active_ip == payload.ip:
-        return McV1VerifyResponse(allow=True, code="OK")
+        return McV1VerifyResponse(allow=True, code="OK", uuid=effective_uuid)
 
     lock_key = f"mc:2fa_lock:{payload.server_slug}:{nick_lower}"
     if not await _cache_get(lock_key):
