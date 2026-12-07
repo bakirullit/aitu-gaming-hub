@@ -131,3 +131,4 @@ async def fetch_container_logs(
         decoded = decode_docker_log_stream(resp.content)
         lines = filter_log_lines(decoded, mode=mode, max_lines=tail)
         return "\n".join(lines)
+

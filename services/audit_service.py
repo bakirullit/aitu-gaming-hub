@@ -45,3 +45,4 @@ async def query_audit_logs(
         )
     ).scalars().all()
     return list(rows), int(total)
+

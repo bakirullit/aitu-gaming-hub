@@ -24,3 +24,4 @@ class AuditPlugin(PluginProtocol):
         if self._router is None:
             raise RuntimeError("AuditPlugin.setup() must be called before get_router()")
         return self._router
+

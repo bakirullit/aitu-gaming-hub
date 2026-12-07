@@ -22,3 +22,4 @@ class AuditLog(Base):
 
     def __repr__(self) -> str:
         return f"<AuditLog id={self.id} category='{self.category}' actor={self.actor_tg_id}>"
+
