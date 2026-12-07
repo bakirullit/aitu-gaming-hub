@@ -86,9 +86,16 @@ export const minecraftAdminApi = {
   getStatus: () => api.get('/admin/minecraft/status'),
   getWhitelist: (params) => api.get('/admin/minecraft/whitelist', { params }),
   addWhitelist: (data) => api.post('/admin/minecraft/whitelist', data),
-  removeWhitelist: (id) => api.delete(`/admin/minecraft/whitelist/${id}`),
+  removeWhitelist: (id, serverId) =>
+    api.delete(`/admin/minecraft/whitelist/${id}`, {
+      params: serverId ? { server_id: serverId } : undefined,
+    }),
   getPlayers: (params) => api.get('/admin/minecraft/players', { params }),
-  setWhitelist: (telegramId, enabled) => api.post(`/admin/minecraft/players/${telegramId}/whitelist`, { enabled }),
+  setWhitelist: (telegramId, enabled, serverId) =>
+    api.post(`/admin/minecraft/players/${telegramId}/whitelist`, {
+      enabled,
+      server_id: serverId || undefined,
+    }),
   banPlayer: (telegramId, data) => api.post(`/admin/minecraft/players/${telegramId}/ban`, data),
   unbanPlayer: (telegramId) => api.post(`/admin/minecraft/players/${telegramId}/unban`),
 }
