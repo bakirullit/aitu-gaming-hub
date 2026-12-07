@@ -329,3 +329,65 @@ async def test_mc_chat_configs_and_notifications():
 
     app.dependency_overrides.clear()
 
+
+@pytest.mark.asyncio
+async def test_mc_wl_decision_rejects_non_admin_outside_staff_chat():
+    from common.models.minecraft import MinecraftServerAccess
+    from common.models.user import User
+    from core.context import CoreContext
+    from plugins.minecraft.router import setup_minecraft_routes
+    from web.api import minecraft as mc_api
+
+    engine = create_async_engine("sqlite+aiosqlite:///:memory:", echo=False)
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+    session_factory = async_sessionmaker(engine, expire_on_commit=False)
+    mc_api._fallback_cache.clear()
+
+    async with session_factory() as session:
+        regular_user = User(telegram_id=80001, username="regular", first_name="Reg", role="guest", is_verified=False)
+        applicant = User(telegram_id=80002, username="applicant", first_name="App", role="guest", is_verified=False)
+        session.add_all([regular_user, applicant])
+        await session.flush()
+        acc = MinecraftServerAccess(
+            user_id=80002,
+            server_slug="northgrid-vanilla",
+            platform="java",
+            mc_nickname="AppNick",
+            status="pending",
+        )
+        session.add(acc)
+        await session.commit()
+        await session.refresh(acc)
+        acc_id = acc.id
+
+    core = CoreContext(
+        bot=None,
+        dp=MagicMock(),
+        redis=None,
+        db_session_factory=session_factory,
+        event_bus=MagicMock(),
+        navigator=MagicMock(),
+        settings=Settings(_env_file=None),
+        logger=MagicMock(),
+    )
+    router = setup_minecraft_routes(core)
+    wl_handler = next(h.callback for h in router.callback_query.handlers if h.callback.__name__ == "cb_mc_server_wl_decision")
+
+    callback = MagicMock()
+    callback.from_user = SimpleNamespace(id=80001, username="regular")
+    callback.data = f"mc_wl:approve:{acc_id}"
+    callback.message = MagicMock(chat=SimpleNamespace(id=80001))
+    callback.answer = AsyncMock()
+
+    async with session_factory() as session:
+        await wl_handler(callback, session)
+
+    callback.answer.assert_awaited_once_with("⛔ Недостаточно прав для этого действия", show_alert=True)
+
+    async with session_factory() as session:
+        acc_after = (await session.execute(select(MinecraftServerAccess).where(MinecraftServerAccess.id == acc_id))).scalar_one()
+        assert acc_after.status == "pending"
+
+    await engine.dispose()
+

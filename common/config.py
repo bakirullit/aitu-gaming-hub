@@ -56,7 +56,7 @@ class Settings(BaseSettings):
         default_factory=lambda: {
             "northgrid-vanilla": {
                 "name": "NorthGrid Vanilla+",
-                "address": "mc.y-not-devs.com",
+                "address": "vanilla.y-not-devs.com",
                 "java_port": "25565",
                 "bedrock_port": "19132",
             },
