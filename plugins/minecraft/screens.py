@@ -13,6 +13,7 @@ def get_minecraft_home_screen(
     online: int = 14,
     max_players: int = 50,
     server_ip: str | None = None,
+    notice: str | None = None,
 ) -> Screen:
     """
     Minecraft Discipline Hub Dashboard screen.
@@ -30,6 +31,8 @@ def get_minecraft_home_screen(
         max_players=max_players,
         addr=addr,
     )
+    if notice:
+        text = f"{notice}\n\n{text}"
 
     buttons = [
         [

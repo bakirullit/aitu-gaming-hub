@@ -166,3 +166,4 @@ def setup_audit_routes(core: CoreContext) -> Router:
         await callback.answer("Файл отправлен")
 
     return router
+

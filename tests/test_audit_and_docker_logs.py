@@ -164,3 +164,4 @@ async def test_audit_plugin_rejects_non_admin():
         nav.render.assert_not_awaited()
 
     await engine.dispose()
+

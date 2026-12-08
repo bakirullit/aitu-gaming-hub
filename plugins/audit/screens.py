@@ -122,3 +122,4 @@ def get_docker_logs_screen(alias: str, mode: str, log_text: str) -> Screen:
         text=f"🐳 <b>{label}</b> · {mode_title}\n\n<pre>{safe_body}</pre>",
         reply_markup=kb,
     )
+

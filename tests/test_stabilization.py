@@ -502,3 +502,101 @@ async def test_disciplines_discord_button_uses_platform_settings():
 
     await engine.dispose()
 
+
+@pytest.mark.asyncio
+async def test_smart_onboarding_skips_filled_steps_and_uses_single_message():
+    from common.models.user import User
+    from core.context import CoreContext
+    from plugins.minecraft.router import MinecraftRegSG, setup_minecraft_routes
+
+    engine = create_async_engine("sqlite+aiosqlite:///:memory:", echo=False)
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+    session_factory = async_sessionmaker(engine, expire_on_commit=False)
+
+    async with session_factory() as session:
+        session.add(
+            User(
+                telegram_id=66001,
+                username="smart_user",
+                full_name="Askar Askarov",
+                phone_number="+77005554433",
+                is_phone_shared=True,
+                role="student",
+                is_verified=True,
+            )
+        )
+        await session.commit()
+
+    class DummyState:
+        def __init__(self):
+            self.data = {}
+            self.state = None
+
+        async def update_data(self, **kwargs):
+            self.data.update(kwargs)
+
+        async def get_data(self):
+            return dict(self.data)
+
+        async def set_state(self, state):
+            self.state = state
+
+        async def clear(self):
+            self.state = None
+            self.data.clear()
+
+    mock_bot = SimpleNamespace(
+        edit_message_text=AsyncMock(),
+        send_message=AsyncMock(),
+        delete_message=AsyncMock(),
+    )
+    nav = MagicMock()
+    nav.register_screen_renderer = MagicMock()
+    nav.render = AsyncMock()
+    core = CoreContext(
+        bot=mock_bot,
+        dp=MagicMock(),
+        redis=None,
+        db_session_factory=session_factory,
+        event_bus=MagicMock(),
+        navigator=nav,
+        settings=Settings(_env_file=None),
+        logger=MagicMock(),
+    )
+    mc_router = setup_minecraft_routes(core)
+    home_cb = [h.callback for h in mc_router.callback_query.handlers if h.callback.__name__ == "cb_minecraft_home"][-1]
+    nick_msg_handler = [h.callback for h in mc_router.message.handlers if h.callback.__name__ == "mc_reg_nickname"][-1]
+
+    state = DummyState()
+    cb = MagicMock()
+    cb.from_user = SimpleNamespace(id=66001, username="smart_user")
+    cb.message = MagicMock(chat=SimpleNamespace(id=66001), message_id=900)
+    cb.answer = AsyncMock()
+
+    async with session_factory() as session:
+        await home_cb(cb, session, state)
+
+    assert state.state == MinecraftRegSG.mc_nickname
+    assert state.data["prompt_msg_id"] == 900
+    mock_bot.edit_message_text.assert_awaited_once()
+    assert "Minecraft-никнейм" in mock_bot.edit_message_text.call_args.kwargs["text"]
+    mock_bot.send_message.assert_not_awaited()
+
+    msg = MagicMock()
+    msg.from_user = SimpleNamespace(id=66001, username="smart_user")
+    msg.chat = SimpleNamespace(id=66001)
+    msg.text = "SmartSteve"
+    msg.delete = AsyncMock()
+
+    async with session_factory() as session:
+        await nick_msg_handler(msg, state, session)
+
+    msg.delete.assert_awaited_once()
+    assert mock_bot.edit_message_text.await_count == 2
+    final_edit_text = mock_bot.edit_message_text.call_args.kwargs["text"]
+    assert "Вы добавлены в вайтлист" in final_edit_text
+    mock_bot.send_message.assert_not_awaited()
+
+    await engine.dispose()
+
