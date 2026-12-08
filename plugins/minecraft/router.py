@@ -1,3 +1,4 @@
+import inspect
 import json
 import logging
 import re
@@ -95,6 +96,131 @@ def setup_minecraft_routes(core: CoreContext) -> Router:
     # --------------------------------------------------------------------------
     # 1. Main Hub Entry Point (nav:minecraft, /minecraft)
     # --------------------------------------------------------------------------
+    async def _safe_delete_message(msg: Message) -> None:
+        try:
+            res = msg.delete()
+            if inspect.isawaitable(res):
+                await res
+        except Exception:
+            pass
+
+    async def _safe_delete_by_id(chat_id: int, message_id: int | None) -> None:
+        if not message_id or not core.bot:
+            return
+        try:
+            await core.bot.delete_message(chat_id=chat_id, message_id=message_id)
+        except Exception:
+            pass
+
+    async def _edit_or_send_prompt(
+        chat_id: int,
+        prompt_msg_id: int | None,
+        text: str,
+        reply_markup=None,
+    ) -> int | None:
+        if core.bot is None:
+            return prompt_msg_id
+        if prompt_msg_id:
+            try:
+                await core.bot.edit_message_text(
+                    chat_id=chat_id,
+                    message_id=prompt_msg_id,
+                    text=text,
+                    parse_mode="HTML",
+                    reply_markup=reply_markup,
+                )
+                return prompt_msg_id
+            except Exception as exc:
+                if "message is not modified" in str(exc).lower():
+                    return prompt_msg_id
+        sent = await core.bot.send_message(
+            chat_id=chat_id,
+            text=text,
+            parse_mode="HTML",
+            reply_markup=reply_markup,
+        )
+        return sent.message_id
+
+    async def _send_contact_keyboard(chat_id: int) -> int | None:
+        if core.bot is None:
+            return None
+        kb = ReplyKeyboardMarkup(
+            keyboard=[[KeyboardButton(text="📱 Поделиться номером", request_contact=True)]],
+            resize_keyboard=True,
+            one_time_keyboard=True,
+        )
+        sent = await core.bot.send_message(
+            chat_id=chat_id,
+            text="👇 Нажмите кнопку ниже, чтобы поделиться номером:",
+            reply_markup=kb,
+        )
+        return sent.message_id
+
+    async def _start_smart_onboarding(
+        user_id: int,
+        chat_id: int,
+        user: User | None,
+        prompt_msg_id: int | None,
+        state: FSMContext,
+    ) -> None:
+        existing_full_name = ""
+        if user:
+            existing_full_name = (
+                (user.full_name or "").strip()
+                or f"{user.first_name or ''} {user.last_name or ''}".strip()
+            )
+        has_full_name = len(existing_full_name.split()) >= 2
+        existing_phone = (user.phone_number or "").strip() if user else ""
+        has_phone = len(existing_phone) >= 6
+        is_phone_shared = bool(user.is_phone_shared) if user else False
+
+        await state.update_data(
+            prompt_msg_id=prompt_msg_id,
+            full_name=existing_full_name if has_full_name else "",
+            phone=existing_phone if has_phone else "",
+            is_phone_shared=is_phone_shared if has_phone else False,
+        )
+
+        if not has_full_name:
+            await state.set_state(MinecraftRegSG.full_name)
+            new_id = await _edit_or_send_prompt(
+                chat_id=chat_id,
+                prompt_msg_id=prompt_msg_id,
+                text=(
+                    "🎮 <b>Регистрация в NorthGrid Minecraft</b>\n\n"
+                    "Шаг 1/3: Введите ваше <b>ФИО</b> (минимум 2 слова):"
+                ),
+            )
+            if new_id and new_id != prompt_msg_id:
+                await state.update_data(prompt_msg_id=new_id)
+            return
+
+        if not has_phone:
+            await state.set_state(MinecraftRegSG.phone)
+            new_id = await _edit_or_send_prompt(
+                chat_id=chat_id,
+                prompt_msg_id=prompt_msg_id,
+                text=(
+                    "🎮 <b>Регистрация в NorthGrid Minecraft</b>\n\n"
+                    "Шаг 2/3: Нажмите кнопку <b>«📱 Поделиться номером»</b> для автоматического вайтлиста или введите номер телефона текстом:"
+                ),
+            )
+            contact_msg_id = await _send_contact_keyboard(chat_id)
+            await state.update_data(prompt_msg_id=new_id, contact_prompt_msg_id=contact_msg_id)
+            return
+
+        await state.set_state(MinecraftRegSG.mc_nickname)
+        new_id = await _edit_or_send_prompt(
+            chat_id=chat_id,
+            prompt_msg_id=prompt_msg_id,
+            text=(
+                "🎮 <b>Доступ к серверам NorthGrid Minecraft</b>\n\n"
+                "Для доступа к серверам укажите ваш <b>Minecraft-никнейм</b> (3–16 символов: латиница, цифры и _):"
+            ),
+        )
+        if new_id and new_id != prompt_msg_id:
+            await state.update_data(prompt_msg_id=new_id)
+
     @router.callback_query(F.data.in_(["nav:minecraft", "mc:home"]))
     async def cb_minecraft_home(callback: CallbackQuery, session: AsyncSession, state: FSMContext) -> None:
         await state.clear()
@@ -121,13 +247,18 @@ def setup_minecraft_routes(core: CoreContext) -> Router:
             ).first()
             has_access = acc is not None
 
-        if not user or not has_access or not linked_nick:
-            await state.set_state(MinecraftRegSG.full_name)
-            await callback.message.answer(
-                "🎮 <b>Регистрация в NorthGrid Minecraft</b>\n\n"
-                "Шаг 1/3: Введите ваше <b>ФИО</b> (минимум 2 слова):",
-                parse_mode="HTML",
-                reply_markup=ReplyKeyboardRemove(),
+        existing_fio = ""
+        if user:
+            existing_fio = (user.full_name or "").strip() or f"{user.first_name or ''} {user.last_name or ''}".strip()
+        existing_phone = (user.phone_number or "").strip() if user else ""
+
+        if not user or not has_access or not linked_nick or len(existing_fio.split()) < 2 or len(existing_phone) < 6:
+            await _start_smart_onboarding(
+                user_id=user_id,
+                chat_id=chat_id,
+                user=user,
+                prompt_msg_id=callback.message.message_id,
+                state=state,
             )
             await callback.answer()
             return
@@ -152,6 +283,7 @@ def setup_minecraft_routes(core: CoreContext) -> Router:
         await state.clear()
         user_id = message.from_user.id
         chat_id = message.chat.id
+        await _safe_delete_message(message)
 
         from common.models.minecraft import MinecraftServerAccess
 
@@ -170,13 +302,19 @@ def setup_minecraft_routes(core: CoreContext) -> Router:
             ).first()
             has_access = acc is not None
 
-        if not user or not has_access or not linked_nick:
-            await state.set_state(MinecraftRegSG.full_name)
-            await message.answer(
-                "🎮 <b>Регистрация в NorthGrid Minecraft</b>\n\n"
-                "Шаг 1/3: Введите ваше <b>ФИО</b> (минимум 2 слова):",
-                parse_mode="HTML",
-                reply_markup=ReplyKeyboardRemove(),
+        existing_fio = ""
+        if user:
+            existing_fio = (user.full_name or "").strip() or f"{user.first_name or ''} {user.last_name or ''}".strip()
+        existing_phone = (user.phone_number or "").strip() if user else ""
+
+        if not user or not has_access or not linked_nick or len(existing_fio.split()) < 2 or len(existing_phone) < 6:
+            anchor_id = await core.navigator.get_anchor_id(user_id) if core.navigator else None
+            await _start_smart_onboarding(
+                user_id=user_id,
+                chat_id=chat_id,
+                user=user,
+                prompt_msg_id=anchor_id,
+                state=state,
             )
             return
 
@@ -196,26 +334,44 @@ def setup_minecraft_routes(core: CoreContext) -> Router:
 
     @router.message(MinecraftRegSG.full_name)
     async def mc_reg_full_name(message: Message, state: FSMContext) -> None:
+        await _safe_delete_message(message)
+        data = await state.get_data()
+        prompt_msg_id = data.get("prompt_msg_id")
+
         full_name = (message.text or "").strip()
         if len(full_name.split()) < 2:
-            await message.answer("❌ Введите минимум 2 слова (Имя и Фамилия):")
+            new_id = await _edit_or_send_prompt(
+                chat_id=message.chat.id,
+                prompt_msg_id=prompt_msg_id,
+                text=(
+                    "🎮 <b>Регистрация в NorthGrid Minecraft</b>\n\n"
+                    "❌ Введите минимум 2 слова (Имя и Фамилия):"
+                ),
+            )
+            if new_id and new_id != prompt_msg_id:
+                await state.update_data(prompt_msg_id=new_id)
             return
 
         await state.update_data(full_name=full_name[:255])
         await state.set_state(MinecraftRegSG.phone)
-        kb = ReplyKeyboardMarkup(
-            keyboard=[[KeyboardButton(text="📱 Поделиться номером", request_contact=True)]],
-            resize_keyboard=True,
-            one_time_keyboard=True,
+        new_id = await _edit_or_send_prompt(
+            chat_id=message.chat.id,
+            prompt_msg_id=prompt_msg_id,
+            text=(
+                "🎮 <b>Регистрация в NorthGrid Minecraft</b>\n\n"
+                "Шаг 2/3: Нажмите кнопку <b>«📱 Поделиться номером»</b> для автоматического вайтлиста или введите номер телефона текстом:"
+            ),
         )
-        await message.answer(
-            "Шаг 2/3: Нажмите кнопку <b>«📱 Поделиться номером»</b> для автоматического вайтлиста или введите номер телефона текстом:",
-            parse_mode="HTML",
-            reply_markup=kb,
-        )
+        contact_msg_id = await _send_contact_keyboard(message.chat.id)
+        await state.update_data(prompt_msg_id=new_id, contact_prompt_msg_id=contact_msg_id)
 
     @router.message(MinecraftRegSG.phone)
     async def mc_reg_phone(message: Message, state: FSMContext) -> None:
+        await _safe_delete_message(message)
+        data = await state.get_data()
+        prompt_msg_id = data.get("prompt_msg_id")
+        await _safe_delete_by_id(message.chat.id, data.get("contact_prompt_msg_id"))
+
         is_phone_shared = False
         if message.contact is not None:
             phone = (message.contact.phone_number or "").strip()
@@ -225,24 +381,51 @@ def setup_minecraft_routes(core: CoreContext) -> Router:
             phone = (message.text or "").strip()
 
         if len(phone) < 6:
-            await message.answer("❌ Введите корректный номер телефона или нажмите «📱 Поделиться номером»:")
+            new_id = await _edit_or_send_prompt(
+                chat_id=message.chat.id,
+                prompt_msg_id=prompt_msg_id,
+                text=(
+                    "🎮 <b>Регистрация в NorthGrid Minecraft</b>\n\n"
+                    "❌ Введите корректный номер телефона или нажмите «📱 Поделиться номером»:"
+                ),
+            )
+            contact_msg_id = await _send_contact_keyboard(message.chat.id)
+            await state.update_data(prompt_msg_id=new_id, contact_prompt_msg_id=contact_msg_id)
             return
 
-        await state.update_data(phone=phone[:32], is_phone_shared=is_phone_shared)
+        await state.update_data(phone=phone[:32], is_phone_shared=is_phone_shared, contact_prompt_msg_id=None)
         await state.set_state(MinecraftRegSG.mc_nickname)
-        await message.answer(
-            "Шаг 3/3: Введите ваш <b>Minecraft никнейм</b> (3–16 символов: латиница, цифры и _):",
-            parse_mode="HTML",
-            reply_markup=ReplyKeyboardRemove(),
+        new_id = await _edit_or_send_prompt(
+            chat_id=message.chat.id,
+            prompt_msg_id=prompt_msg_id,
+            text=(
+                "🎮 <b>Доступ к серверам NorthGrid Minecraft</b>\n\n"
+                "Шаг 3/3: Введите ваш <b>Minecraft-никнейм</b> (3–16 символов: латиница, цифры и _):"
+            ),
         )
+        if new_id and new_id != prompt_msg_id:
+            await state.update_data(prompt_msg_id=new_id)
 
     @router.message(MinecraftRegSG.mc_nickname)
     async def mc_reg_nickname(message: Message, state: FSMContext, session: AsyncSession) -> None:
         from common.models.minecraft import MinecraftServerAccess, offline_player_uuid
 
+        await _safe_delete_message(message)
+        data = await state.get_data()
+        prompt_msg_id = data.get("prompt_msg_id")
+
         raw_nick = (message.text or "").strip()
         if not re.fullmatch(r"^[a-zA-Z0-9_]{3,16}$", raw_nick):
-            await message.answer("❌ Неверный формат ника. Используйте 3–16 символов: латиница, цифры и _.")
+            new_id = await _edit_or_send_prompt(
+                chat_id=message.chat.id,
+                prompt_msg_id=prompt_msg_id,
+                text=(
+                    "🎮 <b>Доступ к серверам NorthGrid Minecraft</b>\n\n"
+                    "❌ Неверный формат ника. Используйте 3–16 символов: латиница, цифры и _."
+                ),
+            )
+            if new_id and new_id != prompt_msg_id:
+                await state.update_data(prompt_msg_id=new_id)
             return
 
         user_id = message.from_user.id
@@ -263,10 +446,18 @@ def setup_minecraft_routes(core: CoreContext) -> Router:
             )
         ).scalars().first()
         if dup_user is not None or dup_acc is not None:
-            await message.answer(f"❌ Никнейм <code>{raw_nick}</code> уже занят другим игроком. Введите другой:", parse_mode="HTML")
+            new_id = await _edit_or_send_prompt(
+                chat_id=message.chat.id,
+                prompt_msg_id=prompt_msg_id,
+                text=(
+                    "🎮 <b>Доступ к серверам NorthGrid Minecraft</b>\n\n"
+                    f"❌ Никнейм <code>{raw_nick}</code> уже занят другим игроком. Введите другой:"
+                ),
+            )
+            if new_id and new_id != prompt_msg_id:
+                await state.update_data(prompt_msg_id=new_id)
             return
 
-        data = await state.get_data()
         full_name = data.get("full_name", "")
         phone = data.get("phone", "")
         is_phone_shared = bool(data.get("is_phone_shared", False))
@@ -346,15 +537,9 @@ def setup_minecraft_routes(core: CoreContext) -> Router:
         await state.clear()
 
         if is_phone_shared:
-            await message.answer(
-                "✅ <b>Вы автоматически добавлены в вайтлист обоих серверов NorthGrid!</b>",
-                parse_mode="HTML",
-            )
+            notice_text = "✅ <b>Вы добавлены в вайтлист серверов NorthGrid!</b>"
         else:
-            await message.answer(
-                "⏳ <b>Заявка отправлена, ожидайте подтверждения администратора.</b>",
-                parse_mode="HTML",
-            )
+            notice_text = "⏳ <b>Заявка отправлена, ожидайте подтверждения администратора.</b>"
             from web.api.minecraft import get_mc_chat_configs
 
             configs = await get_mc_chat_configs()
@@ -394,7 +579,16 @@ def setup_minecraft_routes(core: CoreContext) -> Router:
             online=settings.MINECRAFT_DEFAULT_ONLINE,
             max_players=settings.MINECRAFT_MAX_PLAYERS,
             server_ip=settings.MINECRAFT_SERVER_IP,
+            notice=notice_text,
         )
+        if prompt_msg_id and core.bot:
+            await _edit_or_send_prompt(
+                chat_id=message.chat.id,
+                prompt_msg_id=prompt_msg_id,
+                text=screen.text,
+                reply_markup=screen.reply_markup,
+            )
+            return
         await core.navigator.render(
             user_id=user_id,
             chat_id=message.chat.id,
