@@ -54,7 +54,7 @@ def test_minecraft_home_screen_navigation():
         "cb_mc_profile",
         "nav:disciplines",
     ]
-    assert "🌲 Vanilla+ (Paper 26.1)" in buttons[0].text
+    assert "🌲 Vanilla+ (Paper 26.3)" in buttons[0].text
     assert "⚙️ Modded (Ascension of Ages)" in buttons[1].text
     assert "👤 Профиль" in buttons[2].text
 

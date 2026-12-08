@@ -36,7 +36,7 @@ def get_minecraft_home_screen(
 
     buttons = [
         [
-            InlineKeyboardButton(text="🌲 Vanilla+ (Paper 26.1)", callback_data="mc:srv:northgrid-vanilla"),
+            InlineKeyboardButton(text="🌲 Vanilla+ (Paper 26.3)", callback_data="mc:srv:northgrid-vanilla"),
         ],
         [
             InlineKeyboardButton(text="⚙️ Modded (Ascension of Ages)", callback_data="mc:srv:northgrid-modded"),
@@ -388,9 +388,9 @@ def _server_status_badge(status: str | None) -> str:
 
 def get_minecraft_server_card_screen(server_slug: str, status: str | None) -> Screen:
     if server_slug == "northgrid-vanilla":
-        title = "🌲 Vanilla+ (Paper 26.1)"
+        title = "🌲 Vanilla+ (Paper 26.3)"
         ip = settings.NORTHGRID_SERVERS.get("northgrid-vanilla", {}).get("address", "vanilla.y-not-devs.com")
-        version = "Paper 26.1 (Java + Bedrock)"
+        version = "Paper 26.3 (Java + Bedrock)"
     else:
         title = "⚙️ Modded (Ascension of Ages)"
         ip = "mod.mc.y-not-devs.com:32849"
