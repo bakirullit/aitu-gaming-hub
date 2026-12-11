@@ -4,6 +4,9 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship, synonym
 from common.database.base import Base, TimestampMixin
 from common.enums import STAFF_ROLE_TITLES, StaffRole, UserRole
 
+# Roles that grant access to the admin panel and moderation tools.
+ADMIN_ROLES: tuple[str, ...] = ("head_admin", "admin", "discipline_admin")
+
 
 class User(Base, TimestampMixin):
     """Core user record identified by Telegram ID with AITU academic verification."""
@@ -101,11 +104,16 @@ class User(Base, TimestampMixin):
 
     @property
     def is_admin(self) -> bool:
-        return (
-            self.is_discipline_admin
-            or self.has_role("head_admin", "discipline_admin", "admin", "staff")
-            or str(self.role).lower() in ["head_admin", "discipline_admin", "admin", "staff"]
-        )
+        """Administrative access (admin panel, moderation). Plain staff sub-roles (SMM, designer...) are NOT admins."""
+        return self.has_role(*ADMIN_ROLES)
+
+    @property
+    def is_head_admin(self) -> bool:
+        return self.has_role("head_admin")
+
+    @property
+    def can_view_ips(self) -> bool:
+        return self.has_role("head_admin", "admin")
 
     def get_staff_roles_display(self) -> list[str]:
         """Friendly display names for all user's staff sub-roles."""

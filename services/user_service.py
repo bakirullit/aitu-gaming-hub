@@ -341,12 +341,15 @@ class UserService:
         if user.username:
             clean_user_tag = user.username.lstrip("@").strip().lower()
             conditions.append(func.lower(PendingStaffMember.username) == clean_user_tag)
-        if user.barcode:
-            conditions.append(PendingStaffMember.barcode == user.barcode.strip())
-        if user.email:
-            clean_email = user.email.strip().lower()
-            conditions.append(func.lower(PendingStaffMember.email) == clean_email)
-            conditions.append(func.lower(PendingStaffMember.corp_email) == clean_email)
+        # Barcode and e-mail are typed in by the user, so they only count once the
+        # account passed academic (corporate e-mail OTP) verification. The personal
+        # e-mail field is never verified, so it is matched against corp_email only.
+        if user.is_verified:
+            if user.barcode:
+                conditions.append(PendingStaffMember.barcode == user.barcode.strip())
+            if user.email:
+                clean_email = user.email.strip().lower()
+                conditions.append(func.lower(PendingStaffMember.corp_email) == clean_email)
 
         if not conditions:
             return False
