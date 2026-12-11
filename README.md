@@ -81,6 +81,172 @@ aitu-gaming-hub/
 
 ---
 
+## 🎮 Minecraft Server Integration Contract
+
+This section is for whoever develops the **PaperMC plugin** and the **NeoForge mod**. The hub talks to a game server in two directions:
+
+| Direction | Endpoint | Purpose |
+|---|---|---|
+| server → hub | `POST /api/server/register` | Server start: announce itself (existing) |
+| server → hub | `POST /api/server/heartbeat` | Every 15–30 s: TPS, MSPT, online players (existing) |
+| server → hub | `POST /api/server/events` | **New.** Push events: join/quit, start/stop, backups |
+| server → hub | `POST /api/server/unregister` | Clean shutdown (existing, optional once `server_stopping` is sent) |
+| hub → server | `POST {MC_SERVER_API_URL}/internal/message` | **New.** Private chat message to an online player |
+| hub → server | `POST {MC_SERVER_API_URL}/internal/whitelist`, `/internal/ban`, `/internal/unban`, `/internal/kick` | Existing moderation calls |
+
+### Authentication
+
+Every server → hub request carries the shared secret from the hub's `MC_SERVER_API_SECRET`:
+
+```
+Authorization: Bearer <MC_SERVER_API_SECRET>
+Content-Type: application/json
+```
+
+Missing or wrong secret → `401`. Secret not configured on the hub → `503`. Hub → server requests carry the same secret twice, in `Authorization: Bearer <secret>` and in `X-Server-Secret: <secret>`; the server must reject anything else with `401`.
+
+### How play sessions are counted
+
+The hub records every stay of a player on a server (join → quit) for statistics and leaderboards. It works in two modes, chosen **per `server_id` automatically**:
+
+1. **Heartbeat mode (fallback, default).** While a server has never sent `player_join` / `player_quit`, the hub compares the player lists of consecutive heartbeats: a new UUID opens a session, a missing UUID closes it. Accuracy equals the heartbeat interval.
+2. **Push mode.** The first `player_join` or `player_quit` from a server switches it to precise event tracking; heartbeat diffing stops for that server (the flag lives in Redis as `mc:push_events:{server_id}` for 30 days and is refreshed by every join/quit event).
+
+In both modes **keep sending heartbeats**: they feed the live status, the TPS/online charts and crash detection. If a server is silent for more than **3 minutes**, the hub closes all its open sessions at the time of the last heartbeat.
+
+### `POST /api/server/events`
+
+Common fields:
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `event` | string | yes | `player_join`, `player_quit`, `server_started`, `server_stopping`, `backup_completed` |
+| `server_id` | string (1–64) | yes | Same id as in `register` / `heartbeat` |
+| `timestamp` | ISO 8601 | no | When it happened, preferably UTC (`2026-12-11T18:30:00Z`). Defaults to receive time. Values more than 1 hour old or more than 60 s in the future are replaced by the receive time. |
+
+Response: `200` with `{"status": "ok", "event": "...", "server_id": "..."}` (plus `closed_sessions` where relevant). Invalid payload → `422` with details. Events are safe to retry.
+
+#### `player_join` / `player_quit`
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `player.uuid` | string (≤36) | yes | The UUID the server uses for the player |
+| `player.name` | string (≤32) | no | In-game nickname (Bedrock players keep their `.` prefix) |
+| `player.telegram_id` | integer | no | Send it if the plugin/mod knows the hub account; otherwise the hub matches by UUID and nickname |
+
+```json
+{
+  "event": "player_join",
+  "server_id": "northgrid-vanilla",
+  "timestamp": "2026-12-11T18:30:00Z",
+  "player": { "uuid": "3f1c2a8e-5b7d-4e2a-9c11-7d0e4b6a9f21", "name": "SteveCraft", "telegram_id": 123456789 }
+}
+```
+
+```json
+{
+  "event": "player_quit",
+  "server_id": "northgrid-vanilla",
+  "player": { "uuid": "3f1c2a8e-5b7d-4e2a-9c11-7d0e4b6a9f21", "name": "SteveCraft" }
+}
+```
+
+A second `player_join` without a `player_quit` closes the previous session and opens a new one, so after a plugin reload it is fine to send `player_join` for everyone online.
+
+#### `server_stopping`
+
+Send it **before** players are kicked.
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `reason` | `restart` \| `stop` | no | Default `restart` |
+| `grace_period_sec` | integer 0–3600 | no | Expected downtime, default `300`. While it lasts the hub knows the outage is planned and will not raise a "server down" alert. |
+
+```json
+{ "event": "server_stopping", "server_id": "northgrid-vanilla", "reason": "restart", "grace_period_sec": 120 }
+```
+
+The hub then closes all open sessions on this server, sets the `stopping` flag for `grace_period_sec`, and sends a Telegram DM to players subscribed to restart notifications (once per shutdown, repeats are ignored).
+
+#### `server_started`
+
+Send it when the server is ready to accept players (after `register`).
+
+```json
+{ "event": "server_started", "server_id": "northgrid-vanilla" }
+```
+
+The hub clears the `stopping` flag, closes sessions left open by the previous run (at the last heartbeat time) and tells subscribers the server is back online.
+
+#### `backup_completed`
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `status` | `success` \| `failed` | no | Default `success` |
+| `size_mb` | number ≥ 0 | no | Archive size |
+| `message` | string (≤500) | no | Archive name or error text |
+
+```json
+{ "event": "backup_completed", "server_id": "northgrid-vanilla", "status": "success", "size_mb": 1834.6, "message": "world-2026-12-11_04-00.tar.zst" }
+```
+
+```json
+{ "event": "backup_completed", "server_id": "northgrid-vanilla", "status": "failed", "message": "No space left on device" }
+```
+
+#### Recommended order on the server side
+
+1. Startup: `POST /api/server/register` → `POST /api/server/events` (`server_started`) → heartbeats every 15–30 s.
+2. Player joins/leaves: `player_join` / `player_quit` right away (async, never block the game thread; on failure retry a few times with backoff, then drop).
+3. Planned restart/stop: `server_stopping` → kick players → shut down.
+4. After each backup: `backup_completed`.
+
+Example with curl:
+
+```bash
+curl -X POST https://aitu-gaming-hub.y-not-devs.com/api/server/events \
+  -H "Authorization: Bearer $MC_SERVER_API_SECRET" \
+  -H "Content-Type: application/json" \
+  -d '{"event":"server_started","server_id":"northgrid-vanilla"}'
+```
+
+### `POST {MC_SERVER_API_URL}/internal/message` (implemented by the plugin/mod)
+
+The hub calls it to show a private message to one online player (for example, a note from an admin). `MC_SERVER_API_URL` is the server's internal HTTP API configured in the hub's `.env`.
+
+Request headers: `Authorization: Bearer <secret>`, `X-Server-Secret: <secret>`, `Content-Type: application/json`.
+
+```json
+{
+  "telegram_id": 123456789,
+  "uuid": "3f1c2a8e-5b7d-4e2a-9c11-7d0e4b6a9f21",
+  "mc_nickname": "SteveCraft",
+  "message": "Please move your farm away from spawn, it is lagging the server.",
+  "sender": "AITU Gaming Hub"
+}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| `uuid` | string | Look the player up by UUID first |
+| `mc_nickname` | string \| null | Fallback lookup by name |
+| `telegram_id` | integer \| null | For logging |
+| `message` | string (≤256) | Plain text. Show it only to that player, e.g. `[AITU Gaming Hub] <message>` |
+| `sender` | string (≤64) | Label for the prefix |
+
+Expected responses:
+
+| Code | Meaning |
+|---|---|
+| `200` | Delivered, body `{"delivered": true}` |
+| `401` | Wrong secret |
+| `409` | Player is not online, body `{"delivered": false, "error": "player_offline"}` |
+| `404` | Endpoint not implemented (the hub shows "not supported by the server yet") |
+
+The hub waits at most 3 seconds, so answer right after queueing the message on the main thread.
+
+---
+
 ## 🚀 Quick Start
 
 ### 1. Environment Setup

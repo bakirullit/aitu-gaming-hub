@@ -1,5 +1,7 @@
-from pydantic import BaseModel, Field
-from typing import Optional
+from datetime import datetime
+from typing import Literal, Optional
+
+from pydantic import BaseModel, Field, model_validator
 
 
 class MinecraftRequestCodePayload(BaseModel):
@@ -142,3 +144,40 @@ class MinecraftServerHeartbeatPayload(BaseModel):
 
 class MinecraftServerUnregisterPayload(BaseModel):
     server_id: str = Field(..., min_length=1, max_length=64)
+
+
+class MinecraftEventPlayer(BaseModel):
+    uuid: str = Field(..., min_length=1, max_length=36, description="Player UUID as seen by the server")
+    name: Optional[str] = Field(None, max_length=32, description="In-game nickname")
+    telegram_id: Optional[int] = Field(None, description="Hub Telegram ID, if the plugin/mod knows it")
+
+
+MinecraftEventType = Literal[
+    "player_join",
+    "player_quit",
+    "server_started",
+    "server_stopping",
+    "backup_completed",
+]
+
+
+class MinecraftServerEventPayload(BaseModel):
+    """Push event from a Minecraft server plugin/mod (POST /api/server/events)."""
+
+    event: MinecraftEventType
+    server_id: str = Field(..., min_length=1, max_length=64)
+    timestamp: Optional[datetime] = Field(None, description="When it happened (ISO 8601). Defaults to receive time.")
+    player: Optional[MinecraftEventPlayer] = None
+    # server_stopping
+    reason: Optional[Literal["restart", "stop"]] = None
+    grace_period_sec: Optional[int] = Field(None, ge=0, le=3600)
+    # backup_completed
+    size_mb: Optional[float] = Field(None, ge=0)
+    status: Optional[Literal["success", "failed"]] = None
+    message: Optional[str] = Field(None, max_length=500)
+
+    @model_validator(mode="after")
+    def _check_event_fields(self) -> "MinecraftServerEventPayload":
+        if self.event in ("player_join", "player_quit") and self.player is None:
+            raise ValueError(f"'player' is required for {self.event}")
+        return self
