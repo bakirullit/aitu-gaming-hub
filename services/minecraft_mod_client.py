@@ -96,3 +96,27 @@ async def push_kick(
         },
     )
 
+
+
+async def push_message(
+    telegram_id: Optional[int],
+    uuid_str: str,
+    mc_nickname: Optional[str],
+    message: str,
+    sender: str = "AITU Gaming Hub",
+) -> tuple[bool, str]:
+    """Delivers a private chat message to an online player.
+
+    Contract: POST {MC_SERVER_API_URL}/internal/message, see README.md.
+    "HTTP 404" means the server plugin/mod does not implement it yet.
+    """
+    return await _post_mod_endpoint(
+        "/internal/message",
+        {
+            "telegram_id": telegram_id,
+            "uuid": uuid_str,
+            "mc_nickname": mc_nickname,
+            "message": message[:256],
+            "sender": sender[:64],
+        },
+    )

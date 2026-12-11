@@ -9,7 +9,7 @@ from common.database.session import db_manager
 from common.models.user import User
 from common.enums import UserRole
 from common.dtos.web import UserResponse, PaginatedUsersResponse, RoleUpdateRequest
-from web.api.dependencies import get_current_admin, get_db_session
+from web.api.dependencies import get_current_admin, get_current_head_admin, get_db_session
 from web.api.auth import auth_router
 from web.api.disciplines import disciplines_router
 from web.api.chats import chats_router
@@ -27,6 +27,7 @@ from web.api.v1.lootbox import lootbox_router
 from web.api.helpdesk import helpdesk_admin_router
 from web.api.tournaments import tournaments_admin_router
 from web.api.minecraft import minecraft_admin_router
+from web.api.minecraft_admin_ext import minecraft_admin_ext_router
 from web.api.dashboard import dashboard_admin_router
 from web.api.broadcast import broadcast_admin_router
 from web.api.logs import logs_admin_router
@@ -43,6 +44,7 @@ web_router.include_router(helpdesk_admin_router)
 web_router.include_router(tournaments_admin_router)
 if settings.ENABLE_MINECRAFT:
     web_router.include_router(minecraft_admin_router)
+    web_router.include_router(minecraft_admin_ext_router)
 web_router.include_router(dashboard_admin_router)
 web_router.include_router(broadcast_admin_router)
 web_router.include_router(logs_admin_router)
@@ -133,7 +135,7 @@ async def update_role(
     telegram_id: int,
     payload: RoleUpdateRequest,
     session: AsyncSession = Depends(get_db_session),
-    admin: User = Depends(get_current_admin)
+    admin: User = Depends(get_current_head_admin)
 ):
     if telegram_id == admin.telegram_id and payload.role != admin.role:
         # Check if they are the only HEAD_ADMIN before allowing self-demotion

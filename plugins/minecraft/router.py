@@ -7,7 +7,7 @@ from aiogram import F, Router
 from aiogram.filters import Command
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
-from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, KeyboardButton, Message, ReplyKeyboardMarkup, ReplyKeyboardRemove
+from aiogram.types import CallbackQuery, ForceReply, InlineKeyboardButton, InlineKeyboardMarkup, KeyboardButton, Message, ReplyKeyboardMarkup, ReplyKeyboardRemove
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -21,6 +21,13 @@ from common.models.minecraft import (
 from common.models.user import User
 from core.context import CoreContext
 from plugins.minecraft.screens import (
+    ACCESS_REASON_MAX_LEN,
+    get_access_reason_prompt_markup,
+    get_access_reason_prompt_text,
+    get_access_status_notice,
+    get_minecraft_notify_settings_screen,
+    get_minecraft_stats_screen,
+    get_minecraft_top_screen,
     get_minecraft_add_friend_prompt_screen,
     get_minecraft_channel_screen,
     get_minecraft_code_screen,
@@ -52,6 +59,14 @@ class MinecraftRegSG(StatesGroup):
     full_name = State()
     phone = State()
     mc_nickname = State()
+    reason = State()
+
+
+class MinecraftAdminSG(StatesGroup):
+    reject_reason = State()
+
+
+ACCESS_REAPPLY_COOLDOWN_HOURS = 24
 
 
 # Aliases for backward compatibility and specification conformance
@@ -221,6 +236,31 @@ def setup_minecraft_routes(core: CoreContext) -> Router:
         if new_id and new_id != prompt_msg_id:
             await state.update_data(prompt_msg_id=new_id)
 
+    async def _access_notice(user_id: int, session: AsyncSession) -> tuple[str | None, bool]:
+        """Notice for pending/rejected whitelist requests and whether the player may re-apply."""
+        from datetime import datetime, timedelta, timezone
+
+        from common.models.minecraft import MinecraftServerAccess
+        from services.minecraft_stats_service import ensure_utc
+
+        rows = (
+            await session.execute(select(MinecraftServerAccess).where(MinecraftServerAccess.user_id == user_id))
+        ).scalars().all()
+        if not rows or any(r.status == "approved" for r in rows):
+            return None, False
+        if any(r.status == "pending" for r in rows):
+            return get_access_status_notice("pending", None, None), False
+        if all(r.status == "rejected" for r in rows):
+            reviewed = [ensure_utc(r.reviewed_at) for r in rows if r.reviewed_at]
+            comment = next((r.review_comment for r in rows if r.review_comment), None)
+            retry_hours = None
+            if reviewed:
+                wait = max(reviewed) + timedelta(hours=ACCESS_REAPPLY_COOLDOWN_HOURS) - datetime.now(timezone.utc)
+                if wait.total_seconds() > 0:
+                    retry_hours = max(1, int(wait.total_seconds() // 3600) + (1 if wait.total_seconds() % 3600 else 0))
+            return get_access_status_notice("rejected", comment, retry_hours), retry_hours is None
+        return None, False
+
     @router.callback_query(F.data.in_(["nav:minecraft", "mc:home"]))
     async def cb_minecraft_home(callback: CallbackQuery, session: AsyncSession, state: FSMContext) -> None:
         await state.clear()
@@ -263,11 +303,14 @@ def setup_minecraft_routes(core: CoreContext) -> Router:
             await callback.answer()
             return
 
+        notice, can_reapply = await _access_notice(user_id, session)
         screen = get_minecraft_home_screen(
             linked_nick=linked_nick,
             online=settings.MINECRAFT_DEFAULT_ONLINE,
             max_players=settings.MINECRAFT_MAX_PLAYERS,
             server_ip=settings.MINECRAFT_SERVER_IP,
+            notice=notice,
+            can_reapply=can_reapply,
         )
         await core.navigator.render(
             user_id=user_id,
@@ -318,11 +361,14 @@ def setup_minecraft_routes(core: CoreContext) -> Router:
             )
             return
 
+        notice, can_reapply = await _access_notice(user_id, session)
         screen = get_minecraft_home_screen(
             linked_nick=linked_nick,
             online=settings.MINECRAFT_DEFAULT_ONLINE,
             max_players=settings.MINECRAFT_MAX_PLAYERS,
             server_ip=settings.MINECRAFT_SERVER_IP,
+            notice=notice,
+            can_reapply=can_reapply,
         )
         await core.navigator.render(
             user_id=user_id,
@@ -536,54 +582,33 @@ def setup_minecraft_routes(core: CoreContext) -> Router:
         await session.commit()
         await state.clear()
 
-        if is_phone_shared:
-            notice_text = "✅ <b>Вы добавлены в вайтлист серверов NorthGrid!</b>"
-        else:
-            notice_text = "⏳ <b>Заявка отправлена, ожидайте подтверждения администратора.</b>"
-            from web.api.minecraft import get_mc_chat_configs
-
-            configs = await get_mc_chat_configs()
-            admin_chat_id = (
-                configs.get("staff_chat_id")
-                or settings.ADMIN_CHAT_ID
-                or settings.HELPDESK_ADMIN_CHAT_ID
-                or settings.STAFF_MAIN_CHAT_ID
+        if not is_phone_shared:
+            # Step 4/4: a short note for the admins; the request card is sent after it.
+            await state.set_state(MinecraftRegSG.reason)
+            await state.update_data(prompt_msg_id=prompt_msg_id, phone=phone, reapply=False)
+            new_id = await _edit_or_send_prompt(
+                chat_id=message.chat.id,
+                prompt_msg_id=prompt_msg_id,
+                text=get_access_reason_prompt_text(),
+                reply_markup=get_access_reason_prompt_markup(),
             )
-            if admin_chat_id and core.bot:
-                admin_kb = InlineKeyboardMarkup(
-                    inline_keyboard=[
-                        [
-                            InlineKeyboardButton(text="✅ Одобрить", callback_data=f"mc_wl:approve_user:{user_id}"),
-                            InlineKeyboardButton(text="❌ Отклонить", callback_data=f"mc_wl:reject_user:{user_id}"),
-                        ]
-                    ]
-                )
-                try:
-                    await core.bot.send_message(
-                        chat_id=admin_chat_id,
-                        text=(
-                            f"📥 <b>Новая заявка в вайтлист NorthGrid</b>\n\n"
-                            f"• ФИО: <b>{full_name}</b>\n"
-                            f"• Телефон: <code>{phone}</code> (введён вручную)\n"
-                            f"• Никнейм: <code>{raw_nick}</code>\n"
-                            f"• Telegram: @{message.from_user.username or '—'} (<code>{user_id}</code>)"
-                        ),
-                        parse_mode="HTML",
-                        reply_markup=admin_kb,
-                    )
-                except Exception as exc:
-                    logger.warning(f"Failed to send registration card to admin chat: {exc}")
+            if new_id and new_id != prompt_msg_id:
+                await state.update_data(prompt_msg_id=new_id)
+            return
 
         screen = get_minecraft_home_screen(
             linked_nick=raw_nick,
             online=settings.MINECRAFT_DEFAULT_ONLINE,
             max_players=settings.MINECRAFT_MAX_PLAYERS,
             server_ip=settings.MINECRAFT_SERVER_IP,
-            notice=notice_text,
+            notice="✅ <b>Вы добавлены в вайтлист серверов NorthGrid!</b>",
         )
+        await _show_screen_in_prompt(user_id, message.chat.id, prompt_msg_id, screen)
+
+    async def _show_screen_in_prompt(user_id: int, chat_id: int, prompt_msg_id: int | None, screen) -> None:
         if prompt_msg_id and core.bot:
             await _edit_or_send_prompt(
-                chat_id=message.chat.id,
+                chat_id=chat_id,
                 prompt_msg_id=prompt_msg_id,
                 text=screen.text,
                 reply_markup=screen.reply_markup,
@@ -591,11 +616,227 @@ def setup_minecraft_routes(core: CoreContext) -> Router:
             return
         await core.navigator.render(
             user_id=user_id,
-            chat_id=message.chat.id,
+            chat_id=chat_id,
             screen=screen,
             screen_id="minecraft:home",
             push_to_history=True,
         )
+
+    # --------------------------------------------------------------------------
+    # Whitelist requests: reason step, admin card, re-apply after rejection
+    # --------------------------------------------------------------------------
+    def _admin_chat_ids(configs: dict) -> set[int]:
+        return {
+            cid
+            for cid in (
+                configs.get("staff_chat_id"),
+                settings.ADMIN_CHAT_ID,
+                settings.HELPDESK_ADMIN_CHAT_ID,
+                settings.STAFF_MAIN_CHAT_ID,
+            )
+            if cid is not None
+        }
+
+    async def _send_admin_access_card(user: User, phone: str | None, reason: str | None, reapply: bool) -> None:
+        import html as html_lib
+
+        from web.api.minecraft import get_mc_chat_configs
+
+        configs = await get_mc_chat_configs()
+        admin_chat_id = (
+            configs.get("staff_chat_id")
+            or settings.ADMIN_CHAT_ID
+            or settings.HELPDESK_ADMIN_CHAT_ID
+            or settings.STAFF_MAIN_CHAT_ID
+        )
+        if not admin_chat_id or not core.bot:
+            return
+        uid = user.telegram_id
+        admin_kb = InlineKeyboardMarkup(
+            inline_keyboard=[
+                [
+                    InlineKeyboardButton(text="✅ Одобрить", callback_data=f"mc_wl:approve_user:{uid}"),
+                    InlineKeyboardButton(text="❌ Отклонить", callback_data=f"mc_wl:reject_user:{uid}"),
+                ],
+                [InlineKeyboardButton(text="✍️ Отклонить с причиной", callback_data=f"mc_wl:reject_reason:{uid}")],
+            ]
+        )
+        title = "🔁 Повторная заявка в вайтлист NorthGrid" if reapply else "📥 Новая заявка в вайтлист NorthGrid"
+        esc = html_lib.escape
+        text = (
+            f"<b>{title}</b>\n\n"
+            f"• ФИО: <b>{esc(user.full_name or '—')}</b>\n"
+            f"• Телефон: <code>{esc(phone or user.phone_number or '—')}</code> (введён вручную)\n"
+            f"• Никнейм: <code>{esc(user.minecraft_nickname or '—')}</code>\n"
+            f"• Telegram: @{esc(user.username or '—')} (<code>{uid}</code>)\n"
+            f"• О себе: {esc(reason) if reason else '<i>не указано</i>'}"
+        )
+        try:
+            await core.bot.send_message(chat_id=admin_chat_id, text=text, parse_mode="HTML", reply_markup=admin_kb)
+        except Exception as exc:
+            logger.warning(f"Failed to send registration card to admin chat: {exc}")
+
+    async def _submit_access_request(
+        user_id: int, chat_id: int, state: FSMContext, session: AsyncSession, reason: str | None
+    ) -> None:
+        from common.models.minecraft import MinecraftServerAccess
+
+        data = await state.get_data()
+        prompt_msg_id = data.get("prompt_msg_id")
+        reapply = bool(data.get("reapply"))
+        await state.clear()
+
+        rows = (
+            await session.execute(select(MinecraftServerAccess).where(MinecraftServerAccess.user_id == user_id))
+        ).scalars().all()
+        for r in rows:
+            r.request_reason = reason
+            if reapply:
+                r.status = "pending"
+                r.review_comment = None
+                r.reviewed_at = None
+                r.reviewed_by = None
+        user = (await session.execute(select(User).where(User.telegram_id == user_id))).scalar_one_or_none()
+        await session.commit()
+
+        if user:
+            await _send_admin_access_card(user, data.get("phone"), reason, reapply)
+
+        _, linked_nick = await _get_user_and_nick(user_id, session)
+        screen = get_minecraft_home_screen(
+            linked_nick=linked_nick,
+            online=settings.MINECRAFT_DEFAULT_ONLINE,
+            max_players=settings.MINECRAFT_MAX_PLAYERS,
+            server_ip=settings.MINECRAFT_SERVER_IP,
+            notice="⏳ <b>Заявка отправлена, ожидайте подтверждения администратора.</b>",
+        )
+        await _show_screen_in_prompt(user_id, chat_id, prompt_msg_id, screen)
+
+    @router.message(MinecraftRegSG.reason)
+    async def mc_reg_reason(message: Message, state: FSMContext, session: AsyncSession) -> None:
+        await _safe_delete_message(message)
+        reason = (message.text or "").strip()
+        if not reason:
+            data = await state.get_data()
+            await _edit_or_send_prompt(
+                chat_id=message.chat.id,
+                prompt_msg_id=data.get("prompt_msg_id"),
+                text=get_access_reason_prompt_text(None) + "\n\n❌ Отправьте текстовое сообщение или нажмите «Пропустить».",
+                reply_markup=get_access_reason_prompt_markup(),
+            )
+            return
+        await _submit_access_request(
+            message.from_user.id, message.chat.id, state, session, reason[:ACCESS_REASON_MAX_LEN]
+        )
+
+    @router.callback_query(F.data == "mc:reason:skip", MinecraftRegSG.reason)
+    async def cb_mc_reason_skip(callback: CallbackQuery, state: FSMContext, session: AsyncSession) -> None:
+        await _submit_access_request(callback.from_user.id, callback.message.chat.id, state, session, None)
+        await callback.answer()
+
+    @router.callback_query(F.data == "mc:reapply")
+    async def cb_mc_reapply(callback: CallbackQuery, state: FSMContext, session: AsyncSession) -> None:
+        notice, can_reapply = await _access_notice(callback.from_user.id, session)
+        if not can_reapply:
+            await callback.answer(
+                "Повторную заявку пока подать нельзя." if notice else "Активной отклонённой заявки нет.",
+                show_alert=True,
+            )
+            return
+        await state.clear()
+        await state.set_state(MinecraftRegSG.reason)
+        await state.update_data(prompt_msg_id=callback.message.message_id, reapply=True)
+        await _edit_or_send_prompt(
+            chat_id=callback.message.chat.id,
+            prompt_msg_id=callback.message.message_id,
+            text=get_access_reason_prompt_text(None),
+            reply_markup=get_access_reason_prompt_markup(),
+        )
+        await callback.answer()
+
+    # --------------------------------------------------------------------------
+    # Statistics, leaderboard, notification settings
+    # --------------------------------------------------------------------------
+    @router.callback_query(F.data == "mc:stats")
+    async def cb_mc_stats(callback: CallbackQuery, session: AsyncSession) -> None:
+        from services.minecraft_player_stats import get_player_stats
+        from services.minecraft_stats_service import utcnow
+
+        user_id = callback.from_user.id
+        _, linked_nick = await _get_user_and_nick(user_id, session)
+        stats = await get_player_stats(session, user_id, utcnow())
+        await core.navigator.render(
+            user_id=user_id,
+            chat_id=callback.message.chat.id,
+            screen=get_minecraft_stats_screen(linked_nick, stats),
+            screen_id="minecraft:stats",
+            push_to_history=True,
+        )
+        await callback.answer()
+
+    @router.callback_query(F.data.startswith("mc:top:"))
+    async def cb_mc_top(callback: CallbackQuery, session: AsyncSession) -> None:
+        from services.minecraft_player_stats import PERIOD_DAYS, get_leaderboard
+        from services.minecraft_stats_service import utcnow
+
+        period = callback.data.split(":", 2)[2]
+        if period not in PERIOD_DAYS:
+            period = "week"
+        board = await get_leaderboard(session, period, utcnow(), viewer_id=callback.from_user.id)
+        await core.navigator.render(
+            user_id=callback.from_user.id,
+            chat_id=callback.message.chat.id,
+            screen=get_minecraft_top_screen(board),
+            screen_id=f"minecraft:top:{period}",
+            push_to_history=False,
+        )
+        await callback.answer()
+
+    async def _get_notify_prefs(user_id: int, session: AsyncSession):
+        from common.models.minecraft_stats import MinecraftNotificationPrefs
+
+        return (
+            await session.execute(
+                select(MinecraftNotificationPrefs).where(MinecraftNotificationPrefs.user_id == user_id)
+            )
+        ).scalar_one_or_none()
+
+    @router.callback_query(F.data.startswith("mc:notify"))
+    async def cb_mc_notify(callback: CallbackQuery, session: AsyncSession) -> None:
+        from common.models.minecraft_stats import MinecraftNotificationPrefs
+
+        user_id = callback.from_user.id
+        prefs = await _get_notify_prefs(user_id, session)
+        friend_online = prefs.friend_online if prefs else MinecraftNotificationPrefs.DEFAULT_FRIEND_ONLINE
+        server_restart = prefs.server_restart if prefs else MinecraftNotificationPrefs.DEFAULT_SERVER_RESTART
+
+        parts = callback.data.split(":")
+        if len(parts) == 4 and parts[2] == "toggle" and parts[3] in ("friend_online", "server_restart"):
+            user_exists = (
+                await session.execute(select(User.telegram_id).where(User.telegram_id == user_id))
+            ).scalar_one_or_none()
+            if not user_exists:
+                await callback.answer("⚠️ Сначала запустите бота через /start.", show_alert=True)
+                return
+            if parts[3] == "friend_online":
+                friend_online = not friend_online
+            else:
+                server_restart = not server_restart
+            if prefs is None:
+                prefs = MinecraftNotificationPrefs(user_id=user_id)
+                session.add(prefs)
+            prefs.friend_online = friend_online
+            prefs.server_restart = server_restart
+            await session.commit()
+
+        await core.navigator.render(
+            user_id=user_id,
+            chat_id=callback.message.chat.id,
+            screen=get_minecraft_notify_settings_screen(friend_online, server_restart),
+            screen_id="minecraft:notify",
+            push_to_history=len(parts) == 2,
+        )
+        await callback.answer()
 
     @router.callback_query(F.data.startswith("mc:srv:"))
     async def cb_mc_server_card(callback: CallbackQuery, session: AsyncSession) -> None:
@@ -1263,6 +1504,8 @@ def setup_minecraft_routes(core: CoreContext) -> Router:
             telegram_id=target.telegram_id,
             reason=reason,
             duration_minutes=duration_min,
+            actor_tg_id=message.from_user.id,
+            actor_name=f"@{message.from_user.username}" if message.from_user.username else str(message.from_user.id),
         )
         until_txt = user.banned_until.strftime("%d.%m.%Y %H:%M UTC") if user.banned_until else "навсегда"
         extra = f"\nRCON: <code>{rcon_msg}</code>" if rcon_msg else ""
@@ -1287,7 +1530,12 @@ def setup_minecraft_routes(core: CoreContext) -> Router:
             await message.answer("❌ Игрок не найден в базе данных.")
             return
 
-        user, sync_msg = await unban_player(session, target.telegram_id)
+        user, sync_msg = await unban_player(
+            session,
+            target.telegram_id,
+            actor_tg_id=message.from_user.id,
+            actor_name=f"@{message.from_user.username}" if message.from_user.username else str(message.from_user.id),
+        )
         extra = f"\nMod API: <code>{sync_msg}</code>" if sync_msg else ""
         await message.answer(
             f"✅ Бан снят с игрока <code>{user.telegram_id}</code> (@{user.username or '—'}).{extra}",
@@ -1342,64 +1590,143 @@ def setup_minecraft_routes(core: CoreContext) -> Router:
             parse_mode="HTML",
         )
 
-    @router.callback_query(F.data.startswith("mc_wl:"))
-    async def cb_mc_server_wl_decision(callback: CallbackQuery, session: AsyncSession) -> None:
+    async def _can_review_requests(user_id: int, chat_id: int | None, session: AsyncSession) -> bool:
         from web.api.minecraft import get_mc_chat_configs
 
-        actor = (
-            await session.execute(select(User).where(User.telegram_id == callback.from_user.id))
-        ).scalar_one_or_none()
-        is_admin = bool(actor and actor.is_admin)
+        actor = (await session.execute(select(User).where(User.telegram_id == user_id))).scalar_one_or_none()
+        if actor and actor.is_admin:
+            return True
+        return chat_id is not None and chat_id in _admin_chat_ids(await get_mc_chat_configs())
 
-        configs = await get_mc_chat_configs()
-        allowed_chat_ids = {
-            cid
-            for cid in (
-                configs.get("staff_chat_id"),
-                settings.ADMIN_CHAT_ID,
-                settings.HELPDESK_ADMIN_CHAT_ID,
-                settings.STAFF_MAIN_CHAT_ID,
-            )
-            if cid is not None
-        }
-        in_staff_chat = bool(callback.message and callback.message.chat.id in allowed_chat_ids)
-        if not (is_admin or in_staff_chat):
+    async def _apply_user_decision(
+        session: AsyncSession, target_id: int, new_status: str, reviewer_id: int, comment: str | None
+    ) -> str | None:
+        """Sets the status of all of a player's server requests. Returns the player DM text, None if no request."""
+        import html as html_lib
+        from datetime import datetime, timezone
+
+        from common.models.minecraft import MinecraftServerAccess
+
+        rows = (
+            await session.execute(select(MinecraftServerAccess).where(MinecraftServerAccess.user_id == target_id))
+        ).scalars().all()
+        if not rows:
+            return None
+        now = datetime.now(timezone.utc)
+        for r in rows:
+            r.status = new_status
+            r.reviewed_by = reviewer_id
+            r.reviewed_at = now
+            r.review_comment = comment
+        user = (await session.execute(select(User).where(User.telegram_id == target_id))).scalar_one_or_none()
+        if user and new_status == "approved":
+            user.is_whitelisted = True
+        await session.commit()
+        if new_status == "approved":
+            return "🎉 <b>Ваша заявка в вайтлист NorthGrid одобрена!</b>"
+        text = "❌ <b>Ваша заявка в вайтлист NorthGrid отклонена администратором.</b>"
+        if comment:
+            text += f"\nПричина: {html_lib.escape(comment)}"
+        text += f"\n\nПодать заявку снова можно через {ACCESS_REAPPLY_COOLDOWN_HOURS} ч в меню Minecraft."
+        return text
+
+    async def _notify_player(notify_user_id: int, notify_text: str) -> None:
+        if not core.bot:
+            return
+        menu_kb = InlineKeyboardMarkup(
+            inline_keyboard=[[InlineKeyboardButton(text="🎮 Меню Minecraft", callback_data="nav:minecraft")]]
+        )
+        sent = False
+        try:
+            anchor_id = await core.navigator.get_anchor_id(notify_user_id)
+            if anchor_id:
+                await core.bot.edit_message_text(
+                    chat_id=notify_user_id,
+                    message_id=anchor_id,
+                    text=notify_text,
+                    parse_mode="HTML",
+                    reply_markup=menu_kb,
+                )
+                sent = True
+        except Exception:
+            sent = False
+        if not sent:
+            try:
+                await core.bot.send_message(
+                    chat_id=notify_user_id,
+                    text=notify_text,
+                    parse_mode="HTML",
+                    reply_markup=menu_kb,
+                )
+            except Exception as exc:
+                logger.warning(f"Failed to notify player {notify_user_id}: {exc}")
+
+    async def _audit_decision(session: AsyncSession, admin, new_status: str, target_id: int, comment: str | None) -> None:
+        from services.audit_service import log_audit_event
+
+        admin_tag = f"@{admin.username}" if admin.username else str(admin.id)
+        wl_verb = "✅ Одобрен вайтлист" if new_status == "approved" else "❌ Отклонён вайтлист"
+        reason = f" — {comment}" if comment else ""
+        await log_audit_event(
+            session=session,
+            category="whitelist",
+            summary=f"{wl_verb}: {admin_tag} (#{admin.id}) → Игрок #{target_id}{reason}",
+            actor_tg_id=admin.id,
+            actor_name=admin_tag,
+            commit=True,
+            target_tg_id=target_id,
+        )
+
+    @router.callback_query(F.data.startswith("mc_wl:"))
+    async def cb_mc_server_wl_decision(
+        callback: CallbackQuery, session: AsyncSession, state: FSMContext | None = None
+    ) -> None:
+        chat_id = callback.message.chat.id if callback.message else None
+        if not await _can_review_requests(callback.from_user.id, chat_id, session):
             await callback.answer("⛔ Недостаточно прав для этого действия", show_alert=True)
             return
 
         _, action, target_id_str = callback.data.split(":", 2)
-        if not target_id_str.isdigit() or action not in {"approve", "reject", "approve_user", "reject_user"}:
+        if not target_id_str.isdigit() or action not in {
+            "approve", "reject", "approve_user", "reject_user", "reject_reason",
+        }:
             await callback.answer("Некорректный запрос.", show_alert=True)
             return
 
         from common.models.minecraft import MinecraftServerAccess
 
-        new_status = "approved" if action.startswith("approve") else "rejected"
         target_id = int(target_id_str)
 
+        if action == "reject_reason":
+            if state is None or core.bot is None or callback.message is None:
+                await callback.answer("Недоступно.", show_alert=True)
+                return
+            await state.set_state(MinecraftAdminSG.reject_reason)
+            await state.update_data(
+                reject_target_id=target_id,
+                card_chat_id=callback.message.chat.id,
+                card_message_id=callback.message.message_id,
+            )
+            await core.bot.send_message(
+                chat_id=callback.message.chat.id,
+                text=f"✍️ Напишите причину отказа для игрока <code>{target_id}</code> ответом на это сообщение:",
+                parse_mode="HTML",
+                reply_markup=ForceReply(selective=True, input_field_placeholder="Причина отказа"),
+            )
+            await callback.answer()
+            return
+
+        new_status = "approved" if action.startswith("approve") else "rejected"
+
         if action.endswith("_user"):
-            rows = (
-                await session.execute(
-                    select(MinecraftServerAccess).where(MinecraftServerAccess.user_id == target_id)
-                )
-            ).scalars().all()
-            if not rows:
+            notify_text = await _apply_user_decision(session, target_id, new_status, callback.from_user.id, None)
+            if notify_text is None:
                 await callback.answer("Заявка не найдена.", show_alert=True)
                 return
-            for r in rows:
-                r.status = new_status
-                r.reviewed_by = callback.from_user.id
-            user = (await session.execute(select(User).where(User.telegram_id == target_id))).scalar_one_or_none()
-            if user and new_status == "approved":
-                user.is_whitelisted = True
-            await session.commit()
             notify_user_id = target_id
-            notify_text = (
-                "🎉 <b>Ваша заявка в вайтлист NorthGrid одобрена!</b>"
-                if new_status == "approved"
-                else "❌ Ваша заявка в вайтлист NorthGrid отклонена администратором."
-            )
         else:
+            from datetime import datetime, timezone
+
             access = (
                 await session.execute(select(MinecraftServerAccess).where(MinecraftServerAccess.id == target_id))
             ).scalar_one_or_none()
@@ -1408,6 +1735,7 @@ def setup_minecraft_routes(core: CoreContext) -> Router:
                 return
             access.status = new_status
             access.reviewed_by = callback.from_user.id
+            access.reviewed_at = datetime.now(timezone.utc)
             await session.commit()
             notify_user_id = access.user_id
             srv = settings.NORTHGRID_SERVERS.get(access.server_slug, {"name": access.server_slug, "address": "vanilla.y-not-devs.com", "java_port": "25565", "bedrock_port": "19132"})
@@ -1432,47 +1760,45 @@ def setup_minecraft_routes(core: CoreContext) -> Router:
             )
 
         if core.bot:
-            from services.audit_service import log_audit_event
-
-            admin_tag = f"@{callback.from_user.username}" if callback.from_user.username else str(callback.from_user.id)
-            wl_verb = "✅ Одобрен вайтлист" if new_status == "approved" else "❌ Отклонён вайтлист"
-            await log_audit_event(
-                session=session,
-                category="whitelist",
-                summary=f"{wl_verb}: {admin_tag} (#{callback.from_user.id}) → Игрок #{notify_user_id}",
-                actor_tg_id=callback.from_user.id,
-                actor_name=admin_tag,
-                commit=True,
-            )
-            menu_kb = InlineKeyboardMarkup(
-                inline_keyboard=[[InlineKeyboardButton(text="🎮 Меню Minecraft", callback_data="nav:minecraft")]]
-            )
-            sent = False
-            try:
-                anchor_id = await core.navigator.get_anchor_id(notify_user_id)
-                if anchor_id:
-                    await core.bot.edit_message_text(
-                        chat_id=notify_user_id,
-                        message_id=anchor_id,
-                        text=notify_text,
-                        parse_mode="HTML",
-                        reply_markup=menu_kb,
-                    )
-                    sent = True
-            except Exception:
-                sent = False
-            if not sent:
-                try:
-                    await core.bot.send_message(
-                        chat_id=notify_user_id,
-                        text=notify_text,
-                        parse_mode="HTML",
-                        reply_markup=menu_kb,
-                    )
-                except Exception as exc:
-                    logger.warning(f"Failed to notify player {notify_user_id}: {exc}")
+            await _audit_decision(session, callback.from_user, new_status, notify_user_id, None)
+            await _notify_player(notify_user_id, notify_text)
 
         await callback.answer(f"Статус: {new_status}")
+
+    @router.message(MinecraftAdminSG.reject_reason)
+    async def mc_admin_reject_reason(message: Message, state: FSMContext, session: AsyncSession) -> None:
+        import html as html_lib
+
+        data = await state.get_data()
+        await state.clear()
+        if not await _can_review_requests(message.from_user.id, message.chat.id, session):
+            return
+        target_id = data.get("reject_target_id")
+        comment = (message.text or "").strip()[:300]
+        if not target_id or not comment:
+            await message.answer("Причина не получена, заявка не изменена. Нажмите «Отклонить с причиной» ещё раз.")
+            return
+
+        notify_text = await _apply_user_decision(session, int(target_id), "rejected", message.from_user.id, comment)
+        if notify_text is None:
+            await message.answer("Заявка не найдена.")
+            return
+
+        if core.bot and data.get("card_chat_id") and data.get("card_message_id"):
+            try:
+                await core.bot.edit_message_reply_markup(
+                    chat_id=data["card_chat_id"], message_id=data["card_message_id"], reply_markup=None
+                )
+            except Exception:
+                pass
+        admin_tag = f"@{message.from_user.username}" if message.from_user.username else str(message.from_user.id)
+        await message.answer(
+            f"❌ Заявка игрока <code>{target_id}</code> отклонена ({html_lib.escape(admin_tag)}).\n"
+            f"Причина: {html_lib.escape(comment)}",
+            parse_mode="HTML",
+        )
+        await _audit_decision(session, message.from_user, "rejected", int(target_id), comment)
+        await _notify_player(int(target_id), notify_text)
 
     @router.callback_query(F.data.startswith("mc_2fa:"))
     async def cb_mc_2fa_decision(callback: CallbackQuery, session: AsyncSession) -> None:

@@ -12,6 +12,7 @@ from common.models.ticket import HelpdeskTicket
 from common.models.tournament import TournamentBooking
 from common.models.user import User
 from core.lifespan import runtime
+from services.minecraft_admin_service import present_text
 from web.api.dependencies import get_current_admin, get_db_session
 
 logger = logging.getLogger("web.api.logs")
@@ -103,7 +104,7 @@ async def get_audit_logs(
         events.append({
             "source": f"Audit:{a.category}",
             "level": "INFO",
-            "event": a.summary,
+            "event": present_text(a.summary, admin.can_view_ips),
             "actor": a.actor_name or (f"ID {a.actor_tg_id}" if a.actor_tg_id else "System"),
             "timestamp": a.created_at,
         })

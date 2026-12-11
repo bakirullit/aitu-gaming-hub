@@ -25,6 +25,7 @@ from common.dtos.minecraft import (
     MinecraftRequestCodeResponse,
     MinecraftServerHeartbeatPayload,
     MinecraftServerInfoResponse,
+    MinecraftServerEventPayload,
     MinecraftServerRegisterPayload,
     MinecraftServerUnregisterPayload,
     MinecraftStatusResponse,
@@ -42,8 +43,24 @@ from common.models.minecraft import (
     MinecraftWhitelist,
     offline_player_uuid,
 )
+from common.models.minecraft_stats import MinecraftBackup
 from common.models.user import User
 from core.lifespan import runtime
+from services.minecraft_notify import notify_friends_online, notify_server_started, notify_server_stopping
+from services.minecraft_stats_service import (
+    DEFAULT_STOP_GRACE_SEC,
+    HEARTBEAT_GAP_SEC,
+    clear_stopping,
+    close_open_sessions,
+    ensure_utc,
+    handle_player_join,
+    handle_player_quit,
+    is_push_mode,
+    mark_push_mode,
+    set_stopping,
+    sync_sessions_from_heartbeat,
+    utcnow,
+)
 from services.minecraft_access_service import (
     ban_player,
     check_mc_access,
@@ -60,61 +77,15 @@ from web.api.dependencies import get_current_admin, get_current_user, get_db_ses
 
 logger = logging.getLogger("web.api.minecraft")
 
-# In-memory fallback cache when Redis is unavailable (e.g. offline unit testing)
-_fallback_cache: dict[str, tuple[str, float]] = {}
-
-
-async def _cache_set(key: str, value: str, ex: int = 300) -> None:
-    _fallback_cache[key] = (value, time.time() + ex)
-    if runtime.redis:
-        try:
-            await runtime.redis.set(key, value, ex=ex)
-        except Exception as exc:
-            logger.warning(f"Redis set failed for {key}: {exc}")
-
-
-async def _cache_set_nx(key: str, value: str, ex: int = 30) -> bool:
-    if runtime.redis:
-        try:
-            acquired = await runtime.redis.set(key, value, ex=ex, nx=True)
-            if acquired:
-                _fallback_cache[key] = (value, time.time() + ex)
-            return bool(acquired)
-        except Exception as exc:
-            logger.warning(f"Redis set nx failed for {key}: {exc}")
-    now = time.time()
-    entry = _fallback_cache.get(key)
-    if entry and now <= entry[1]:
-        return False
-    _fallback_cache[key] = (value, now + ex)
-    return True
-
-
-async def _cache_get(key: str) -> Optional[str]:
-    if runtime.redis:
-        try:
-            val = await runtime.redis.get(key)
-            if isinstance(val, (str, bytes)):
-                return val.decode() if isinstance(val, bytes) else val
-        except Exception as exc:
-            logger.warning(f"Redis get failed for {key}: {exc}")
-    entry = _fallback_cache.get(key)
-    if entry:
-        val, expiry = entry
-        if time.time() <= expiry:
-            return val
-        _fallback_cache.pop(key, None)
-    return None
-
-
-async def _cache_delete(*keys: str) -> None:
-    for k in keys:
-        _fallback_cache.pop(k, None)
-    if runtime.redis:
-        try:
-            await runtime.redis.delete(*keys)
-        except Exception as exc:
-            logger.warning(f"Redis delete failed for {keys}: {exc}")
+# Cache helpers live in services.mc_cache so services can share them; the old
+# underscore names stay importable from here for existing callers and tests.
+from services.mc_cache import (  # noqa: E402
+    _fallback_cache,
+    cache_delete as _cache_delete,
+    cache_get as _cache_get,
+    cache_set as _cache_set,
+    cache_set_nx as _cache_set_nx,
+)
 
 
 async def _delete_mc_otp_message_delayed(
@@ -536,6 +507,9 @@ async def register_minecraft_server(
 
     stmt = select(MinecraftServer).where(MinecraftServer.server_id == payload.server_id)
     srv = (await session.execute(stmt)).scalar_one_or_none()
+    # Registration happens on server start: anyone still "online" there is left over from the last run.
+    previous_seen = ensure_utc(srv.last_seen_at) if srv else None
+    await close_open_sessions(session, payload.server_id, min(previous_seen or now, now), "server_started")
     if srv:
         srv.name = payload.server_name
         srv.public_address = payload.public_address
@@ -587,20 +561,41 @@ async def heartbeat_minecraft_server(
     request: Request,
     session: AsyncSession = Depends(get_db_session),
 ):
-    """Updates live telemetry in Redis (TTL=45s) for a registered Minecraft server."""
+    """Updates live telemetry in Redis (TTL=45s) for a registered Minecraft server.
+
+    Also keeps play sessions in sync while the server is in heartbeat mode (it has not
+    pushed player_join/player_quit events yet), see services/minecraft_stats_service.py.
+    """
     _verify_mc_server_secret(request)
-    now = datetime.now(timezone.utc)
+    now = utcnow()
 
     stmt = select(MinecraftServer).where(MinecraftServer.server_id == payload.server_id)
     srv = (await session.execute(stmt)).scalar_one_or_none()
+    previous_seen = ensure_utc(srv.last_seen_at) if srv else None
+    if previous_seen and (now - previous_seen).total_seconds() > HEARTBEAT_GAP_SEC:
+        # The server was silent (crash, network): whoever was online left at the last heartbeat.
+        await close_open_sessions(session, payload.server_id, previous_seen, "heartbeat_gap")
     if srv:
         srv.last_seen_at = now
         srv.max_players = payload.max_players
-        await session.commit()
 
     if not payload.online:
+        await close_open_sessions(session, payload.server_id, now, "offline")
+        await session.commit()
         await _cache_delete(f"mc:server:{payload.server_id}:live")
         return {"status": "offline", "server_id": payload.server_id}
+
+    opened = []
+    if not await is_push_mode(payload.server_id):
+        opened, _ = await sync_sessions_from_heartbeat(
+            session,
+            payload.server_id,
+            [p.model_dump() for p in payload.players],
+            now,
+        )
+    await session.commit()
+    if opened:
+        await notify_friends_online(session, payload.server_id, opened)
 
     await _cache_set(
         f"mc:server:{payload.server_id}:live",
@@ -624,11 +619,115 @@ async def heartbeat_minecraft_server(
 async def unregister_minecraft_server(
     payload: MinecraftServerUnregisterPayload,
     request: Request,
+    session: AsyncSession = Depends(get_db_session),
 ):
     """Marks a Minecraft server offline immediately by removing its live Redis key."""
     _verify_mc_server_secret(request)
+    if await close_open_sessions(session, payload.server_id, utcnow(), "offline"):
+        await session.commit()
     await _cache_delete(f"mc:server:{payload.server_id}:live")
     return {"status": "unregistered", "server_id": payload.server_id}
+
+
+EVENT_CLOCK_SKEW_SEC = 60
+EVENT_MAX_AGE_SEC = 3600
+
+
+def _event_time(timestamp: Optional[datetime], now: datetime) -> datetime:
+    """Trust the server clock only within sane bounds (queued events, small skew)."""
+    if timestamp is None:
+        return now
+    ts = ensure_utc(timestamp)
+    if (ts - now).total_seconds() > EVENT_CLOCK_SKEW_SEC or (now - ts).total_seconds() > EVENT_MAX_AGE_SEC:
+        return now
+    return min(ts, now)
+
+
+@mc_server_router.post("/events")
+async def server_push_event(
+    payload: MinecraftServerEventPayload,
+    request: Request,
+    session: AsyncSession = Depends(get_db_session),
+):
+    """Push events from the server plugin/mod. Contract: README.md, "Minecraft server events".
+
+    The first player_join/player_quit from a server switches it from heartbeat-diff
+    session tracking to precise event tracking.
+    """
+    _verify_mc_server_secret(request)
+    from services.audit_service import log_audit_event
+
+    now = utcnow()
+    at = _event_time(payload.timestamp, now)
+    server_id = payload.server_id
+    result: dict = {"status": "ok", "event": payload.event, "server_id": server_id}
+
+    if payload.event in ("player_join", "player_quit"):
+        await mark_push_mode(server_id)
+        player = payload.player
+        if payload.event == "player_join":
+            play = await handle_player_join(session, server_id, player.uuid, player.name, at, player.telegram_id)
+            await session.commit()
+            await notify_friends_online(session, server_id, [play])
+        else:
+            result["closed_sessions"] = await handle_player_quit(session, server_id, player.uuid, at)
+            await session.commit()
+        return result
+
+    if payload.event == "server_stopping":
+        reason = payload.reason or "restart"
+        grace = payload.grace_period_sec if payload.grace_period_sec is not None else DEFAULT_STOP_GRACE_SEC
+        result["closed_sessions"] = await close_open_sessions(session, server_id, at, "server_stopping")
+        await log_audit_event(
+            session=session,
+            category="server",
+            summary=f"🛑 Сервер {server_id}: {'перезапуск' if reason == 'restart' else 'остановка'} (ожидание {grace} с)",
+        )
+        await session.commit()
+        await set_stopping(server_id, reason, grace)
+        await _cache_delete(f"mc:notify:started:{server_id}")
+        await notify_server_stopping(session, server_id, reason, grace)
+        return result
+
+    if payload.event == "server_started":
+        await clear_stopping(server_id)
+        srv = (
+            await session.execute(select(MinecraftServer).where(MinecraftServer.server_id == server_id))
+        ).scalar_one_or_none()
+        last_seen = ensure_utc(srv.last_seen_at) if srv else None
+        ended_at = min(last_seen, at) if last_seen else at
+        result["closed_sessions"] = await close_open_sessions(session, server_id, ended_at, "server_started")
+        await log_audit_event(session=session, category="server", summary=f"✅ Сервер {server_id} запущен")
+        await session.commit()
+        await _cache_delete(f"mc:notify:stopping:{server_id}")
+        await notify_server_started(session, server_id)
+        return result
+
+    # backup_completed
+    backup_status = payload.status or "success"
+    session.add(
+        MinecraftBackup(
+            server_id=server_id,
+            created_at=at,
+            status=backup_status,
+            size_mb=payload.size_mb,
+            message=payload.message,
+        )
+    )
+    size_label = f", {payload.size_mb:.1f} МБ" if payload.size_mb is not None else ""
+    await log_audit_event(
+        session=session,
+        category="server",
+        summary=f"💾 Бэкап {server_id}: {'успешно' if backup_status == 'success' else 'ОШИБКА'}{size_label}",
+    )
+    await session.commit()
+    if backup_status == "failed":
+        from services.minecraft_alerts import alert_backup_failed
+        from services.minecraft_notify import get_server_display
+
+        server_name, _ = await get_server_display(session, server_id)
+        await alert_backup_failed(server_id, server_name, payload.message)
+    return result
 
 
 @mc_server_router.get("/info", response_model=MinecraftServerInfoResponse)
@@ -1454,6 +1553,10 @@ class MinecraftAdminBanRequest(BaseModel):
     duration_minutes: Optional[int] = Field(None, ge=1, le=525600)
 
 
+def _admin_tag(admin: User) -> str:
+    return f"@{admin.username}" if admin.username else (admin.first_name or str(admin.telegram_id))
+
+
 @minecraft_admin_router.get("/players")
 async def list_minecraft_players(
     server_id: Optional[str] = Query(None),
@@ -1604,6 +1707,8 @@ async def admin_ban_player(
         telegram_id=telegram_id,
         reason=payload.reason,
         duration_minutes=payload.duration_minutes,
+        actor_tg_id=admin.telegram_id,
+        actor_name=_admin_tag(admin),
     )
     return {
         "status": "ok",
@@ -1621,7 +1726,9 @@ async def admin_unban_player(
     session: AsyncSession = Depends(get_db_session),
     admin: User = Depends(get_current_admin),
 ):
-    user, sync_msg = await unban_player(session, telegram_id)
+    user, sync_msg = await unban_player(
+        session, telegram_id, actor_tg_id=admin.telegram_id, actor_name=_admin_tag(admin)
+    )
     return {
         "status": "ok",
         "telegram_id": user.telegram_id,

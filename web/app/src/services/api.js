@@ -101,6 +101,12 @@ export const minecraftAdminApi = {
   getConfigs: () => api.get('/admin/minecraft/configs'),
   updateConfigs: (data) => api.put('/admin/minecraft/configs', data),
   sendNotification: (data) => api.post('/admin/minecraft/notify', data),
+  getPlayerDetails: (telegramId) => api.get(`/admin/minecraft/players/${telegramId}/details`),
+  kickPlayer: (telegramId, reason) => api.post(`/admin/minecraft/players/${telegramId}/kick`, { reason }),
+  messagePlayer: (telegramId, message) =>
+    api.post(`/admin/minecraft/players/${telegramId}/message`, { message }),
+  getMonitoring: (serverId, range = '24h') =>
+    api.get('/admin/minecraft/monitoring', { params: { server_id: serverId, range } }),
 }
 
 export const minecraftProfileApi = {

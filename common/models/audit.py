@@ -16,6 +16,8 @@ class AuditLog(Base):
     )
     category: Mapped[str] = mapped_column(String(32), index=True, nullable=False)
     actor_tg_id: Mapped[int | None] = mapped_column(BigInteger, index=True, nullable=True)
+    # The player an admin action was applied to (ban, kick, message, whitelist decision).
+    target_tg_id: Mapped[int | None] = mapped_column(BigInteger, index=True, nullable=True)
     actor_name: Mapped[str | None] = mapped_column(String(128), nullable=True)
     mc_nickname: Mapped[str | None] = mapped_column(String(32), index=True, nullable=True)
     summary: Mapped[str] = mapped_column(Text, nullable=False)

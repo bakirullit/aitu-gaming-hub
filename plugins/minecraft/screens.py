@@ -1,4 +1,7 @@
+import html
 import math
+from datetime import datetime
+
 from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 from common.config import settings
 from common.dtos.screen import Screen
@@ -14,6 +17,7 @@ def get_minecraft_home_screen(
     max_players: int = 50,
     server_ip: str | None = None,
     notice: str | None = None,
+    can_reapply: bool = False,
 ) -> Screen:
     """
     Minecraft Discipline Hub Dashboard screen.
@@ -42,12 +46,17 @@ def get_minecraft_home_screen(
             InlineKeyboardButton(text="⚙️ Modded (Ascension of Ages)", callback_data="mc:srv:northgrid-modded"),
         ],
         [
-            InlineKeyboardButton(text="👤 Профиль", callback_data="cb_mc_profile"),
+            InlineKeyboardButton(text="📊 Статистика", callback_data="mc:stats"),
+            InlineKeyboardButton(text="🏆 Топ игроков", callback_data="mc:top:week"),
         ],
         [
-            InlineKeyboardButton(text="⬅ Назад", callback_data="nav:disciplines"),
+            InlineKeyboardButton(text="👤 Профиль", callback_data="cb_mc_profile"),
+            InlineKeyboardButton(text="🔔 Уведомления", callback_data="mc:notify"),
         ],
     ]
+    if can_reapply:
+        buttons.append([InlineKeyboardButton(text="🔁 Подать заявку снова", callback_data="mc:reapply")])
+    buttons.append([InlineKeyboardButton(text="⬅ Назад", callback_data="nav:disciplines")])
 
     return Screen(text=text, reply_markup=InlineKeyboardMarkup(inline_keyboard=buttons))
 
@@ -409,3 +418,141 @@ def get_minecraft_server_card_screen(server_slug: str, status: str | None) -> Sc
         ]
     )
     return Screen(text=text, reply_markup=kb)
+
+
+# --------------------------------------------------------------------------
+# Statistics, leaderboard, notification settings, access requests
+# --------------------------------------------------------------------------
+def _fmt_dt(dt: datetime | None) -> str:
+    # Kazakhstan is UTC+5 all year.
+    if dt is None:
+        return "—"
+    from datetime import timedelta, timezone
+
+    local = dt.astimezone(timezone(timedelta(hours=5)))
+    return local.strftime("%d.%m.%Y %H:%M")
+
+
+def get_minecraft_stats_screen(nickname: str | None, stats) -> Screen:
+    """Player statistics. ``stats`` is services.minecraft_player_stats.PlayerStats."""
+    from services.minecraft_player_stats import format_duration
+
+    nick = html.escape(nickname) if nickname else "—"
+    lines = [f"📊 <b>Статистика игрока</b> <code>{nick}</code>\n"]
+    if not stats.sessions_count:
+        lines.append("Вы ещё не заходили на серверы NorthGrid. Статистика появится после первой игры.")
+    else:
+        if stats.online_server:
+            lines.append(f"🟢 Сейчас в игре: <b>{html.escape(stats.online_server)}</b>")
+        elif stats.last_seen_at:
+            last = f"{_fmt_dt(stats.last_seen_at)}"
+            if stats.last_server:
+                last += f" ({html.escape(stats.last_server)})"
+            lines.append(f"🕓 Последний вход: {last}")
+        lines += [
+            "",
+            f"• За 7 дней: <b>{format_duration(stats.week_sec)}</b>",
+            f"• За 30 дней: <b>{format_duration(stats.month_sec)}</b>",
+            f"• Всего: <b>{format_duration(stats.total_sec)}</b>",
+            f"• Игровых сессий: <b>{stats.sessions_count}</b>",
+        ]
+        if stats.favorite_server:
+            lines.append(f"• Любимый сервер: <b>{html.escape(stats.favorite_server)}</b>")
+        if stats.week_rank:
+            lines.append(f"\n🏆 Место в топе за 7 дней: <b>#{stats.week_rank}</b> из {stats.week_players}")
+
+    kb = InlineKeyboardMarkup(
+        inline_keyboard=[
+            [InlineKeyboardButton(text="🏆 Топ игроков", callback_data="mc:top:week")],
+            [InlineKeyboardButton(text="🔄 Обновить", callback_data="mc:stats")],
+            [InlineKeyboardButton(text="⬅ Назад", callback_data="nav:minecraft")],
+        ]
+    )
+    return Screen(text="\n".join(lines), reply_markup=kb)
+
+
+_MEDALS = {1: "🥇", 2: "🥈", 3: "🥉"}
+
+
+def get_minecraft_top_screen(board) -> Screen:
+    """Leaderboard by playtime. ``board`` is services.minecraft_player_stats.Leaderboard."""
+    from services.minecraft_player_stats import PERIOD_LABELS, format_duration
+
+    lines = [f"🏆 <b>Топ игроков NorthGrid</b> — {PERIOD_LABELS.get(board.period, board.period)}\n"]
+    if not board.entries:
+        lines.append("За этот период ещё никто не играл.")
+    for e in board.entries:
+        place = _MEDALS.get(e.rank, f"{e.rank}.")
+        name = html.escape(e.name)
+        if board.me and board.me.user_id == e.user_id:
+            name = f"<u>{name}</u>"
+        lines.append(f"{place} {name} — <b>{format_duration(e.seconds)}</b>")
+
+    if board.me and board.me.rank > len(board.entries):
+        lines.append(f"\n…\n{board.me.rank}. <u>{html.escape(board.me.name)}</u> — <b>{format_duration(board.me.seconds)}</b>")
+    elif not board.me:
+        lines.append("\n<i>Вас пока нет в этом топе — зайдите на сервер!</i>")
+
+    tabs = []
+    for period, label in (("week", "7 дней"), ("month", "30 дней"), ("all", "Всё время")):
+        text = f"• {label} •" if period == board.period else label
+        tabs.append(InlineKeyboardButton(text=text, callback_data=f"mc:top:{period}"))
+    kb = InlineKeyboardMarkup(
+        inline_keyboard=[
+            tabs,
+            [InlineKeyboardButton(text="📊 Моя статистика", callback_data="mc:stats")],
+            [InlineKeyboardButton(text="⬅ Назад", callback_data="nav:minecraft")],
+        ]
+    )
+    return Screen(text="\n".join(lines), reply_markup=kb)
+
+
+def get_minecraft_notify_settings_screen(friend_online: bool, server_restart: bool) -> Screen:
+    def mark(flag: bool) -> str:
+        return "✅" if flag else "⬜"
+
+    text = (
+        "🔔 <b>Уведомления Minecraft</b>\n\n"
+        f"{mark(server_restart)} <b>Перезапуски серверов</b> — напишем, когда сервер уходит на рестарт и когда снова онлайн.\n\n"
+        f"{mark(friend_online)} <b>Друг зашёл в игру</b> — не чаще раза в 30 минут на каждого друга."
+    )
+    kb = InlineKeyboardMarkup(
+        inline_keyboard=[
+            [InlineKeyboardButton(text=f"{mark(server_restart)} Перезапуски серверов", callback_data="mc:notify:toggle:server_restart")],
+            [InlineKeyboardButton(text=f"{mark(friend_online)} Друг зашёл в игру", callback_data="mc:notify:toggle:friend_online")],
+            [InlineKeyboardButton(text="⬅ Назад", callback_data="nav:minecraft")],
+        ]
+    )
+    return Screen(text=text, reply_markup=kb)
+
+
+ACCESS_REASON_MAX_LEN = 300
+
+
+def get_access_reason_prompt_text(step_label: str | None = "Шаг 4/4") -> str:
+    prefix = f"{step_label}: " if step_label else ""
+    return (
+        "🎮 <b>Заявка в вайтлист NorthGrid</b>\n\n"
+        f"{prefix}Коротко расскажите о себе для администратора: группа или курс, откуда узнали о сервере. "
+        f"До {ACCESS_REASON_MAX_LEN} символов."
+    )
+
+
+def get_access_reason_prompt_markup() -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(
+        inline_keyboard=[[InlineKeyboardButton(text="⏭ Пропустить", callback_data="mc:reason:skip")]]
+    )
+
+
+def get_access_status_notice(status: str | None, review_comment: str | None, retry_after_hours: int | None) -> str | None:
+    """Notice shown on the Minecraft home screen for pending / rejected access requests."""
+    if status == "pending":
+        return "⏳ <b>Ваша заявка в вайтлист на рассмотрении.</b> Мы напишем, как только администратор ответит."
+    if status == "rejected":
+        text = "❌ <b>Заявка в вайтлист отклонена.</b>"
+        if review_comment:
+            text += f"\nПричина: {html.escape(review_comment)}"
+        if retry_after_hours:
+            text += f"\nПодать заявку снова можно через {retry_after_hours} ч."
+        return text
+    return None

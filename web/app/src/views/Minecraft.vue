@@ -26,7 +26,128 @@
         >
           <span class="tab-name">⚙️ Конфиги и чаты</span>
         </button>
+        <button
+          class="server-tab"
+          :class="{ active: activeSection === 'monitoring' }"
+          @click="openMonitoring"
+        >
+          <span class="tab-name">📈 Мониторинг</span>
+        </button>
       </div>
+
+      <template v-if="activeSection === 'monitoring'">
+        <div class="monitoring-toolbar">
+          <div class="server-tabs" style="margin: 0;">
+            <button
+              v-for="srv in serversList"
+              :key="srv.server_id"
+              class="server-tab"
+              :class="{ active: selectedServerId === srv.server_id }"
+              @click="selectedServerId = srv.server_id; fetchMonitoring()"
+            >
+              <span class="tab-dot" :class="srv.online ? 'online' : 'offline'" />
+              <span class="tab-name">{{ srv.name }}</span>
+            </button>
+          </div>
+          <div class="range-switch">
+            <button
+              v-for="r in ['24h', '7d']"
+              :key="r"
+              class="btn-page"
+              :class="{ 'range-active': monitoringRange === r }"
+              @click="monitoringRange = r; fetchMonitoring()"
+            >
+              {{ r === '24h' ? '24 часа' : '7 дней' }}
+            </button>
+            <button class="btn-page" @click="fetchMonitoring">🔄</button>
+          </div>
+        </div>
+
+        <div v-if="monitoring?.alerts?.length" class="alerts-box">
+          <div v-for="a in monitoring.alerts" :key="a.server_id + a.kind" class="alert-row">
+            🚨 <b>{{ serverName(a.server_id) }} — {{ a.title }}</b>
+            <span>{{ a.detail }}</span>
+          </div>
+        </div>
+
+        <div class="monitoring-summary" v-if="monitoring">
+          <div class="stat-box">
+            <span class="stat-num">{{ monitoring.summary.avg_tps ?? '—' }}</span>
+            <span class="stat-lbl">Средний TPS</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-num" :class="{ 'text-danger': (monitoring.summary.min_tps ?? 20) < 15 }">
+              {{ monitoring.summary.min_tps ?? '—' }}
+            </span>
+            <span class="stat-lbl">Минимальный TPS</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-num">{{ monitoring.summary.peak_online }}</span>
+            <span class="stat-lbl">Пик онлайна</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-num" :class="{ 'text-danger': monitoring.backup_status.stale }">
+              {{ monitoring.backup_status.last_success_at ? fmtAgo(monitoring.backup_status.last_success_at) : '—' }}
+            </span>
+            <span class="stat-lbl">Последний успешный бэкап</span>
+          </div>
+        </div>
+
+        <div v-if="monitoringLoading && !monitoring" class="loading-overlay" style="position: static; padding: 2rem;">
+          <div class="spinner"></div>
+        </div>
+
+        <div v-if="monitoring" class="charts-grid">
+          <MetricChart title="TPS" :points="chartPoints('tps')" color="#22c55e" :min="0" :max="20" :threshold="15" />
+          <MetricChart title="MSPT" :points="chartPoints('mspt')" color="#38bdf8" unit=" мс" :min="0" :threshold="50" />
+          <MetricChart title="Игроков онлайн" :points="chartPoints('online')" color="#a78bfa" :min="0" :decimals="0" />
+        </div>
+        <p v-if="monitoring" class="monitoring-note">
+          Точки — среднее за {{ monitoring.bucket_sec / 60 }} мин. Пунктир — порог алерта (TPS 15, MSPT 50).
+          Разрывы на графике — сервер был недоступен. Данные хранятся 7 дней.
+        </p>
+
+        <div class="panel" style="margin-top: 16px;" v-if="monitoring">
+          <div class="panel-header">
+            <div class="header-title-wrap">
+              <h3>💾 Бэкапы мира</h3>
+              <span class="badge" :class="{ 'badge-danger': monitoring.backup_status.stale }">
+                {{
+                  !monitoring.backup_status.reported
+                    ? 'сервер не сообщает о бэкапах'
+                    : monitoring.backup_status.stale
+                      ? `нет успешного бэкапа > ${monitoring.backup_status.max_age_hours} ч`
+                      : 'в норме'
+                }}
+              </span>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="mini-table">
+              <thead>
+                <tr><th>Время</th><th>Статус</th><th>Размер</th><th>Сообщение</th></tr>
+              </thead>
+              <tbody>
+                <tr v-for="b in monitoring.backups" :key="b.at">
+                  <td class="font-mono">{{ fmtDateTime(b.at) }}</td>
+                  <td>
+                    <span :style="{ color: b.status === 'success' ? 'var(--success)' : 'var(--danger)' }">
+                      {{ b.status === 'success' ? '✅ Успешно' : '❌ Ошибка' }}
+                    </span>
+                  </td>
+                  <td>{{ b.size_mb != null ? `${b.size_mb.toFixed(1)} МБ` : '—' }}</td>
+                  <td>{{ b.message || '—' }}</td>
+                </tr>
+                <tr v-if="!monitoring.backups.length">
+                  <td colspan="4" class="empty-state">
+                    Записей нет. Сервер отправляет их событием <code>backup_completed</code> (см. README).
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </template>
 
       <div v-if="activeSection === 'configs'" class="minecraft-grid">
         <div class="panel">
@@ -361,7 +482,7 @@
                 </td>
                 <td>
                   <div class="student-col">
-                    <span class="player-nick">
+                    <span class="player-nick player-link" @click="openPlayerCard(p)" title="Открыть карточку игрока">
                       {{ p.mc_nickname || '—' }}
                       <span v-if="p.is_online" style="color: var(--success); font-size: 11px; margin-left: 6px;">● В игре</span>
                     </span>
@@ -375,11 +496,13 @@
                   <div v-if="p.is_banned" class="student-col">
                     <span style="color: var(--danger); font-weight: 600;">Забанен</span>
                     <span class="barcode-sub">{{ p.ban_reason || '—' }}</span>
+                    <span class="barcode-sub">{{ p.banned_until ? `до ${fmtDateTime(p.banned_until)}` : 'навсегда' }}</span>
                   </div>
                   <span v-else class="barcode-sub">Нет</span>
                 </td>
                 <td class="text-right">
                   <div class="action-cell-btns" style="display: flex; gap: 6px; justify-content: flex-end;">
+                    <button @click="openPlayerCard(p)" class="btn-page">Профиль</button>
                     <button @click="togglePlayerWhitelist(p)" class="btn-page">
                       {{ p.is_whitelisted ? 'Снять WL' : 'Выдать WL' }}
                     </button>
@@ -411,8 +534,26 @@
             <input v-model="banForm.reason" placeholder="Нарушение правил сервера" class="form-input" />
           </div>
           <div class="form-group">
-            <label>Срок в минутах (оставьте пустым для перманентного бана)</label>
-            <input v-model.number="banForm.duration_minutes" type="number" min="1" placeholder="Например: 60" class="form-input" />
+            <label>Срок</label>
+            <div class="ban-presets">
+              <button
+                v-for="preset in BAN_PRESETS"
+                :key="preset.label"
+                type="button"
+                class="btn-page"
+                :class="{ 'range-active': banForm.duration_minutes === preset.minutes }"
+                @click="banForm.duration_minutes = preset.minutes"
+              >
+                {{ preset.label }}
+              </button>
+            </div>
+            <input
+              v-model.number="banForm.duration_minutes"
+              type="number"
+              min="1"
+              placeholder="Или своё время в минутах (пусто — навсегда)"
+              class="form-input"
+            />
           </div>
           <div class="modal-actions">
             <button type="button" @click="banModalPlayer = null" class="btn-cancel">Отмена</button>
@@ -421,6 +562,14 @@
         </form>
       </div>
     </div>
+
+    <MinecraftPlayerCard
+      v-if="playerCardId"
+      :telegram-id="playerCardId"
+      @close="playerCardId = null"
+      @changed="fetchPlayers"
+      @toast="showToast"
+    />
 
     <!-- Add Whitelist Modal -->
     <div v-if="showAddModal" class="modal-backdrop" @click.self="showAddModal = false">
@@ -453,6 +602,8 @@
 <script setup>
 import { ref, computed, onMounted, nextTick } from 'vue'
 import AdminNav from '../components/AdminNav.vue'
+import MetricChart from '../components/MetricChart.vue'
+import MinecraftPlayerCard from '../components/MinecraftPlayerCard.vue'
 import { chatApi, minecraftAdminApi, minecraftProfileApi } from '../services/api'
 
 const activeSection = ref('servers')
@@ -656,7 +807,56 @@ const playersQuery = ref('')
 let playersSearchTimeout = null
 
 const banModalPlayer = ref(null)
-const banForm = ref({ reason: '', duration_minutes: null })
+const banForm = ref({ reason: '', duration_minutes: 1440 })
+const BAN_PRESETS = [
+  { label: '1 час', minutes: 60 },
+  { label: '1 день', minutes: 1440 },
+  { label: '7 дней', minutes: 10080 },
+  { label: '30 дней', minutes: 43200 },
+  { label: 'Навсегда', minutes: null },
+]
+
+const playerCardId = ref(null)
+const openPlayerCard = (p) => {
+  playerCardId.value = p.telegram_id
+}
+
+const monitoring = ref(null)
+const monitoringRange = ref('24h')
+const monitoringLoading = ref(false)
+
+const fetchMonitoring = async () => {
+  if (!selectedServerId.value) return
+  monitoringLoading.value = true
+  try {
+    const res = await minecraftAdminApi.getMonitoring(selectedServerId.value, monitoringRange.value)
+    monitoring.value = res.data
+  } catch (err) {
+    showToast(err.response?.data?.detail || 'Не удалось загрузить мониторинг', 'error')
+  } finally {
+    monitoringLoading.value = false
+  }
+}
+
+const openMonitoring = () => {
+  activeSection.value = 'monitoring'
+  fetchMonitoring()
+}
+
+const chartPoints = (key) => (monitoring.value?.points || []).map((p) => ({ t: p.t, value: p[key] }))
+const serverName = (id) => serversList.value.find((s) => s.server_id === id)?.name || id
+
+const fmtDateTime = (iso) =>
+  iso
+    ? new Date(iso).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
+    : '—'
+
+const fmtAgo = (iso) => {
+  const minutes = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000))
+  if (minutes < 60) return `${minutes} мин назад`
+  const hours = Math.round(minutes / 60)
+  return hours < 48 ? `${hours} ч назад` : `${Math.round(hours / 24)} д назад`
+}
 
 const fetchMyProfile = async () => {
   try {
@@ -729,7 +929,7 @@ const togglePlayerWhitelist = async (p) => {
 
 const openBanModal = (p) => {
   banModalPlayer.value = p
-  banForm.value = { reason: '', duration_minutes: null }
+  banForm.value = { reason: '', duration_minutes: 1440 }
 }
 
 const submitBan = async () => {
@@ -766,6 +966,99 @@ onMounted(() => {
 </script>
 
 <style scoped>
+.monitoring-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.range-switch,
+.ban-presets {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.ban-presets {
+  margin-bottom: 8px;
+}
+
+.range-active {
+  border-color: #22c55e !important;
+  color: #22c55e !important;
+}
+
+.monitoring-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.monitoring-summary .stat-box {
+  text-align: left;
+  background: #12151B;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+}
+
+.charts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 12px;
+}
+
+.monitoring-note {
+  font-size: 0.75rem;
+  color: #64748b;
+  margin: 8px 0 0;
+}
+
+.alerts-box {
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  background: rgba(239, 68, 68, 0.08);
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.85rem;
+}
+
+.alert-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.text-danger {
+  color: #ef4444 !important;
+}
+
+.badge-danger {
+  background: rgba(239, 68, 68, 0.15);
+  color: #ef4444;
+}
+
+.player-link {
+  cursor: pointer;
+}
+
+.player-link:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 720px) {
+  .monitoring-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .admin-page {
   min-height: 100vh;
   background-color: #090a0f;
