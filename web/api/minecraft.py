@@ -46,7 +46,7 @@ from common.models.minecraft import (
 from common.models.minecraft_stats import MinecraftBackup
 from common.models.user import User
 from core.lifespan import runtime
-from services.minecraft_notify import notify_server_started, notify_server_stopping
+from services.minecraft_notify import notify_friends_online, notify_server_started, notify_server_stopping
 from services.minecraft_stats_service import (
     DEFAULT_STOP_GRACE_SEC,
     HEARTBEAT_GAP_SEC,
@@ -585,14 +585,17 @@ async def heartbeat_minecraft_server(
         await _cache_delete(f"mc:server:{payload.server_id}:live")
         return {"status": "offline", "server_id": payload.server_id}
 
+    opened = []
     if not await is_push_mode(payload.server_id):
-        await sync_sessions_from_heartbeat(
+        opened, _ = await sync_sessions_from_heartbeat(
             session,
             payload.server_id,
             [p.model_dump() for p in payload.players],
             now,
         )
     await session.commit()
+    if opened:
+        await notify_friends_online(session, payload.server_id, opened)
 
     await _cache_set(
         f"mc:server:{payload.server_id}:live",
@@ -663,10 +666,12 @@ async def server_push_event(
         await mark_push_mode(server_id)
         player = payload.player
         if payload.event == "player_join":
-            await handle_player_join(session, server_id, player.uuid, player.name, at, player.telegram_id)
+            play = await handle_player_join(session, server_id, player.uuid, player.name, at, player.telegram_id)
+            await session.commit()
+            await notify_friends_online(session, server_id, [play])
         else:
             result["closed_sessions"] = await handle_player_quit(session, server_id, player.uuid, at)
-        await session.commit()
+            await session.commit()
         return result
 
     if payload.event == "server_stopping":

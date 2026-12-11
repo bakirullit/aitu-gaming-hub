@@ -213,10 +213,10 @@ async def sync_sessions_from_heartbeat(
     server_id: str,
     players: Iterable[dict],
     at: datetime,
-) -> tuple[int, int]:
+) -> tuple[list[MinecraftPlaySession], int]:
     """Heartbeat-mode diff. ``players`` items need ``uuid`` and optionally ``name``/``mc_nickname``/``telegram_id``.
 
-    Returns (opened, closed). Does not commit.
+    Returns (opened sessions, number closed). Does not commit.
     """
     current: dict[str, dict] = {}
     for p in players:
@@ -233,11 +233,11 @@ async def sync_sessions_from_heartbeat(
             close_session(play, at, "quit")
             closed += 1
 
-    opened = 0
+    opened: list[MinecraftPlaySession] = []
     for uuid_val, p in current.items():
         if uuid_val in open_by_uuid:
             continue
-        await open_session(
+        play = await open_session(
             session,
             server_id,
             uuid_val,
@@ -246,7 +246,7 @@ async def sync_sessions_from_heartbeat(
             at,
             p.get("telegram_id"),
         )
-        opened += 1
+        opened.append(play)
     return opened, closed
 
 

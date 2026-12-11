@@ -10,8 +10,13 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from common.config import settings
-from common.models.minecraft import MinecraftServer, MinecraftServerAccess, MinecraftWhitelist
-from common.models.minecraft_stats import MinecraftNotificationPrefs
+from common.models.minecraft import (
+    MinecraftFriendship,
+    MinecraftServer,
+    MinecraftServerAccess,
+    MinecraftWhitelist,
+)
+from common.models.minecraft_stats import MinecraftNotificationPrefs, MinecraftPlaySession
 from common.models.user import User
 from services.mc_cache import cache_set_nx
 
@@ -19,6 +24,7 @@ logger = logging.getLogger("services.minecraft_notify")
 
 # Telegram allows ~30 messages/s per bot; stay well below it.
 SEND_DELAY_SEC = 0.05
+FRIEND_ONLINE_COOLDOWN_SEC = 30 * 60
 
 _background_tasks: set[asyncio.Task] = set()
 
@@ -61,21 +67,32 @@ async def get_restart_subscribers(session: AsyncSession) -> list[int]:
 
 
 async def _send_to_users(user_ids: list[int], text: str) -> int:
+    return await _send_messages([(uid, text) for uid in user_ids])
+
+
+async def _send_messages(messages: list[tuple[int, str]]) -> int:
     from core.lifespan import runtime
 
     bot = runtime.bot
     if bot is None:
         return 0
     sent = 0
-    for uid in user_ids:
+    for uid, text in messages:
         try:
             await bot.send_message(chat_id=uid, text=text, parse_mode="HTML", disable_web_page_preview=True)
             sent += 1
         except Exception as exc:  # blocked bot, deleted account, flood limit...
             logger.debug("Minecraft notification to %s failed: %s", uid, exc)
         await asyncio.sleep(SEND_DELAY_SEC)
-    logger.info("Minecraft notification delivered to %s/%s users", sent, len(user_ids))
+    logger.info("Minecraft notification delivered to %s/%s users", sent, len(messages))
     return sent
+
+
+def _spawn(coro) -> asyncio.Task:
+    task = asyncio.create_task(coro)
+    _background_tasks.add(task)
+    task.add_done_callback(_background_tasks.discard)
+    return task
 
 
 def send_in_background(user_ids: Iterable[int], text: str) -> Optional[asyncio.Task]:
@@ -83,10 +100,7 @@ def send_in_background(user_ids: Iterable[int], text: str) -> Optional[asyncio.T
     ids = list(user_ids)
     if not ids:
         return None
-    task = asyncio.create_task(_send_to_users(ids, text))
-    _background_tasks.add(task)
-    task.add_done_callback(_background_tasks.discard)
-    return task
+    return _spawn(_send_to_users(ids, text))
 
 
 def build_stopping_text(server_name: str, reason: str, grace_sec: int) -> str:
@@ -124,3 +138,57 @@ async def notify_server_started(session: AsyncSession, server_id: str) -> Option
     name, address = await get_server_display(session, server_id)
     recipients = await get_restart_subscribers(session)
     return send_in_background(recipients, build_started_text(name, address))
+
+
+async def notify_friends_online(
+    session: AsyncSession, server_id: str, plays: Iterable[MinecraftPlaySession]
+) -> Optional[asyncio.Task]:
+    """'Your friend joined' DMs for players who opted in, at most once per friend per 30 minutes."""
+    joined = {p.user_id: p for p in plays if p.user_id}
+    if not joined:
+        return None
+
+    pairs = (
+        await session.execute(
+            select(MinecraftFriendship.user_id, MinecraftFriendship.friend_id).where(
+                MinecraftFriendship.friend_id.in_(list(joined))
+            )
+        )
+    ).all()
+    if not pairs:
+        return None
+
+    owners = {owner for owner, _ in pairs}
+    opted_in = set(
+        (
+            await session.execute(
+                select(MinecraftNotificationPrefs.user_id).where(
+                    MinecraftNotificationPrefs.user_id.in_(list(owners)),
+                    MinecraftNotificationPrefs.friend_online.is_(True),
+                )
+            )
+        ).scalars().all()
+    )
+    if not opted_in:
+        return None
+
+    server_name, _ = await get_server_display(session, server_id)
+    friend_users = {
+        u.telegram_id: u
+        for u in (await session.execute(select(User).where(User.telegram_id.in_(list(joined))))).scalars().all()
+    }
+
+    messages: list[tuple[int, str]] = []
+    for owner, friend_id in sorted(set(pairs)):
+        if owner not in opted_in or owner == friend_id:
+            continue
+        if not await cache_set_nx(f"mc:notify:friend:{owner}:{friend_id}", "1", ex=FRIEND_ONLINE_COOLDOWN_SEC):
+            continue
+        friend = friend_users.get(friend_id)
+        name = joined[friend_id].mc_nickname or (friend.minecraft_nickname if friend else None) or f"#{friend_id}"
+        messages.append(
+            (owner, f"🟢 Ваш друг <b>{html.escape(name)}</b> зашёл на сервер <b>{html.escape(server_name)}</b>")
+        )
+    if not messages:
+        return None
+    return _spawn(_send_messages(messages))

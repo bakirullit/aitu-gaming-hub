@@ -51,12 +51,19 @@ def test_minecraft_home_screen_navigation():
     assert callbacks == [
         "mc:srv:northgrid-vanilla",
         "mc:srv:northgrid-modded",
+        "mc:stats",
+        "mc:top:week",
         "cb_mc_profile",
+        "mc:notify",
         "nav:disciplines",
     ]
     assert "🌲 Vanilla+ (Paper 26.1)" in buttons[0].text
     assert "⚙️ Modded (Ascension of Ages)" in buttons[1].text
-    assert "👤 Профиль" in buttons[2].text
+    assert "👤 Профиль" in buttons[4].text
+
+    reapply = get_minecraft_home_screen(linked_nick="Steve", can_reapply=True)
+    reapply_callbacks = [b.callback_data for row in reapply.reply_markup.inline_keyboard for b in row]
+    assert reapply_callbacks[-2:] == ["mc:reapply", "nav:disciplines"]
 
 
 def test_minecraft_servers_screen():
