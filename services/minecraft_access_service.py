@@ -424,7 +424,11 @@ async def ban_player(
     telegram_id: int,
     reason: Optional[str] = None,
     duration_minutes: Optional[int] = None,
+    actor_tg_id: Optional[int] = None,
+    actor_name: Optional[str] = None,
 ) -> tuple[User, Optional[str]]:
+    from services.audit_service import log_audit_event
+
     user = (await session.execute(select(User).where(User.telegram_id == telegram_id))).scalar_one_or_none()
     if not user:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Пользователь не найден")
@@ -439,6 +443,16 @@ async def ban_player(
     )
 
     await invalidate_mc_sessions(session, redis, telegram_id)
+    until_txt = user.banned_until.strftime("%d.%m.%Y %H:%M UTC") if user.banned_until else "навсегда"
+    await log_audit_event(
+        session=session,
+        category="ban",
+        summary=f"🔨 Бан игрока #{telegram_id} ({user.minecraft_nickname or '—'}) до {until_txt}. Причина: {clean_reason}",
+        actor_tg_id=actor_tg_id,
+        actor_name=actor_name,
+        mc_nickname=user.minecraft_nickname,
+        target_tg_id=telegram_id,
+    )
     await session.commit()
     await session.refresh(user)
 
@@ -453,7 +467,15 @@ async def ban_player(
     return user, sync_msg
 
 
-async def unban_player(session: AsyncSession, telegram_id: int) -> tuple[User, Optional[str]]:
+async def unban_player(
+    session: AsyncSession,
+    telegram_id: int,
+    actor_tg_id: Optional[int] = None,
+    actor_name: Optional[str] = None,
+    expired: bool = False,
+) -> tuple[User, Optional[str]]:
+    from services.audit_service import log_audit_event
+
     user = (await session.execute(select(User).where(User.telegram_id == telegram_id))).scalar_one_or_none()
     if not user:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Пользователь не найден")
@@ -461,6 +483,19 @@ async def unban_player(session: AsyncSession, telegram_id: int) -> tuple[User, O
     user.is_banned = False
     user.ban_reason = None
     user.banned_until = None
+    await log_audit_event(
+        session=session,
+        category="ban",
+        summary=(
+            f"⏱ Временный бан истёк: игрок #{telegram_id} ({user.minecraft_nickname or '—'})"
+            if expired
+            else f"✅ Разбан игрока #{telegram_id} ({user.minecraft_nickname or '—'})"
+        ),
+        actor_tg_id=actor_tg_id,
+        actor_name=actor_name,
+        mc_nickname=user.minecraft_nickname,
+        target_tg_id=telegram_id,
+    )
     await session.commit()
     await session.refresh(user)
 

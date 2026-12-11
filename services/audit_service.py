@@ -12,10 +12,12 @@ async def log_audit_event(
     actor_name: str | None = None,
     mc_nickname: str | None = None,
     commit: bool = False,
+    target_tg_id: int | None = None,
 ) -> AuditLog:
     entry = AuditLog(
         category=category[:32],
         actor_tg_id=actor_tg_id,
+        target_tg_id=target_tg_id,
         actor_name=actor_name[:128] if actor_name else None,
         mc_nickname=mc_nickname[:32] if mc_nickname else None,
         summary=summary,

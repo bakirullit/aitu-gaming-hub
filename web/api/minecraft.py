@@ -721,6 +721,12 @@ async def server_push_event(
         summary=f"💾 Бэкап {server_id}: {'успешно' if backup_status == 'success' else 'ОШИБКА'}{size_label}",
     )
     await session.commit()
+    if backup_status == "failed":
+        from services.minecraft_alerts import alert_backup_failed
+        from services.minecraft_notify import get_server_display
+
+        server_name, _ = await get_server_display(session, server_id)
+        await alert_backup_failed(server_id, server_name, payload.message)
     return result
 
 
@@ -1547,6 +1553,10 @@ class MinecraftAdminBanRequest(BaseModel):
     duration_minutes: Optional[int] = Field(None, ge=1, le=525600)
 
 
+def _admin_tag(admin: User) -> str:
+    return f"@{admin.username}" if admin.username else (admin.first_name or str(admin.telegram_id))
+
+
 @minecraft_admin_router.get("/players")
 async def list_minecraft_players(
     server_id: Optional[str] = Query(None),
@@ -1697,6 +1707,8 @@ async def admin_ban_player(
         telegram_id=telegram_id,
         reason=payload.reason,
         duration_minutes=payload.duration_minutes,
+        actor_tg_id=admin.telegram_id,
+        actor_name=_admin_tag(admin),
     )
     return {
         "status": "ok",
@@ -1714,7 +1726,9 @@ async def admin_unban_player(
     session: AsyncSession = Depends(get_db_session),
     admin: User = Depends(get_current_admin),
 ):
-    user, sync_msg = await unban_player(session, telegram_id)
+    user, sync_msg = await unban_player(
+        session, telegram_id, actor_tg_id=admin.telegram_id, actor_name=_admin_tag(admin)
+    )
     return {
         "status": "ok",
         "telegram_id": user.telegram_id,

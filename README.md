@@ -245,6 +245,31 @@ Expected responses:
 
 The hub waits at most 3 seconds, so answer right after queueing the message on the main thread.
 
+### `POST {MC_SERVER_API_URL}/internal/kick` (implemented by the plugin/mod)
+
+Used by the **Kick** button in the admin panel. Same headers and status codes as `/internal/message` (`409` when the player is offline).
+
+```json
+{
+  "telegram_id": 123456789,
+  "uuid": "3f1c2a8e-5b7d-4e2a-9c11-7d0e4b6a9f21",
+  "reason": "AFK on spawn"
+}
+```
+
+### Admin alerts sent by the hub
+
+The hub checks every server once a minute and writes to `ADMIN_CHAT_ID` (or `ADMINISTRATION_CHAT_ID`, or the Minecraft staff chat):
+
+| Alert | When | Muted while |
+|---|---|---|
+| Server not responding | No heartbeat for more than 2 minutes | `server_stopping` grace period |
+| Low TPS | TPS below 15 for 3 minutes in a row | — |
+| No fresh backup | No successful `backup_completed` for 26 hours (only for servers that report backups) | — |
+| Backup failed | `backup_completed` with `"status": "failed"` | — |
+
+A firing alert repeats at most every 30 minutes; a recovery message follows when it clears. Servers silent for more than 24 hours are no longer watched.
+
 ---
 
 ## 🚀 Quick Start

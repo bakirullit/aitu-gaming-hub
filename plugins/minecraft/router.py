@@ -1504,6 +1504,8 @@ def setup_minecraft_routes(core: CoreContext) -> Router:
             telegram_id=target.telegram_id,
             reason=reason,
             duration_minutes=duration_min,
+            actor_tg_id=message.from_user.id,
+            actor_name=f"@{message.from_user.username}" if message.from_user.username else str(message.from_user.id),
         )
         until_txt = user.banned_until.strftime("%d.%m.%Y %H:%M UTC") if user.banned_until else "навсегда"
         extra = f"\nRCON: <code>{rcon_msg}</code>" if rcon_msg else ""
@@ -1528,7 +1530,12 @@ def setup_minecraft_routes(core: CoreContext) -> Router:
             await message.answer("❌ Игрок не найден в базе данных.")
             return
 
-        user, sync_msg = await unban_player(session, target.telegram_id)
+        user, sync_msg = await unban_player(
+            session,
+            target.telegram_id,
+            actor_tg_id=message.from_user.id,
+            actor_name=f"@{message.from_user.username}" if message.from_user.username else str(message.from_user.id),
+        )
         extra = f"\nMod API: <code>{sync_msg}</code>" if sync_msg else ""
         await message.answer(
             f"✅ Бан снят с игрока <code>{user.telegram_id}</code> (@{user.username or '—'}).{extra}",
@@ -1667,6 +1674,7 @@ def setup_minecraft_routes(core: CoreContext) -> Router:
             actor_tg_id=admin.id,
             actor_name=admin_tag,
             commit=True,
+            target_tg_id=target_id,
         )
 
     @router.callback_query(F.data.startswith("mc_wl:"))

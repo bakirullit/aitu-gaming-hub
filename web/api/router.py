@@ -27,6 +27,7 @@ from web.api.v1.lootbox import lootbox_router
 from web.api.helpdesk import helpdesk_admin_router
 from web.api.tournaments import tournaments_admin_router
 from web.api.minecraft import minecraft_admin_router
+from web.api.minecraft_admin_ext import minecraft_admin_ext_router
 from web.api.dashboard import dashboard_admin_router
 from web.api.broadcast import broadcast_admin_router
 from web.api.logs import logs_admin_router
@@ -43,6 +44,7 @@ web_router.include_router(helpdesk_admin_router)
 web_router.include_router(tournaments_admin_router)
 if settings.ENABLE_MINECRAFT:
     web_router.include_router(minecraft_admin_router)
+    web_router.include_router(minecraft_admin_ext_router)
 web_router.include_router(dashboard_admin_router)
 web_router.include_router(broadcast_admin_router)
 web_router.include_router(logs_admin_router)
