@@ -44,6 +44,7 @@ class ApplicationRuntime:
         self.core: CoreContext | None = None
         self.plugin_manager: PluginManager | None = None
         self.polling_task: asyncio.Task[Any] | None = None
+        self.mc_monitor_task: asyncio.Task[Any] | None = None
 
 
 runtime = ApplicationRuntime()
@@ -154,6 +155,12 @@ async def app_lifespan(app: FastAPI) -> AsyncIterator[None]:
         except Exception as exc:
             logger.debug(f"Could not configure Telegram chat menu button: {exc}")
 
+    # 8. Minecraft background monitor (telemetry history, stale play sessions)
+    if settings.ENABLE_MINECRAFT:
+        from services.minecraft_monitor import run_minecraft_monitor
+
+        runtime.mc_monitor_task = asyncio.create_task(run_minecraft_monitor(db_manager.session_factory))
+
     logger.info("AITU Gaming Hub Core is ready to process traffic.")
     try:
         yield
@@ -165,6 +172,13 @@ async def app_lifespan(app: FastAPI) -> AsyncIterator[None]:
             runtime.polling_task.cancel()
             try:
                 await runtime.polling_task
+            except asyncio.CancelledError:
+                pass
+
+        if runtime.mc_monitor_task and not runtime.mc_monitor_task.done():
+            runtime.mc_monitor_task.cancel()
+            try:
+                await runtime.mc_monitor_task
             except asyncio.CancelledError:
                 pass
 

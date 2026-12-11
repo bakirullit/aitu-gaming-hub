@@ -316,7 +316,7 @@ async def test_mc_chat_configs_and_notifications():
     mc_api._fallback_cache.clear()
 
     mock_bot = SimpleNamespace(send_message=AsyncMock())
-    with patch("web.api.minecraft.runtime", SimpleNamespace(redis=None, bot=mock_bot)):
+    with patch("web.api.minecraft.runtime", SimpleNamespace(redis=None, bot=mock_bot)), patch("services.mc_cache._redis", lambda: None):
         async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             r_put = await client.put(
                 "/api/admin/minecraft/configs",
@@ -444,7 +444,7 @@ async def test_v1_mc_verify_concurrent_requests_send_single_2fa():
     headers = {"X-Internal-Token": settings.MC_INTERNAL_TOKEN}
     body = {"server_slug": "northgrid-vanilla", "nickname": "RaceHero", "uuid": "u1", "ip": "1.2.3.4", "is_bedrock": False}
 
-    with patch("web.api.minecraft.runtime", SimpleNamespace(redis=None, bot=mock_bot)):
+    with patch("web.api.minecraft.runtime", SimpleNamespace(redis=None, bot=mock_bot)), patch("services.mc_cache._redis", lambda: None):
         async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             r1, r2 = await asyncio.gather(
                 client.post("/api/v1/mc/verify", headers=headers, json=body),

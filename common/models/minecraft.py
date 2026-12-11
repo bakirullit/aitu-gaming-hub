@@ -141,6 +141,9 @@ class MinecraftServerAccess(Base, TimestampMixin):
     mc_nickname: Mapped[str] = mapped_column(String(32), index=True, nullable=False)
     status: Mapped[str] = mapped_column(String(15), default="pending", nullable=False)
     reviewed_by: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    request_reason: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    review_comment: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     def __repr__(self) -> str:
         return f"<MinecraftServerAccess user_id={self.user_id} server='{self.server_slug}' status='{self.status}'>"

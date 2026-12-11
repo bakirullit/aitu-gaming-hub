@@ -60,61 +60,15 @@ from web.api.dependencies import get_current_admin, get_current_user, get_db_ses
 
 logger = logging.getLogger("web.api.minecraft")
 
-# In-memory fallback cache when Redis is unavailable (e.g. offline unit testing)
-_fallback_cache: dict[str, tuple[str, float]] = {}
-
-
-async def _cache_set(key: str, value: str, ex: int = 300) -> None:
-    _fallback_cache[key] = (value, time.time() + ex)
-    if runtime.redis:
-        try:
-            await runtime.redis.set(key, value, ex=ex)
-        except Exception as exc:
-            logger.warning(f"Redis set failed for {key}: {exc}")
-
-
-async def _cache_set_nx(key: str, value: str, ex: int = 30) -> bool:
-    if runtime.redis:
-        try:
-            acquired = await runtime.redis.set(key, value, ex=ex, nx=True)
-            if acquired:
-                _fallback_cache[key] = (value, time.time() + ex)
-            return bool(acquired)
-        except Exception as exc:
-            logger.warning(f"Redis set nx failed for {key}: {exc}")
-    now = time.time()
-    entry = _fallback_cache.get(key)
-    if entry and now <= entry[1]:
-        return False
-    _fallback_cache[key] = (value, now + ex)
-    return True
-
-
-async def _cache_get(key: str) -> Optional[str]:
-    if runtime.redis:
-        try:
-            val = await runtime.redis.get(key)
-            if isinstance(val, (str, bytes)):
-                return val.decode() if isinstance(val, bytes) else val
-        except Exception as exc:
-            logger.warning(f"Redis get failed for {key}: {exc}")
-    entry = _fallback_cache.get(key)
-    if entry:
-        val, expiry = entry
-        if time.time() <= expiry:
-            return val
-        _fallback_cache.pop(key, None)
-    return None
-
-
-async def _cache_delete(*keys: str) -> None:
-    for k in keys:
-        _fallback_cache.pop(k, None)
-    if runtime.redis:
-        try:
-            await runtime.redis.delete(*keys)
-        except Exception as exc:
-            logger.warning(f"Redis delete failed for {keys}: {exc}")
+# Cache helpers live in services.mc_cache so services can share them; the old
+# underscore names stay importable from here for existing callers and tests.
+from services.mc_cache import (  # noqa: E402
+    _fallback_cache,
+    cache_delete as _cache_delete,
+    cache_get as _cache_get,
+    cache_set as _cache_set,
+    cache_set_nx as _cache_set_nx,
+)
 
 
 async def _delete_mc_otp_message_delayed(

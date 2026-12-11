@@ -7,6 +7,12 @@ from common.models.minecraft import (
     MinecraftServer,
     MinecraftServerAccess,
 )
+from common.models.minecraft_stats import (
+    MinecraftPlaySession,
+    MinecraftServerMetric,
+    MinecraftBackup,
+    MinecraftNotificationPrefs,
+)
 from common.models.ticket import HelpdeskTicket
 from common.models.tournament import DisciplineAdmin, TournamentBooking
 from common.models.discipline import Discipline, DisciplineTier
@@ -22,6 +28,10 @@ __all__ = [
     "MinecraftFriendRequest",
     "MinecraftServer",
     "MinecraftServerAccess",
+    "MinecraftPlaySession",
+    "MinecraftServerMetric",
+    "MinecraftBackup",
+    "MinecraftNotificationPrefs",
     "HelpdeskTicket",
     "DisciplineAdmin",
     "TournamentBooking",
