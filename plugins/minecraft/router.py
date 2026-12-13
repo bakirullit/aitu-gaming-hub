@@ -1224,7 +1224,7 @@ def setup_minecraft_routes(core: CoreContext) -> Router:
             return
 
         enabled = parts[1].lower() == "add"
-        user, rcon_msg = await set_whitelist_status(session, target.telegram_id, enabled)
+        user, rcon_msg = await set_whitelist_status(session, target.telegram_id, enabled, redis=core.redis)
         status_txt = "добавлен в вайтлист ✅" if enabled else "удалён из вайтлиста ❌"
         extra = f"\nRCON: <code>{rcon_msg}</code>" if rcon_msg else ""
         await message.answer(

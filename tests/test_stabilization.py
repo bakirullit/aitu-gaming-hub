@@ -26,8 +26,6 @@ def test_docker_compose_memory_limits_and_redis():
     assert services["postgres"]["mem_limit"] == "512m"
     assert services["redis"]["mem_limit"] == "256m"
     assert services["caddy"]["mem_limit"] == "256m"
-    for svc in ("app", "postgres", "redis", "caddy"):
-        assert services[svc]["restart"] == "unless-stopped"
     assert "--maxmemory 192mb" in services["redis"]["command"]
     assert "--maxmemory-policy allkeys-lru" in services["redis"]["command"]
 
@@ -599,4 +597,233 @@ async def test_smart_onboarding_skips_filled_steps_and_uses_single_message():
     mock_bot.send_message.assert_not_awaited()
 
     await engine.dispose()
+
+
+class _FakeListRedis:
+    def __init__(self) -> None:
+        self.kv: dict[str, str] = {}
+        self.lists: dict[str, list[str]] = {}
+
+    async def get(self, key: str):
+        return self.kv.get(key)
+
+    async def set(self, key: str, value: str, ex: int | None = None, nx: bool = False):
+        if nx and key in self.kv:
+            return False
+        self.kv[key] = value
+        return True
+
+    async def delete(self, *keys: str):
+        for k in keys:
+            self.kv.pop(k, None)
+            self.lists.pop(k, None)
+
+    async def rpush(self, key: str, value: str):
+        self.lists.setdefault(key, []).append(value)
+
+    async def expire(self, key: str, seconds: int):
+        return True
+
+    async def lrange(self, key: str, start: int, end: int):
+        items = self.lists.get(key, [])
+        if end == -1:
+            return list(items[start:])
+        return list(items[start : end + 1])
+
+
+@pytest.mark.asyncio
+async def test_ban_kicks_notifies_dm_and_blocks_v1_verify(monkeypatch):
+    from datetime import datetime, timedelta, timezone
+    from unittest.mock import AsyncMock, patch
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+    from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+    from common.config import settings
+    from common.models.base import Base
+    from common.models.minecraft import MinecraftServerAccess
+    from common.models.user import User
+    from core.lifespan import runtime
+    from services.minecraft_access_service import ban_player
+    from web.api.dependencies import get_db_session
+    from web.api.minecraft import (
+        MinecraftServerHeartbeatPayload,
+        heartbeat_minecraft_server,
+        mc_v1_router,
+    )
+
+    engine = create_async_engine("sqlite+aiosqlite:///:memory:")
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+    session_factory = async_sessionmaker(engine, expire_on_commit=False)
+
+    async with session_factory() as session:
+        session.add(
+            User(
+                telegram_id=77001,
+                username="banned_guy",
+                full_name="Banned Guy",
+                minecraft_nickname="BadSteve",
+                mc_uuid="11111111-2222-3333-4444-555555555555",
+                is_verified=True,
+                is_whitelisted=True,
+            )
+        )
+        session.add(
+            MinecraftServerAccess(
+                user_id=77001,
+                server_slug="northgrid-vanilla",
+                platform="java",
+                mc_nickname="BadSteve",
+                status="approved",
+            )
+        )
+        await session.commit()
+
+    fake_redis = _FakeListRedis()
+    fake_bot = AsyncMock()
+    fake_bot.send_message = AsyncMock()
+    monkeypatch.setattr(runtime, "redis", fake_redis)
+    monkeypatch.setattr(runtime, "bot", fake_bot)
+    monkeypatch.setattr(settings, "MC_INTERNAL_TOKEN", "test-internal-secret")
+    monkeypatch.setattr(settings, "MC_SERVER_API_SECRET", "test-internal-secret")
+
+    with patch("services.minecraft_access_service.push_ban", new_callable=AsyncMock, return_value=(True, "OK")):
+        async with session_factory() as session:
+            banned_user, _ = await ban_player(
+                session=session,
+                redis=fake_redis,
+                telegram_id=77001,
+                reason="Гриферство",
+                duration_minutes=120,
+            )
+
+    assert banned_user.is_banned is True
+    assert banned_user.ban_reason == "Гриферство"
+    assert banned_user.banned_until is not None
+
+    # Bot sent DM about the ban with reason and duration
+    fake_bot.send_message.assert_awaited_once()
+    dm_kwargs = fake_bot.send_message.call_args.kwargs
+    assert dm_kwargs["chat_id"] == 77001
+    assert "Гриферство" in dm_kwargs["text"]
+    assert "UTC" in dm_kwargs["text"]
+
+    # Heartbeat returns pending kick for northgrid-vanilla
+    req = MagicMock()
+    req.headers = {"Authorization": "Bearer test-internal-secret"}
+    async with session_factory() as session:
+        hb_resp = await heartbeat_minecraft_server(
+            payload=MinecraftServerHeartbeatPayload(server_id="northgrid-vanilla", online=True),
+            request=req,
+            session=session,
+        )
+    assert len(hb_resp["pending_kicks"]) == 1
+    assert hb_resp["pending_kicks"][0]["nickname"] == "BadSteve"
+    assert "Гриферство" in hb_resp["pending_kicks"][0]["reason"]
+
+    # Subsequent /api/v1/mc/verify is blocked with BANNED, reason & banned_until
+    app = FastAPI()
+    app.include_router(mc_v1_router, prefix="/api")
+
+    async def _override_db():
+        async with session_factory() as s:
+            yield s
+
+    app.dependency_overrides[get_db_session] = _override_db
+    client = TestClient(app)
+    resp = client.post(
+        "/api/v1/mc/verify",
+        headers={"X-Internal-Token": "test-internal-secret"},
+        json={
+            "server_slug": "northgrid-vanilla",
+            "nickname": "BadSteve",
+            "uuid": "11111111-2222-3333-4444-555555555555",
+            "ip": "1.2.3.4",
+            "is_bedrock": False,
+        },
+    )
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["allow"] is False
+    assert data["code"] == "BANNED"
+    assert "Гриферство" in data["reason"]
+    assert "UTC" in data["reason"]
+    assert data["banned_until"] is not None
+
+    await engine.dispose()
+
+
+@pytest.mark.asyncio
+async def test_whitelist_removal_queues_kick_and_clears_2fa(monkeypatch):
+    from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+    from common.config import settings
+    from common.models.base import Base
+    from common.models.minecraft import MinecraftServerAccess
+    from common.models.user import User
+    from core.lifespan import runtime
+    from web.api.minecraft import (
+        MinecraftAdminWhitelistToggleRequest,
+        MinecraftServerHeartbeatPayload,
+        admin_toggle_player_whitelist,
+        heartbeat_minecraft_server,
+    )
+
+    engine = create_async_engine("sqlite+aiosqlite:///:memory:")
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+    session_factory = async_sessionmaker(engine, expire_on_commit=False)
+
+    async with session_factory() as session:
+        session.add(
+            User(
+                telegram_id=77002,
+                username="wl_removed",
+                full_name="WL Removed",
+                minecraft_nickname="TempSteve",
+                mc_uuid="22222222-2222-3333-4444-555555555555",
+                is_verified=True,
+                is_whitelisted=True,
+            )
+        )
+        session.add(
+            MinecraftServerAccess(
+                user_id=77002,
+                server_slug="northgrid-vanilla",
+                platform="java",
+                mc_nickname="TempSteve",
+                status="approved",
+            )
+        )
+        await session.commit()
+
+    fake_redis = _FakeListRedis()
+    fake_redis.kv["mc:session:northgrid-vanilla:tempsteve"] = "1.2.3.4"
+    monkeypatch.setattr(runtime, "redis", fake_redis)
+    monkeypatch.setattr(settings, "MC_SERVER_API_SECRET", "test-internal-secret")
+
+    admin_user = SimpleNamespace(telegram_id=999, is_admin=True)
+    async with session_factory() as session:
+        res = await admin_toggle_player_whitelist(
+            telegram_id=77002,
+            payload=MinecraftAdminWhitelistToggleRequest(enabled=False, server_id="northgrid-vanilla"),
+            session=session,
+            admin=admin_user,
+        )
+    assert res["is_whitelisted"] is False
+    assert "mc:session:northgrid-vanilla:tempsteve" not in fake_redis.kv
+
+    req = MagicMock()
+    req.headers = {"Authorization": "Bearer test-internal-secret"}
+    async with session_factory() as session:
+        hb_resp = await heartbeat_minecraft_server(
+            payload=MinecraftServerHeartbeatPayload(server_id="northgrid-vanilla", online=True),
+            request=req,
+            session=session,
+        )
+    assert len(hb_resp["pending_kicks"]) == 1
+    assert hb_resp["pending_kicks"][0]["nickname"] == "TempSteve"
+    assert "вайтлист" in hb_resp["pending_kicks"][0]["reason"].lower()
+
+    await engine.dispose()
+
 

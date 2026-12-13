@@ -50,12 +50,16 @@ from services.minecraft_access_service import (
     format_ban_message,
     generate_mc_uuid,
     get_live_server_state,
+    invalidate_mc_sessions,
     is_ban_active,
     is_whitelist_active,
+    pop_mc_kicks,
+    queue_mc_kick,
     set_mc_nickname,
     set_whitelist_status,
     unban_player,
 )
+from services.minecraft_mod_client import push_kick, push_whitelist
 from web.api.dependencies import get_current_admin, get_current_user, get_db_session
 
 logger = logging.getLogger("web.api.minecraft")
@@ -617,7 +621,8 @@ async def heartbeat_minecraft_server(
         }),
         ex=45,
     )
-    return {"status": "ok", "server_id": payload.server_id}
+    pending_kicks = await pop_mc_kicks(runtime.redis, payload.server_id)
+    return {"status": "ok", "server_id": payload.server_id, "pending_kicks": pending_kicks}
 
 
 @mc_server_router.post("/unregister")
@@ -1361,9 +1366,20 @@ async def remove_minecraft_whitelist(
         acc = (await session.execute(stmt)).scalar_one_or_none()
         if not acc:
             raise HTTPException(status_code=404, detail="Запись вайтлиста не найдена")
+        user_id = acc.user_id
         nick = acc.mc_nickname
+        user = (await session.execute(select(User).where(User.telegram_id == user_id))).scalar_one_or_none()
         await session.delete(acc)
         await session.commit()
+        await invalidate_mc_sessions(session, runtime.redis, user_id, mc_nickname=nick, server_slug=server_id)
+        await queue_mc_kick(
+            session=session,
+            redis=runtime.redis,
+            nickname=nick,
+            uuid_str=(user.mc_uuid if user and user.mc_uuid else generate_mc_uuid(user_id)),
+            reason="Ваш доступ к серверу (вайтлист) был отозван администратором.",
+            server_slug=server_id,
+        )
         return {"status": "deleted", "nickname": nick, "server_id": server_id}
 
     stmt = select(MinecraftWhitelist).where(MinecraftWhitelist.id == entry_id)
@@ -1371,9 +1387,29 @@ async def remove_minecraft_whitelist(
     if not entry:
         raise HTTPException(status_code=404, detail="Вайтлист запись не найдена")
 
+    user_id = entry.user_id
     nick = entry.nickname
     await session.delete(entry)
     await session.commit()
+    await invalidate_mc_sessions(session, runtime.redis, user_id, mc_nickname=nick)
+    await queue_mc_kick(
+        session=session,
+        redis=runtime.redis,
+        nickname=nick,
+        uuid_str=generate_mc_uuid(user_id),
+        reason="Ваш доступ к серверу (вайтлист) был отозван администратором.",
+    )
+    await push_whitelist(
+        telegram_id=user_id,
+        uuid_str=generate_mc_uuid(user_id),
+        mc_nickname=nick,
+        whitelisted=False,
+    )
+    await push_kick(
+        telegram_id=user_id,
+        uuid_str=generate_mc_uuid(user_id),
+        reason="Ваш доступ к серверу (вайтлист) был отозван администратором.",
+    )
 
     return {
         "status": "ok",
@@ -1573,7 +1609,26 @@ async def admin_toggle_player_whitelist(
                 reviewed_by=admin.telegram_id,
             )
             session.add(acc)
+        if not payload.enabled:
+            nick_for_kick = acc.mc_nickname if acc else (user.minecraft_nickname or user.username)
+            await invalidate_mc_sessions(
+                session,
+                runtime.redis,
+                telegram_id,
+                mc_nickname=nick_for_kick,
+                server_slug=payload.server_id,
+            )
         await session.commit()
+        if not payload.enabled:
+            nick_for_kick = acc.mc_nickname if acc else (user.minecraft_nickname or user.username)
+            await queue_mc_kick(
+                session=session,
+                redis=runtime.redis,
+                nickname=nick_for_kick,
+                uuid_str=user.mc_uuid or generate_mc_uuid(telegram_id),
+                reason="Ваш доступ к серверу (вайтлист) был отозван администратором.",
+                server_slug=payload.server_id,
+            )
         return {
             "status": "ok",
             "telegram_id": telegram_id,
@@ -1581,7 +1636,7 @@ async def admin_toggle_player_whitelist(
             "is_whitelisted": payload.enabled,
         }
 
-    user, sync_msg = await set_whitelist_status(session, telegram_id, payload.enabled)
+    user, sync_msg = await set_whitelist_status(session, telegram_id, payload.enabled, redis=runtime.redis)
     return {
         "status": "ok",
         "telegram_id": user.telegram_id,
@@ -1808,6 +1863,8 @@ class McV1VerifyResponse(BaseModel):
     allow: bool
     code: str
     uuid: Optional[str] = None
+    reason: Optional[str] = None
+    banned_until: Optional[str] = None
 
 
 @mc_v1_router.post("/verify", response_model=McV1VerifyResponse)
@@ -1832,16 +1889,57 @@ async def verify_v1_mc_login(
     if not access or access.status != "approved":
         from services.audit_service import log_audit_event
 
+        nick_clean = payload.nickname.strip()
+        banned_user = (
+            await session.execute(
+                select(User).where(func.lower(User.minecraft_nickname) == nick_clean.lower())
+            )
+        ).scalars().first()
+        if banned_user and await is_ban_active(banned_user, session):
+            ban_msg = format_ban_message(banned_user)
+            await log_audit_event(
+                session=session,
+                category="auth",
+                summary=f"🚫 Отказ входа MC ({payload.server_slug}): {nick_clean} (IP: {payload.ip}) — BANNED",
+                actor_tg_id=banned_user.telegram_id,
+                mc_nickname=nick_clean,
+                commit=True,
+            )
+            return McV1VerifyResponse(
+                allow=False,
+                code="BANNED",
+                reason=ban_msg,
+                banned_until=banned_user.banned_until.isoformat() if banned_user.banned_until else None,
+            )
+
         await log_audit_event(
             session=session,
             category="auth",
             summary=f"🚫 Отказ входа MC ({payload.server_slug}): {payload.nickname} (IP: {payload.ip}) — NOT_APPROVED",
-            mc_nickname=payload.nickname.strip(),
+            mc_nickname=nick_clean,
             commit=True,
         )
         return McV1VerifyResponse(allow=False, code="NOT_APPROVED")
 
     user = (await session.execute(select(User).where(User.telegram_id == access.user_id))).scalar_one_or_none()
+    if user and await is_ban_active(user, session):
+        from services.audit_service import log_audit_event
+
+        ban_msg = format_ban_message(user)
+        await log_audit_event(
+            session=session,
+            category="auth",
+            summary=f"🚫 Отказ входа MC ({payload.server_slug}): {access.mc_nickname} (IP: {payload.ip}) — BANNED",
+            actor_tg_id=user.telegram_id,
+            mc_nickname=access.mc_nickname,
+            commit=True,
+        )
+        return McV1VerifyResponse(
+            allow=False,
+            code="BANNED",
+            reason=ban_msg,
+            banned_until=user.banned_until.isoformat() if user.banned_until else None,
+        )
     effective_uuid = user.mc_uuid if (user and user.mc_uuid) else None
     if not effective_uuid:
         effective_uuid = offline_player_uuid(access.mc_nickname)
