@@ -12,7 +12,7 @@
 
     <main class="page-body">
       <div class="header-intro">
-        <h1 class="page-title">🎁 Контроль Mystery Box и Staff-ролей</h1>
+        <h1 class="page-title">Контроль Mystery Box и Staff-ролей</h1>
         <p class="page-subtitle">Мониторинг запечатанных и раскрытых ролей сотрудников клуба</p>
       </div>
 
@@ -213,8 +213,8 @@ onMounted(() => {
 <style scoped>
 .admin-page {
   min-height: 100vh;
-  background-color: #090a0f;
-  color: #f8fafc;
+  background-color: var(--ink-900);
+  color: var(--chalk);
   padding-bottom: 4rem;
 }
 
@@ -232,13 +232,13 @@ onMounted(() => {
   font-size: 1.5rem;
   font-weight: 700;
   margin: 0;
-  color: #f1f5f9;
+  color: var(--chalk);
 }
 
 .page-subtitle {
   margin: 0.25rem 0 0;
   font-size: 0.85rem;
-  color: #64748b;
+  color: var(--text-muted);
 }
 
 .kpi-grid {
@@ -249,27 +249,27 @@ onMounted(() => {
 }
 
 .kpi-card {
-  background: #12151B;
+  background: var(--ink-850);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   padding: 1.25rem;
   display: flex;
   flex-direction: column;
 }
 
 .kpi-card.green {
-  border-color: rgba(34, 197, 94, 0.3);
-  background: linear-gradient(135deg, #12151B 0%, rgba(34, 197, 94, 0.05) 100%);
+  border-color: rgba(43, 214, 123, 0.3);
+  background: linear-gradient(135deg, var(--ink-850) 0%, rgba(43, 214, 123, 0.05) 100%);
 }
 
 .kpi-card.gold {
-  border-color: rgba(245, 158, 11, 0.3);
-  background: linear-gradient(135deg, #12151B 0%, rgba(245, 158, 11, 0.05) 100%);
+  border-color: rgba(255, 176, 32, 0.3);
+  background: linear-gradient(135deg, var(--ink-850) 0%, rgba(255, 176, 32, 0.05) 100%);
 }
 
 .kpi-label {
   font-size: 0.78rem;
-  color: #94a3b8;
+  color: var(--text-secondary);
   font-weight: 500;
 }
 
@@ -281,9 +281,9 @@ onMounted(() => {
 }
 
 .panel {
-  background: #12151B;
+  background: var(--ink-850);
   border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   overflow: hidden;
 }
 
@@ -303,17 +303,17 @@ onMounted(() => {
 .tab-pill {
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  color: #94a3b8;
+  color: var(--text-secondary);
   font-size: 0.82rem;
   padding: 0.4rem 0.85rem;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
 .tab-pill.active {
-  background: rgba(255, 85, 0, 0.15);
-  border-color: rgba(255, 85, 0, 0.35);
+  background: rgba(var(--signal-rgb), 0.15);
+  border-color: rgba(var(--signal-rgb), 0.35);
   color: #ffffff;
   font-weight: 600;
 }
@@ -321,9 +321,9 @@ onMounted(() => {
 .btn-refresh {
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #cbd5e1;
+  color: var(--chalk-dim);
   padding: 0.4rem 0.75rem;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   font-size: 0.8rem;
   cursor: pointer;
 }
@@ -342,9 +342,8 @@ onMounted(() => {
 
 .minimal-table th {
   background: rgba(255, 255, 255, 0.02);
-  color: #64748b;
+  color: var(--text-muted);
   font-size: 0.72rem;
-  text-transform: uppercase;
   padding: 0.75rem 1rem;
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
@@ -362,53 +361,53 @@ onMounted(() => {
 
 .sub-text {
   font-size: 0.72rem;
-  color: #64748b;
+  color: var(--text-muted);
 }
 
 .mono {
-  font-family: monospace;
-  color: #94a3b8;
+  font-family: var(--font-mono);
+  color: var(--text-secondary);
 }
 
 .group-sub {
   font-size: 0.75rem;
-  color: #64748b;
+  color: var(--text-muted);
 }
 
 .role-badge {
   font-size: 0.76rem;
   font-weight: 600;
-  color: #f1f5f9;
+  color: var(--chalk);
   background: rgba(255, 255, 255, 0.06);
   padding: 0.15rem 0.45rem;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
 }
 
 .disc-sub {
   font-size: 0.76rem;
-  color: #94a3b8;
+  color: var(--text-secondary);
 }
 
 .box-status {
   font-size: 0.74rem;
   font-weight: 600;
   padding: 0.2rem 0.55rem;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
 }
 
 .box-status.revealed {
-  background: rgba(34, 197, 94, 0.15);
-  color: #22c55e;
+  background: rgba(43, 214, 123, 0.15);
+  color: var(--success);
 }
 
 .box-status.sealed {
-  background: rgba(245, 158, 11, 0.15);
-  color: #f59e0b;
+  background: rgba(255, 176, 32, 0.15);
+  color: var(--warning);
 }
 
 .time-text {
   font-size: 0.75rem;
-  color: #64748b;
+  color: var(--text-muted);
 }
 
 .action-wrap {
@@ -419,10 +418,10 @@ onMounted(() => {
 .btn-reseal {
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #cbd5e1;
+  color: var(--chalk-dim);
   font-size: 0.72rem;
   padding: 0.25rem 0.55rem;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
 }
 
@@ -432,17 +431,17 @@ onMounted(() => {
 }
 
 .btn-reveal {
-  background: rgba(245, 158, 11, 0.15);
-  border: 1px solid rgba(245, 158, 11, 0.3);
-  color: #f59e0b;
+  background: rgba(255, 176, 32, 0.15);
+  border: 1px solid rgba(255, 176, 32, 0.3);
+  color: var(--warning);
   font-size: 0.72rem;
   padding: 0.25rem 0.55rem;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
 }
 
 .btn-reveal:hover {
-  background: rgba(245, 158, 11, 0.25);
+  background: rgba(255, 176, 32, 0.25);
 }
 
 .text-right {
@@ -452,6 +451,6 @@ onMounted(() => {
 .empty-state {
   text-align: center;
   padding: 3rem 1rem;
-  color: #64748b;
+  color: var(--text-muted);
 }
 </style>

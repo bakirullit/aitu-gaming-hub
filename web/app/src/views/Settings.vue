@@ -12,7 +12,7 @@
 
     <main class="page-body">
       <div class="header-intro">
-        <h1 class="page-title">⚙️ Настройки платформы</h1>
+        <h1 class="page-title">Настройки платформы</h1>
         <p class="page-subtitle">Глобальные параметры клуба, переключатели режимов и ссылки интеграций</p>
       </div>
 
@@ -169,8 +169,8 @@ onMounted(() => {
 <style scoped>
 .admin-page {
   min-height: 100vh;
-  background-color: #090a0f;
-  color: #f8fafc;
+  background-color: var(--ink-900);
+  color: var(--chalk);
   padding-bottom: 4rem;
 }
 
@@ -188,19 +188,19 @@ onMounted(() => {
   font-size: 1.5rem;
   font-weight: 700;
   margin: 0;
-  color: #f1f5f9;
+  color: var(--chalk);
 }
 
 .page-subtitle {
   margin: 0.25rem 0 0;
   font-size: 0.85rem;
-  color: #64748b;
+  color: var(--text-muted);
 }
 
 .settings-wrap {
-  background: #12151B;
+  background: var(--ink-850);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   padding: 1.5rem;
 }
 
@@ -220,7 +220,7 @@ onMounted(() => {
   margin: 0 0 1rem;
   font-size: 0.95rem;
   font-weight: 600;
-  color: #f1f5f9;
+  color: var(--chalk);
 }
 
 .switch-row {
@@ -242,12 +242,12 @@ onMounted(() => {
 
 .switch-info strong {
   font-size: 0.86rem;
-  color: #f1f5f9;
+  color: var(--chalk);
 }
 
 .switch-info span {
   font-size: 0.76rem;
-  color: #64748b;
+  color: var(--text-muted);
 }
 
 .toggle-switch {
@@ -269,7 +269,7 @@ onMounted(() => {
   inset: 0;
   background-color: rgba(255, 255, 255, 0.1);
   transition: 0.2s;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
 }
 
 .slider:before {
@@ -285,7 +285,7 @@ onMounted(() => {
 }
 
 input:checked + .slider {
-  background-color: #22c55e;
+  background-color: var(--success);
 }
 
 input:checked + .slider:before {
@@ -311,18 +311,18 @@ input:checked + .slider:before {
 .form-group label {
   display: block;
   font-size: 0.78rem;
-  color: #94a3b8;
+  color: var(--text-secondary);
   margin-bottom: 0.35rem;
   font-weight: 500;
 }
 
 .form-input {
   width: 100%;
-  background: #090a0f;
+  background: var(--ink-900);
   border: 1px solid rgba(255, 255, 255, 0.1);
   color: #ffffff;
   padding: 0.55rem 0.85rem;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   font-size: 0.85rem;
   box-sizing: border-box;
 }
@@ -334,19 +334,19 @@ input:checked + .slider:before {
 }
 
 .btn-save {
-  background: #FF5500;
+  background: var(--signal);
   border: none;
   color: #ffffff;
   font-weight: 600;
   font-size: 0.88rem;
   padding: 0.65rem 1.4rem;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   cursor: pointer;
   transition: background 0.15s ease;
 }
 
 .btn-save:hover:not(:disabled) {
-  background: #F97316;
+  background: var(--signal-hot);
 }
 
 .btn-save:disabled {
@@ -359,10 +359,10 @@ input:checked + .slider:before {
   bottom: 24px;
   right: 24px;
   z-index: 300;
-  background: #1e293b;
+  background: var(--ink-800);
   border: 1px solid rgba(255, 255, 255, 0.15);
   padding: 0.75rem 1.25rem;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   display: flex;
   align-items: center;
   gap: 0.75rem;
@@ -370,13 +370,13 @@ input:checked + .slider:before {
 }
 
 .toast-banner.success {
-  border-color: #22c55e;
-  color: #22c55e;
+  border-color: var(--success);
+  color: var(--success);
 }
 
 .toast-banner.error {
-  border-color: #FF5500;
-  color: #FF5500;
+  border-color: var(--signal);
+  color: var(--signal);
 }
 
 .toast-close {

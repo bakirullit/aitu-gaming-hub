@@ -2,226 +2,154 @@
   <div class="home-page">
     <Navbar />
 
-    <!-- HERO BENTO SECTION -->
-    <section class="hero-section">
-      <div class="hero-container">
-        <div class="hero-grid">
-          <div class="hero-main">
-            <div class="section-kicker">ASTANA IT UNIVERSITY ESPORTS</div>
-            <h1 class="hero-title">
-              ТУРНИРНАЯ ПЛАТФОРМА <br />
-              <span class="accent-text">AITU GAMING HUB</span>
-            </h1>
-            <p class="hero-description">
-              Официальный киберспортивный клуб AITU. Регулярные LAN и онлайн-турниры по CS2, Dota 2, Valorant и MLBB, верификация студентов через штрихкод и кампусный Minecraft-сервер.
-            </p>
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-arcs"><SignalArcs /></div>
+      <div class="wrap hero-grid">
+        <div class="hero-main">
+          <p class="section-kicker reveal r1">Киберспортивный клуб Astana IT University с 2019 года</p>
 
-            <div class="hero-cta-group">
-              <router-link to="/tournaments" class="btn-primary-hero">
-                <Trophy :size="16" />
-                <span>Смотреть турниры</span>
-              </router-link>
+          <h1 class="hero-title">
+            <span class="line"><span class="reveal-up r2">Играем</span></span>
+            <span class="line"><span class="reveal-up r3">за AITU</span></span>
+          </h1>
 
-              <a
-                href="https://t.me/aitu_gaming_bot"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="btn-secondary-hero"
-              >
-                <Send :size="16" />
-                <span>Запустить бота</span>
-              </a>
-
-              <router-link to="/about" class="btn-ghost-hero">
-                <span>Структура клуба</span>
-                <ArrowRight :size="15" />
-              </router-link>
+          <div class="hero-plate-row">
+            <div class="plate hero-plate">
+              <span class="plate-tab"><i class="pixel-heart beat"></i></span>
+              <span class="plate-text">AITU Gaming Hub: турниры, верификация и Minecraft</span>
             </div>
           </div>
 
-          <!-- Right Tactical Telemetry Panel -->
-          <div class="hero-telemetry">
+          <p class="hero-description reveal r5">
+            Регулярные LAN и онлайн-турниры по CS2, Dota 2, Valorant и MLBB, верификация студентов
+            по штрихкоду и кампусный Minecraft-сервер. Всё через одного Telegram-бота.
+          </p>
 
-            <div class="telemetry-server">
-              <div class="server-row">
-                <span class="server-key">MINECRAFT SMP</span>
-                <span class="server-ver">Create 1.21.1</span>
-              </div>
-              <div class="ip-copy-row">
-                <code class="ip-code">mc.aitu-gaming.y-not-devs.com</code>
-                <button class="btn-copy-sm" @click="copyIp">
-                  <Check v-if="copied" :size="14" />
-                  <Copy v-else :size="14" />
-                  <span>{{ copied ? 'Скопировано' : 'Копировать' }}</span>
-                </button>
-              </div>
-            </div>
+          <div class="hero-cta-group reveal r6">
+            <router-link to="/tournaments" class="btn-signal">
+              <Trophy :size="17" />
+              <span>Смотреть турниры</span>
+            </router-link>
+            <a href="https://t.me/aitu_gaming_bot" target="_blank" rel="noopener noreferrer" class="btn-line">
+              <Send :size="17" />
+              <span>Запустить бота</span>
+            </a>
+            <router-link to="/about" class="link-quiet">
+              <span>Структура клуба</span>
+              <ArrowRight :size="16" />
+            </router-link>
           </div>
         </div>
+
+        <!-- Server info box -->
+        <aside class="server-box reveal r6" aria-label="Minecraft-сервер клуба">
+          <div class="server-head">
+            <span class="server-tab"><Server :size="16" /></span>
+            <span class="server-name">Minecraft SMP</span>
+            <span class="server-ver">Create 1.21.1</span>
+          </div>
+          <div class="server-body">
+            <span class="server-label">Адрес сервера</span>
+            <code class="ip-code">mc.aitu-gaming.y-not-devs.com</code>
+            <button class="btn-copy" :class="{ done: copied }" @click="copyIp">
+              <Check v-if="copied" :size="16" />
+              <Copy v-else :size="16" />
+              <span>{{ copied ? 'Скопировано' : 'Скопировать адрес' }}</span>
+            </button>
+            <p class="server-note">Вход только для студентов из whitelist. Заявка подаётся в боте.</p>
+          </div>
+        </aside>
       </div>
     </section>
 
-    <!-- DISCIPLINES BENTO GRID -->
+    <!-- DISCIPLINES ROSTER -->
     <section class="section">
-      <div class="section-container">
+      <div class="wrap">
         <div class="section-head">
-          <div>
-            <div class="section-kicker">АКТИВНЫЕ НАПРАВЛЕНИЯ</div>
-            <h2 class="section-title">Дисциплины клуба</h2>
-          </div>
-          <router-link to="/tournaments" class="head-link">
+          <h2 class="section-title">Дисциплины клуба</h2>
+          <router-link to="/tournaments" class="link-quiet">
             <span>Все турниры</span>
-            <ArrowUpRight :size="15" />
+            <ArrowUpRight :size="16" />
           </router-link>
         </div>
 
-        <div class="disciplines-bento">
-          <div class="game-card featured">
-            <div class="game-top">
-              <GameLogo discipline="CS2" :size="36" />
-              <span class="game-badge accent">TIER 1</span>
+        <ul class="roster">
+          <li v-for="g in games" :key="g.name" class="roster-row" :class="{ featured: g.featured }">
+            <div class="roster-logo">
+              <GameLogo v-if="g.slug" :discipline="g.slug" :size="44" />
+              <span v-else class="mc-icon-box"><Server :size="22" /></span>
             </div>
-            <h3 class="game-name">Counter-Strike 2</h3>
-            <p class="game-desc">Регулярные 5v5 чемпионаты и еженедельные 2v2 Wingman турниры.</p>
-            <div class="game-meta">
-              <span>LAN & Online</span>
-              <span>74+ команд</span>
+            <div class="roster-name">
+              <h3>{{ g.name }}</h3>
+              <span class="roster-tier">{{ g.tier }}</span>
             </div>
-          </div>
-
-          <div class="game-card">
-            <div class="game-top">
-              <GameLogo discipline="DOTA2" :size="36" />
-              <span class="game-badge">TIER 1</span>
+            <p class="roster-desc">{{ g.desc }}</p>
+            <div class="roster-meta">
+              <span v-for="m in g.meta" :key="m">{{ m }}</span>
             </div>
-            <h3 class="game-name">Dota 2</h3>
-            <p class="game-desc">Межфакультетские турниры и отборы в сборную университета на республиканские лиги.</p>
-            <div class="game-meta">
-              <span>Captains Draft</span>
-              <span>5v5</span>
-            </div>
-          </div>
-
-          <div class="game-card">
-            <div class="game-top">
-              <GameLogo discipline="VALORANT" :size="36" />
-              <span class="game-badge">TIER 1</span>
-            </div>
-            <h3 class="game-name">Valorant</h3>
-            <p class="game-desc">Внутренние спарринги, ранговые таблицы и трансляции плей-офф.</p>
-            <div class="game-meta">
-              <span>Best of 3</span>
-              <span>5v5</span>
-            </div>
-          </div>
-
-          <div class="game-card">
-            <div class="game-top">
-              <GameLogo discipline="MLBB" :size="36" />
-              <span class="game-badge">MOBILE</span>
-            </div>
-            <h3 class="game-name">Mobile Legends: BB</h3>
-            <p class="game-desc">Массовая мобильная MOBA: быстрые кубки и студенческие отборочные.</p>
-            <div class="game-meta">
-              <span>5v5 Mobile</span>
-              <span>Fast Cups</span>
-            </div>
-          </div>
-
-          <div class="game-card">
-            <div class="game-top">
-              <GameLogo discipline="FIFA" :size="36" />
-              <span class="game-badge">CONSOLE</span>
-            </div>
-            <h3 class="game-name">EA Sports FC 24</h3>
-            <p class="game-desc">LAN-турниры на PlayStation 5 в кампусе университета.</p>
-            <div class="game-meta">
-              <span>PS5 LAN</span>
-              <span>1v1</span>
-            </div>
-          </div>
-
-          <div class="game-card">
-            <div class="game-top">
-              <div class="mc-icon-box"><Server :size="20" /></div>
-              <span class="game-badge">SERVER</span>
-            </div>
-            <h3 class="game-name">AITU Minecraft SMP</h3>
-            <p class="game-desc">Кампусный сервер с Telegram Whitelist, голосовым чатом и защитой приватов.</p>
-            <div class="game-meta">
-              <span>NeoForge 1.21.1</span>
-              <span>Whitelist Only</span>
-            </div>
-          </div>
-        </div>
+          </li>
+        </ul>
       </div>
     </section>
 
-    <!-- ONBOARDING PIPELINE -->
-    <section class="section pipeline-section">
-      <div class="section-container">
+    <!-- ONBOARDING TIMELINE (a real sequence) -->
+    <section class="section steps-section">
+      <div class="wrap">
         <div class="section-head">
-          <div>
-            <div class="section-kicker">РЕГИСТРАЦИЯ И ДОПУСК</div>
-            <h2 class="section-title">Как попасть на турнир</h2>
-          </div>
+          <h2 class="section-title">Как попасть на турнир</h2>
+          <p class="section-sub">Четыре шага, около десяти минут. Всё делается в Telegram.</p>
         </div>
 
-        <div class="steps-grid">
-          <div class="step-card">
-            <div class="step-num">01</div>
-            <h3 class="step-title">Запуск Telegram-бота</h3>
+        <ol class="steps">
+          <li class="step">
+            <span class="step-num">1</span>
+            <h3 class="step-title">Запустите бота</h3>
             <p class="step-desc">
-              Откройте <code>@aitu_gaming_bot</code>. Бот отвечает за регистрацию, уведомления о матчах и доступ к серверу.
+              Откройте <code>@aitu_gaming_bot</code>. Через него идут регистрация, уведомления о матчах и доступ к серверу.
             </p>
-          </div>
-
-          <div class="step-card">
-            <div class="step-num">02</div>
-            <h3 class="step-title">Верификация студента</h3>
+          </li>
+          <li class="step">
+            <span class="step-num">2</span>
+            <h3 class="step-title">Подтвердите, что вы студент</h3>
             <p class="step-desc">
-              Укажите 6-значный штрихкод AITU и подтвердите одноразовый код с почты <code>@astanait.edu.kz</code>.
+              Введите 6-значный штрихкод AITU и код, который придёт на почту <code>@astanait.edu.kz</code>.
             </p>
-          </div>
-
-          <div class="step-card">
-            <div class="step-num">03</div>
-            <h3 class="step-title">Привязка Steam</h3>
+          </li>
+          <li class="step">
+            <span class="step-num">3</span>
+            <h3 class="step-title">Привяжите Steam</h3>
             <p class="step-desc">
-              Авторизуйтесь через официальный Valve Steam OpenID для подтверждения игрового профиля и проверки VAC.
+              Вход через официальный Steam OpenID подтверждает игровой профиль и проверяет VAC.
             </p>
-          </div>
-
-          <div class="step-card accent-border">
-            <div class="step-num">04</div>
-            <h3 class="step-title">Участие в сетке</h3>
+          </li>
+          <li class="step">
+            <span class="step-num">4</span>
+            <h3 class="step-title">Подайте заявку</h3>
             <p class="step-desc">
-              Подайте заявку на ближайший турнир в расписании и следите за статусом команды.
+              Выберите турнир в расписании и следите за статусом команды в боте.
             </p>
-          </div>
-        </div>
+          </li>
+        </ol>
       </div>
     </section>
 
-    <!-- BOTTOM CTA -->
-    <section class="cta-section">
-      <div class="section-container">
-        <div class="cta-box">
-          <div>
-            <div class="section-kicker">СЛЕДУЮЩИЙ МАТЧ</div>
-            <h2 class="cta-title">Готовы к регистрации?</h2>
-            <p class="cta-desc">Проверьте открытые турниры сезона или запустите Telegram-бота для верификации.</p>
-          </div>
-          <div class="cta-buttons">
-            <router-link to="/tournaments" class="btn-primary-hero">
-              <Trophy :size="16" />
-              <span>Расписание турниров</span>
-            </router-link>
-            <a href="https://t.me/aitu_gaming_bot" target="_blank" rel="noopener noreferrer" class="btn-secondary-hero">
-              <Send :size="16" />
-              <span>Открыть бота</span>
-            </a>
-          </div>
+    <!-- CTA BAND -->
+    <section class="cta-band">
+      <div class="wrap cta-inner">
+        <div>
+          <h2 class="cta-title">Готовы к регистрации?</h2>
+          <p class="cta-desc">Посмотрите открытые турниры сезона или пройдите верификацию в боте.</p>
+        </div>
+        <div class="cta-buttons">
+          <router-link to="/tournaments" class="btn-chalk cta-primary">
+            <Trophy :size="17" />
+            <span>Расписание турниров</span>
+          </router-link>
+          <a href="https://t.me/aitu_gaming_bot" target="_blank" rel="noopener noreferrer" class="btn-ghost-light">
+            <Send :size="17" />
+            <span>Открыть бота</span>
+          </a>
         </div>
       </div>
     </section>
@@ -236,8 +164,18 @@ import { Trophy, Send, ArrowRight, ArrowUpRight, Copy, Check, Server } from 'luc
 import Navbar from '../components/Navbar.vue'
 import Footer from '../components/Footer.vue'
 import GameLogo from '../components/GameLogo.vue'
+import SignalArcs from '../components/SignalArcs.vue'
 
 const copied = ref(false)
+
+const games = [
+  { slug: 'CS2', name: 'Counter-Strike 2', tier: 'Tier 1', featured: true, desc: 'Регулярные 5v5 чемпионаты и еженедельные 2v2 Wingman турниры.', meta: ['LAN и онлайн', '74+ команд'] },
+  { slug: 'DOTA2', name: 'Dota 2', tier: 'Tier 1', desc: 'Межфакультетские турниры и отборы в сборную университета на республиканские лиги.', meta: ['Captains Draft', '5v5'] },
+  { slug: 'VALORANT', name: 'Valorant', tier: 'Tier 1', desc: 'Внутренние спарринги, ранговые таблицы и трансляции плей-офф.', meta: ['Best of 3', '5v5'] },
+  { slug: 'MLBB', name: 'Mobile Legends: BB', tier: 'Mobile', desc: 'Массовая мобильная MOBA: быстрые кубки и студенческие отборочные.', meta: ['5v5 Mobile', 'Fast Cups'] },
+  { slug: 'FIFA', name: 'EA Sports FC 24', tier: 'Console', desc: 'LAN-турниры на PlayStation 5 в кампусе университета.', meta: ['PS5 LAN', '1v1'] },
+  { slug: null, name: 'AITU Minecraft SMP', tier: 'Server', desc: 'Кампусный сервер с Telegram-whitelist, голосовым чатом и защитой приватов.', meta: ['NeoForge 1.21.1', 'Whitelist'] },
+]
 
 const copyIp = async () => {
   try {
@@ -254,462 +192,630 @@ const copyIp = async () => {
 
 <style scoped>
 .home-page {
-  min-height: 100vh;
+  min-height: 100%;
   display: flex;
   flex-direction: column;
-  background-color: var(--bg-color);
-  color: var(--text-primary);
-}
-
-.hero-section {
-  padding: 56px 24px 48px;
-  border-bottom: 1px solid var(--surface-border);
   background: var(--bg-color);
 }
 
-.hero-container,
-.section-container {
-  max-width: 1280px;
-  margin: 0 auto;
+/* ---------- HERO ---------- */
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(3rem, 8vw, 6.5rem) 0 clamp(3rem, 7vw, 5.5rem);
+  border-bottom: 1px solid var(--surface-border);
+  background: radial-gradient(ellipse 60% 80% at 88% 40%, var(--ink-800) 0%, transparent 70%);
+}
+
+.hero-arcs {
+  position: absolute;
+  top: 50%;
+  right: -10%;
+  width: min(72vw, 820px);
+  aspect-ratio: 1;
+  transform: translateY(-50%);
+  color: var(--ink-700);
+  animation: arcs-in 1.6s var(--ease-out) 0.2s both;
+  pointer-events: none;
+}
+
+@keyframes arcs-in {
+  from { opacity: 0; transform: translateY(-50%) rotate(-25deg) scale(0.92); }
+  to { opacity: 1; transform: translateY(-50%) rotate(0) scale(1); }
 }
 
 .hero-grid {
+  position: relative;
   display: grid;
-  grid-template-columns: 1.35fr 1fr;
-  gap: 32px;
-  align-items: center;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 3rem;
+  align-items: end;
+}
+
+.hero-main {
+  min-width: 0;
 }
 
 .hero-title {
-  font-size: clamp(28px, 4vw, 46px);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  margin: 12px 0 18px;
-  color: var(--text-primary);
+  margin: 1.25rem 0 1.5rem;
+  font-size: var(--fs-hero);
+  font-weight: 900;
+  line-height: 0.86;
+  text-transform: uppercase;
+  color: var(--chalk);
 }
 
-.accent-text {
-  color: var(--accent);
+.hero-title .line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.04em;
+}
+
+.hero-plate-row {
+  margin-bottom: 1.75rem;
+}
+
+.hero-plate {
+  min-height: 50px;
+  max-width: 100%;
+  animation: plate-wipe 0.75s var(--ease-wipe) 0.75s both;
+}
+
+.hero-plate .plate-tab {
+  width: 50px;
+  padding: 0;
+  animation: tab-in 0.45s var(--ease-wipe) 0.55s both;
+  transform-origin: left;
+}
+
+.hero-plate .pixel-heart {
+  --heart: #fff;
+  transform: scale(1.7);
+}
+
+.hero-plate .pixel-heart.beat {
+  animation: heart-beat-lg 1.6s steps(1) infinite;
+}
+
+@keyframes heart-beat-lg {
+  0%, 60% { transform: scale(1.7); }
+  70% { transform: scale(2.1); }
+  80% { transform: scale(1.7); opacity: 0.5; }
+}
+
+.plate-text {
+  display: flex;
+  align-items: center;
+  padding: 0.6rem 0.25rem 0.6rem 1rem;
+  font-family: var(--font-body);
+  font-size: clamp(0.95rem, 1.6vw, 1.1rem);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+@keyframes plate-wipe {
+  from { clip-path: polygon(0 0, 0 0, 0 100%, 0 100%); }
+  to { clip-path: polygon(0 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%); }
+}
+
+@keyframes tab-in {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
 }
 
 .hero-description {
-  font-size: 15px;
+  max-width: 58ch;
+  font-size: 1.06rem;
   line-height: 1.65;
   color: var(--text-secondary);
-  max-width: 580px;
-  margin-bottom: 28px;
+  margin-bottom: 2rem;
 }
 
 .hero-cta-group {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 0.75rem 1rem;
 }
 
-.btn-primary-hero {
+.link-quiet {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  background: var(--accent);
-  color: #ffffff;
-  font-size: 13px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  padding: 12px 20px;
-  border-radius: var(--radius-sm);
-  transition: background 150ms ease;
-}
-
-.btn-primary-hero:hover {
-  background: var(--accent-hover);
-}
-
-.btn-secondary-hero {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background: var(--surface-bg);
-  color: var(--text-primary);
-  border: 1px solid var(--surface-border);
-  font-size: 13px;
-  font-weight: 600;
-  padding: 12px 18px;
-  border-radius: var(--radius-sm);
-  transition: background 150ms ease, border-color 150ms ease;
-}
-
-.btn-secondary-hero:hover {
-  background: var(--surface-hover);
-  border-color: var(--surface-border-hover);
-}
-
-.btn-ghost-hero {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+  gap: 0.4rem;
+  min-height: 44px;
+  font-size: 0.95rem;
+  font-weight: 500;
   color: var(--text-secondary);
-  font-size: 13px;
-  font-weight: 600;
-  padding: 10px 12px;
-  transition: color 150ms ease;
+  transition: color 0.2s ease, gap 0.25s var(--ease-out);
 }
 
-.btn-ghost-hero:hover {
-  color: var(--text-primary);
+.link-quiet:hover {
+  color: var(--chalk);
+  gap: 0.7rem;
 }
 
-/* Telemetry Card */
-.hero-telemetry {
-  background: var(--surface-bg);
+/* First-load sequence: one orchestrated moment */
+.reveal {
+  animation: fade-in 0.6s var(--ease-out) both;
+}
+
+.reveal-up {
+  display: inline-block;
+  animation: rise 0.8s var(--ease-out) both;
+}
+
+.r1 { animation-delay: 0.05s; }
+.r2 { animation-delay: 0.15s; }
+.r3 { animation-delay: 0.27s; }
+.r5 { animation-delay: 1.05s; }
+.r6 { animation-delay: 1.2s; }
+
+@keyframes rise {
+  from { transform: translateY(105%); }
+  to { transform: translateY(0); }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Server box */
+.server-box {
+  position: relative;
+  background: var(--ink-850);
   border: 1px solid var(--surface-border);
-  border-radius: var(--radius-lg);
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
+  box-shadow: inset 4px 0 0 var(--signal);
 }
 
-.telemetry-header {
+.server-head {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-bottom: 12px;
+  align-items: stretch;
   border-bottom: 1px solid var(--surface-border);
 }
 
-.telemetry-label {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  color: var(--text-muted);
-}
-
-.telemetry-status {
+.server-tab {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--success);
+  padding: 0 0.8rem 0 1.1rem;
+  color: var(--signal);
 }
 
-.dot-live {
-  width: 6px;
-  height: 6px;
-  border-radius: 2px;
-  background: var(--success);
-}
-
-.telemetry-stats {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
-}
-
-.t-stat {
-  background: var(--bg-color);
-  border: 1px solid var(--surface-border);
-  border-radius: var(--radius-sm);
-  padding: 12px 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.t-num {
-  font-family: var(--font-mono);
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--text-primary);
-}
-
-.t-lbl {
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--text-muted);
-}
-
-.telemetry-server {
-  background: var(--bg-color);
-  border: 1px solid var(--surface-border);
-  border-radius: var(--radius-sm);
-  padding: 12px 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.server-row {
+.server-name {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  font-family: var(--font-mono);
-  font-size: 11px;
-}
-
-.server-key {
-  color: var(--accent);
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  padding: 0.65rem 0;
 }
 
 .server-ver {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  padding: 0 1rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-900);
+  background: var(--chalk);
+}
+
+.server-body {
+  padding: 1.25rem 1.25rem 1.35rem 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.server-label {
+  font-size: 0.8rem;
   color: var(--text-muted);
 }
 
-.ip-copy-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
 .ip-code {
-  font-size: 12px;
-  color: var(--text-primary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font-size: 0.86rem;
+  color: var(--chalk);
+  background: var(--ink-950);
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--surface-border);
+  word-break: break-all;
 }
 
-.btn-copy-sm {
+.btn-copy {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 5px 10px;
-  border-radius: var(--radius-sm);
-  background: var(--surface-hover);
-  border: 1px solid var(--surface-border);
-  color: var(--text-primary);
-  font-size: 11px;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  font-size: 0.9rem;
   font-weight: 600;
-  flex-shrink: 0;
-  transition: border-color 150ms ease;
+  color: var(--chalk);
+  box-shadow: inset 0 0 0 1px var(--ink-500);
+  transition: box-shadow 0.2s ease, color 0.2s ease;
 }
 
-.btn-copy-sm:hover {
-  border-color: var(--accent-border);
+.btn-copy:hover {
+  box-shadow: inset 0 0 0 1px var(--chalk-dim), inset 4px 0 0 var(--signal);
 }
 
-/* Sections */
+.btn-copy.done {
+  color: var(--success);
+  box-shadow: inset 0 0 0 1px var(--success);
+}
+
+.server-note {
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+/* ---------- SECTIONS ---------- */
 .section {
-  padding: 52px 24px;
-}
-
-.pipeline-section {
-  background: var(--surface-bg);
-  border-top: 1px solid var(--surface-border);
-  border-bottom: 1px solid var(--surface-border);
+  padding: clamp(3.5rem, 8vw, 6rem) 0;
 }
 
 .section-head {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 24px;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
+  margin-bottom: 2rem;
 }
 
 .section-title {
-  font-size: 24px;
-  font-weight: 700;
-  margin-top: 6px;
-  color: var(--text-primary);
-}
-
-.head-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 600;
+  font-size: clamp(2.4rem, 5.5vw, 3.8rem);
+  font-weight: 900;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--chalk);
 }
 
-.disciplines-bento {
+.section-sub {
+  max-width: 42ch;
+  color: var(--text-secondary);
+  font-size: 0.98rem;
+}
+
+/* Roster: broadcast standings list, not a card grid */
+.roster {
+  list-style: none;
+  border-top: 1px solid var(--surface-border);
+}
+
+.roster-row {
+  position: relative;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
-}
-
-.game-card {
-  background: var(--surface-bg);
-  border: 1px solid var(--surface-border);
-  border-radius: var(--radius-md);
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  transition: border-color 150ms ease, background 150ms ease;
-}
-
-.game-card:hover {
-  background: var(--surface-hover);
-  border-color: var(--accent-border);
-}
-
-.game-top {
-  display: flex;
+  grid-template-columns: 56px 290px minmax(0, 1fr) 250px;
   align-items: center;
-  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1.15rem 1rem 1.15rem 1.25rem;
+  border-bottom: 1px solid var(--surface-border);
+  transition: background 0.25s ease;
+}
+
+.roster-row::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--signal);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 0.3s var(--ease-wipe);
+}
+
+.roster-row.featured::before,
+.roster-row:hover::before {
+  transform: scaleY(1);
+}
+
+.roster-row:hover {
+  background: var(--ink-850);
+}
+
+.roster-logo {
+  display: flex;
 }
 
 .mc-icon-box {
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius-sm);
-  background: var(--surface-elevated);
-  color: var(--success);
-  display: flex;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
+  background: #12301e;
+  color: var(--success);
 }
 
-.game-badge {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 700;
-  padding: 3px 7px;
-  border-radius: 3px;
-  background: var(--bg-color);
-  border: 1px solid var(--surface-border);
-  color: var(--text-secondary);
-}
-
-.game-badge.accent {
-  background: var(--accent-subtle);
-  border-color: var(--accent-border);
-  color: var(--accent);
-}
-
-.game-name {
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--text-primary);
-}
-
-.game-desc {
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--text-secondary);
-  flex: 1;
-}
-
-.game-meta {
+.roster-name {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-top: 10px;
-  border-top: 1px solid var(--surface-border);
-  font-family: var(--font-mono);
-  font-size: 11px;
+  flex-direction: column;
+  gap: 0.25rem;
+  transition: transform 0.3s var(--ease-out);
+}
+
+.roster-row:hover .roster-name {
+  transform: translateX(6px);
+}
+
+.roster-name h3 {
+  font-family: var(--font-display);
+  font-size: 1.9rem;
+  font-weight: 800;
+  line-height: 0.95;
+  text-transform: uppercase;
+  color: var(--chalk);
+}
+
+.roster-tier {
+  font-size: 0.78rem;
+  font-weight: 600;
   color: var(--text-muted);
 }
 
-.steps-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 14px;
+.featured .roster-tier {
+  color: var(--signal-hot);
 }
 
-.step-card {
-  background: var(--bg-color);
-  border: 1px solid var(--surface-border);
-  border-radius: var(--radius-md);
-  padding: 20px;
+.roster-desc {
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+  max-width: 52ch;
+}
+
+.roster-meta {
   display: flex;
-  flex-direction: column;
-  gap: 10px;
+  gap: 0.4rem;
+  justify-content: flex-end;
+  flex-wrap: wrap;
 }
 
-.step-card.accent-border {
-  border-color: var(--accent-border);
+.roster-meta span {
+  font-size: 0.78rem;
+  font-weight: 500;
+  white-space: nowrap;
+  padding: 0.3rem 0.6rem;
+  color: var(--chalk-dim);
+  background: var(--ink-800);
+}
+
+/* Steps timeline */
+.steps-section {
+  background: var(--ink-950);
+  border-top: 1px solid var(--surface-border);
+  border-bottom: 1px solid var(--surface-border);
+}
+
+.steps {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.step {
+  position: relative;
+  padding: 0 1.5rem 0 0;
+}
+
+.step::before {
+  content: "";
+  position: absolute;
+  top: 2.2rem;
+  left: 3.4rem;
+  right: 1rem;
+  height: 1px;
+  background: var(--ink-600);
+}
+
+.step:last-child::before {
+  display: none;
 }
 
 .step-num {
-  font-family: var(--font-mono);
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--accent);
+  display: block;
+  font-family: var(--font-display);
+  font-size: 4.6rem;
+  font-weight: 900;
+  line-height: 0.9;
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--chalk-dim);
+  margin-bottom: 1.25rem;
+}
+
+.step:last-child .step-num {
+  color: var(--signal);
+  -webkit-text-stroke: 0;
 }
 
 .step-title {
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--text-primary);
+  font-size: 1.12rem;
+  font-weight: 600;
+  color: var(--chalk);
+  margin-bottom: 0.5rem;
 }
 
 .step-desc {
-  font-size: 13px;
-  line-height: 1.55;
+  font-size: 0.93rem;
+  line-height: 1.6;
   color: var(--text-secondary);
 }
 
 .step-desc code {
-  color: var(--text-primary);
-  background: var(--surface-bg);
-  padding: 1px 5px;
-  border-radius: 3px;
-  font-size: 12px;
+  font-size: 0.82rem;
+  color: var(--chalk);
+  background: var(--ink-800);
+  padding: 0.1rem 0.35rem;
 }
 
-.cta-section {
-  padding: 48px 24px;
+/* CTA band */
+.cta-band {
+  background: var(--signal);
+  color: #fff;
+  padding: clamp(2.75rem, 6vw, 4rem) 0;
 }
 
-.cta-box {
-  background: var(--surface-bg);
-  border: 1px solid var(--surface-border);
-  border-left: 3px solid var(--accent);
-  border-radius: var(--radius-md);
-  padding: 28px;
+.cta-inner {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
   flex-wrap: wrap;
+  gap: 1.75rem 2rem;
 }
 
 .cta-title {
-  font-size: 22px;
-  font-weight: 700;
-  margin: 6px 0;
+  font-size: clamp(2.4rem, 5.5vw, 4rem);
+  font-weight: 900;
+  text-transform: uppercase;
+  line-height: 0.9;
 }
 
 .cta-desc {
-  font-size: 14px;
-  color: var(--text-secondary);
+  margin-top: 0.75rem;
+  max-width: 52ch;
+  font-size: 1rem;
+  color: rgba(255, 255, 255, 0.9);
 }
 
 .cta-buttons {
   display: flex;
-  gap: 12px;
   flex-wrap: wrap;
+  gap: 0.75rem;
 }
 
-@media (max-width: 960px) {
+.cta-primary {
+  background-image: linear-gradient(90deg, var(--ink-900) 0 50%, var(--chalk) 50% 100%);
+}
+
+.btn-ghost-light {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 46px;
+  padding: 0 1.25rem;
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: #fff;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.7);
+  transition: box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.btn-ghost-light:hover {
+  background: rgba(0, 0, 0, 0.12);
+  box-shadow: inset 0 0 0 1.5px #fff;
+}
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width: 1080px) {
   .hero-grid {
     grid-template-columns: 1fr;
+    gap: 2.5rem;
   }
-  .disciplines-bento {
-    grid-template-columns: repeat(2, 1fr);
+
+  .server-box {
+    max-width: 460px;
   }
-  .steps-grid {
-    grid-template-columns: repeat(2, 1fr);
+
+  .roster-row {
+    grid-template-columns: 52px minmax(0, 1fr) auto;
+  }
+
+  .roster-desc {
+    grid-column: 2 / -1;
+  }
+
+  .roster-meta {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 2.5rem;
+  }
+
+  .step:nth-child(2)::before {
+    display: none;
   }
 }
 
 @media (max-width: 640px) {
-  .disciplines-bento,
-  .steps-grid {
+  .hero-arcs {
+    width: 120vw;
+    right: -62vw;
+    top: 24%;
+  }
+
+  .hero-title {
+    font-size: clamp(3.6rem, 21vw, 5.5rem);
+  }
+
+  .hero-plate {
+    width: 100%;
+  }
+
+  .hero-cta-group .btn-signal,
+  .hero-cta-group .btn-line {
+    flex: 1 1 100%;
+  }
+
+  .roster-row {
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 0.5rem 1rem;
+    padding: 1rem 0.25rem 1rem 1rem;
+  }
+
+  .roster-name h3 {
+    font-size: 1.6rem;
+  }
+
+  .roster-desc,
+  .roster-meta {
+    grid-column: 2;
+    grid-row: auto;
+    justify-content: flex-start;
+  }
+
+  .steps {
     grid-template-columns: 1fr;
+    row-gap: 0;
+  }
+
+  .step {
+    display: grid;
+    grid-template-columns: 3.25rem 1fr;
+    column-gap: 1rem;
+    padding: 0 0 1.75rem;
+  }
+
+  .step::before,
+  .step:nth-child(2)::before {
+    display: block;
+    top: 3.9rem;
+    bottom: 0.4rem;
+    left: 1.1rem;
+    right: auto;
+    width: 1px;
+    height: auto;
+  }
+
+  .step:last-child::before {
+    display: none;
+  }
+
+  .step-num {
+    grid-row: span 2;
+    font-size: 3.6rem;
+    margin: 0;
+  }
+
+  .cta-buttons > * {
+    flex: 1 1 100%;
   }
 }
 </style>

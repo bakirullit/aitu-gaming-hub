@@ -535,8 +535,8 @@ onMounted(() => {
 <style scoped>
 .disciplines-page {
   min-height: 100vh;
-  background-color: var(--bg-color, #090a0f);
-  color: var(--text-primary, #f8fafc);
+  background-color: var(--bg-color, var(--ink-900));
+  color: var(--text-primary, var(--chalk));
   padding-bottom: 5rem;
 }
 
@@ -545,7 +545,7 @@ onMounted(() => {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(9, 10, 15, 0.85);
+  background: rgba(var(--ink-rgb), 0.85);
 
   border-bottom: 1px solid var(--surface-border, rgba(255, 255, 255, 0.07));
 }
@@ -586,7 +586,7 @@ onMounted(() => {
   background: var(--surface-bg);
   border: 1px solid var(--surface-border);
   padding: 0.1rem 0.45rem;
-  border-radius: 9999px;
+  border-radius: var(--radius-sm);
   margin-left: 0.25rem;
 }
 
@@ -646,7 +646,7 @@ onMounted(() => {
   color: #fff;
 }
 
-.text-danger { color: #f87171 !important; }
+.text-danger { color: var(--danger) !important; }
 
 /* Toast */
 .toast-banner {
@@ -662,15 +662,15 @@ onMounted(() => {
 }
 
 .toast-banner.success {
-  background: rgba(16, 185, 129, 0.1);
-  border: 1px solid rgba(16, 185, 129, 0.25);
-  color: #34d399;
+  background: rgba(43, 214, 123, 0.1);
+  border: 1px solid rgba(43, 214, 123, 0.25);
+  color: var(--success);
 }
 
 .toast-banner.error {
-  background: rgba(255, 85, 0, 0.1);
-  border: 1px solid rgba(255, 85, 0, 0.25);
-  color: #f87171;
+  background: rgba(var(--signal-rgb), 0.1);
+  border: 1px solid rgba(var(--signal-rgb), 0.25);
+  color: var(--danger);
 }
 
 .toast-close {
@@ -766,7 +766,6 @@ onMounted(() => {
   padding: 0.85rem 1.25rem;
   font-size: 0.78rem;
   font-weight: 600;
-  text-transform: uppercase;
   letter-spacing: 0.5px;
   color: var(--text-muted);
   border-bottom: 1px solid var(--surface-border);
@@ -783,8 +782,8 @@ onMounted(() => {
 }
 
 .mono {
-  font-family: monospace;
-  color: #cbd5e1;
+  font-family: var(--font-mono);
+  color: var(--chalk-dim);
 }
 
 .name-cell {
@@ -807,14 +806,14 @@ onMounted(() => {
   font-size: 0.75rem;
   font-weight: 500;
   padding: 0.2rem 0.5rem;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   background: rgba(255, 255, 255, 0.05);
   color: var(--text-secondary);
 }
 
 .tier-pill.major {
-  color: #fbbf24;
-  background: rgba(245, 158, 11, 0.1);
+  color: var(--warning);
+  background: rgba(255, 176, 32, 0.1);
 }
 
 .curator-info {
@@ -853,7 +852,7 @@ onMounted(() => {
   border-radius: 50%;
 }
 
-.status-dot.active { background: var(--success, #10b981); }
+.status-dot.active { background: var(--success, var(--success)); }
 .status-dot.inactive { background: var(--text-muted); }
 
 .status-text {
@@ -890,16 +889,16 @@ onMounted(() => {
 
 .btn-delete {
   font-size: 0.8rem;
-  color: #f87171;
-  background: rgba(255, 85, 0, 0.08);
-  border: 1px solid rgba(255, 85, 0, 0.2);
+  color: var(--danger);
+  background: rgba(var(--signal-rgb), 0.08);
+  border: 1px solid rgba(var(--signal-rgb), 0.2);
   padding: 0.25rem 0.6rem;
   border-radius: var(--radius-sm);
   transition: all 0.15s;
 }
 
 .btn-delete:hover:not(:disabled) {
-  background: rgba(255, 85, 0, 0.2);
+  background: rgba(var(--signal-rgb), 0.2);
 }
 
 .btn-delete:disabled {
@@ -916,7 +915,7 @@ onMounted(() => {
 .loading-overlay {
   position: absolute;
   inset: 0;
-  background: rgba(9, 10, 15, 0.6);
+  background: rgba(var(--ink-rgb), 0.6);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -948,7 +947,7 @@ onMounted(() => {
 .modal {
   width: 100%;
   max-width: 520px;
-  background: #12151B;
+  background: var(--ink-850);
   border: 1px solid var(--surface-border-hover);
   border-radius: var(--radius-lg);
   overflow: hidden;
@@ -987,7 +986,7 @@ onMounted(() => {
 }
 
 .btn-delete {
-  background: var(--danger, #FF5500);
+  background: var(--danger, var(--signal));
   color: #fff;
   padding: 0.5rem 1rem;
   border-radius: var(--radius-sm);
@@ -998,7 +997,7 @@ onMounted(() => {
 }
 
 .btn-delete:hover {
-  background: var(--accent-hover, #F97316);
+  background: var(--accent-hover, var(--signal-hot));
 }
 
 .modal-body {

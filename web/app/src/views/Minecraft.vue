@@ -95,7 +95,7 @@
 
             <div class="form-group">
               <label>Аварийное оповещение</label>
-              <button type="button" class="btn-primary-mini" style="background: #dc2626;" :disabled="sendingNotify" @click="sendServerAlert('crash')">
+              <button type="button" class="btn-primary-mini" style="background: var(--danger);" :disabled="sendingNotify" @click="sendServerAlert('crash')">
                 🚨 Сообщить о краше сервера
               </button>
             </div>
@@ -768,8 +768,8 @@ onMounted(() => {
 <style scoped>
 .admin-page {
   min-height: 100vh;
-  background-color: #090a0f;
-  color: #f8fafc;
+  background-color: var(--ink-900);
+  color: var(--chalk);
   padding-bottom: 4rem;
 }
 
@@ -780,9 +780,9 @@ onMounted(() => {
 }
 
 .server-status-card {
-  background: #12151B;
+  background: var(--ink-850);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   padding: 1.25rem 1.5rem;
   display: flex;
   align-items: center;
@@ -800,10 +800,10 @@ onMounted(() => {
 
 .server-icon {
   font-size: 2rem;
-  background: rgba(34, 197, 94, 0.1);
+  background: rgba(43, 214, 123, 0.1);
   width: 56px;
   height: 56px;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -812,7 +812,7 @@ onMounted(() => {
 .server-info h2 {
   margin: 0;
   font-size: 1.15rem;
-  color: #f1f5f9;
+  color: var(--chalk);
 }
 
 .server-title-row {
@@ -825,27 +825,27 @@ onMounted(() => {
   font-size: 0.72rem;
   font-weight: 600;
   padding: 0.15rem 0.5rem;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
 }
 
 .status-indicator.online {
-  background: rgba(34, 197, 94, 0.15);
-  color: #22c55e;
+  background: rgba(43, 214, 123, 0.15);
+  color: var(--success);
 }
 
 .status-indicator.offline {
-  background: rgba(255, 85, 0, 0.15);
-  color: #FF5500;
+  background: rgba(var(--signal-rgb), 0.15);
+  color: var(--signal);
 }
 
 .server-host {
   margin: 0.25rem 0 0;
   font-size: 0.8rem;
-  color: #94a3b8;
+  color: var(--text-secondary);
 }
 
 .server-host code {
-  color: #22c55e;
+  color: var(--success);
 }
 
 .status-stats {
@@ -867,8 +867,7 @@ onMounted(() => {
 
 .stat-lbl {
   font-size: 0.72rem;
-  color: #64748b;
-  text-transform: uppercase;
+  color: var(--text-muted);
 }
 
 .minecraft-grid {
@@ -884,9 +883,9 @@ onMounted(() => {
 }
 
 .panel {
-  background: #12151B;
+  background: var(--ink-850);
   border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -911,15 +910,15 @@ onMounted(() => {
 .header-title-wrap h3 {
   margin: 0;
   font-size: 0.95rem;
-  color: #f1f5f9;
+  color: var(--chalk);
 }
 
 .badge {
   font-size: 0.72rem;
   background: rgba(255, 255, 255, 0.08);
   padding: 0.1rem 0.45rem;
-  border-radius: 999px;
-  color: #94a3b8;
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
 }
 
 .header-actions {
@@ -929,23 +928,23 @@ onMounted(() => {
 }
 
 .search-mini {
-  background: #090a0f;
+  background: var(--ink-900);
   border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #f1f5f9;
+  color: var(--chalk);
   font-size: 0.78rem;
   padding: 0.35rem 0.65rem;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   width: 170px;
 }
 
 .btn-primary-mini {
-  background: #22c55e;
+  background: var(--success);
   border: none;
   color: #ffffff;
   font-weight: 600;
   font-size: 0.78rem;
   padding: 0.4rem 0.8rem;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   cursor: pointer;
 }
 
@@ -963,9 +962,8 @@ onMounted(() => {
 
 .mini-table th {
   background: rgba(255, 255, 255, 0.02);
-  color: #64748b;
+  color: var(--text-muted);
   font-size: 0.7rem;
-  text-transform: uppercase;
   padding: 0.65rem 1rem;
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
   text-align: left;
@@ -979,8 +977,8 @@ onMounted(() => {
 
 .player-nick {
   font-weight: 700;
-  color: #22c55e;
-  font-family: monospace;
+  color: var(--success);
+  font-family: var(--font-mono);
 }
 
 .student-col {
@@ -990,30 +988,30 @@ onMounted(() => {
 
 .barcode-sub {
   font-size: 0.7rem;
-  color: #64748b;
-  font-family: monospace;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
 }
 
 .group-tag {
   font-size: 0.72rem;
-  color: #94a3b8;
+  color: var(--text-secondary);
   background: rgba(255, 255, 255, 0.04);
   padding: 0.1rem 0.35rem;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
 }
 
 .btn-kick {
   background: transparent;
-  border: 1px solid rgba(255, 85, 0, 0.3);
-  color: #FF5500;
+  border: 1px solid rgba(var(--signal-rgb), 0.3);
+  color: var(--signal);
   font-size: 0.72rem;
   padding: 0.25rem 0.5rem;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
 }
 
 .btn-kick:hover {
-  background: rgba(255, 85, 0, 0.15);
+  background: rgba(var(--signal-rgb), 0.15);
 }
 
 .server-details-body {
@@ -1031,38 +1029,36 @@ onMounted(() => {
 
 .detail-label {
   font-size: 0.72rem;
-  color: #64748b;
-  text-transform: uppercase;
+  color: var(--text-muted);
   font-weight: 600;
-  letter-spacing: 0.04em;
 }
 
 .copy-field {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: #06080d;
+  background: var(--ink-950);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   padding: 0.5rem 0.85rem;
-  font-family: monospace;
+  font-family: var(--font-mono);
   font-size: 0.85rem;
-  color: #38bdf8;
+  color: var(--info);
 }
 
 .btn-copy {
-  background: rgba(56, 189, 248, 0.1);
-  border: 1px solid rgba(56, 189, 248, 0.3);
-  color: #38bdf8;
+  background: rgba(90, 169, 255, 0.1);
+  border: 1px solid rgba(90, 169, 255, 0.3);
+  color: var(--info);
   font-size: 0.72rem;
   padding: 0.25rem 0.6rem;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .btn-copy:hover {
-  background: rgba(56, 189, 248, 0.25);
+  background: rgba(90, 169, 255, 0.25);
 }
 
 .detail-grid {
@@ -1071,7 +1067,7 @@ onMounted(() => {
   gap: 0.85rem;
   background: rgba(255, 255, 255, 0.02);
   border: 1px solid rgba(255, 255, 255, 0.05);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   padding: 0.85rem 1rem;
 }
 
@@ -1084,24 +1080,24 @@ onMounted(() => {
 .detail-val {
   font-size: 0.95rem;
   font-weight: 600;
-  color: #f1f5f9;
+  color: var(--chalk);
 }
 
 .detail-val.text-green {
-  color: #22c55e;
+  color: var(--success);
 }
 
 .detail-val.text-blue {
-  color: #38bdf8;
+  color: var(--info);
 }
 
 .bot-sync-card {
   display: flex;
   gap: 0.85rem;
   align-items: flex-start;
-  background: rgba(34, 197, 94, 0.05);
-  border: 1px solid rgba(34, 197, 94, 0.15);
-  border-radius: 8px;
+  background: rgba(43, 214, 123, 0.05);
+  border: 1px solid rgba(43, 214, 123, 0.15);
+  border-radius: var(--radius-md);
   padding: 0.85rem 1rem;
 }
 
@@ -1113,22 +1109,22 @@ onMounted(() => {
 .sync-text strong {
   display: block;
   font-size: 0.82rem;
-  color: #22c55e;
+  color: var(--success);
   margin-bottom: 0.25rem;
 }
 
 .sync-text p {
   margin: 0;
   font-size: 0.76rem;
-  color: #94a3b8;
+  color: var(--text-secondary);
   line-height: 1.4;
 }
 
 .sync-text code {
-  color: #38bdf8;
+  color: var(--info);
   background: rgba(0, 0, 0, 0.3);
   padding: 0.1rem 0.3rem;
-  border-radius: 3px;
+  border-radius: var(--radius-sm);
 }
 
 .quick-admin-actions {
@@ -1139,28 +1135,28 @@ onMounted(() => {
 
 .btn-primary-action {
   flex: 1;
-  background: #22c55e;
+  background: var(--success);
   border: none;
   color: #ffffff;
   font-weight: 600;
   font-size: 0.8rem;
   padding: 0.6rem 1rem;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .btn-primary-action:hover {
-  background: #16a34a;
+  background: var(--success);
 }
 
 .btn-secondary-action {
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #f1f5f9;
+  color: var(--chalk);
   font-size: 0.8rem;
   padding: 0.6rem 0.85rem;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -1183,9 +1179,9 @@ onMounted(() => {
 }
 
 .modal-card {
-  background: #12151B;
+  background: var(--ink-850);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   width: 100%;
   max-width: 460px;
   overflow: hidden;
@@ -1202,7 +1198,7 @@ onMounted(() => {
 .modal-header h3 {
   margin: 0;
   font-size: 1rem;
-  color: #f1f5f9;
+  color: var(--chalk);
 }
 
 .modal-form {
@@ -1216,18 +1212,18 @@ onMounted(() => {
 .form-group label {
   display: block;
   font-size: 0.76rem;
-  color: #94a3b8;
+  color: var(--text-secondary);
   margin-bottom: 0.35rem;
   font-weight: 500;
 }
 
 .form-input {
   width: 100%;
-  background: #090a0f;
+  background: var(--ink-900);
   border: 1px solid rgba(255, 255, 255, 0.1);
   color: #ffffff;
   padding: 0.5rem 0.75rem;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   font-size: 0.85rem;
   box-sizing: border-box;
 }
@@ -1242,19 +1238,19 @@ onMounted(() => {
 .btn-cancel {
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #94a3b8;
+  color: var(--text-secondary);
   padding: 0.45rem 0.85rem;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   cursor: pointer;
 }
 
 .btn-submit {
-  background: #22c55e;
+  background: var(--success);
   border: none;
   color: #ffffff;
   font-weight: 600;
   padding: 0.45rem 1rem;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   cursor: pointer;
 }
 
@@ -1265,7 +1261,7 @@ onMounted(() => {
   justify-content: space-between;
   border-top: 1px solid rgba(255, 255, 255, 0.06);
   font-size: 0.78rem;
-  color: #64748b;
+  color: var(--text-muted);
 }
 
 .page-controls {
@@ -1276,10 +1272,10 @@ onMounted(() => {
 .btn-page {
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  color: #cbd5e1;
+  color: var(--chalk-dim);
   font-size: 0.72rem;
   padding: 0.25rem 0.55rem;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
 }
 
@@ -1295,10 +1291,10 @@ onMounted(() => {
   align-items: center;
   gap: 0.55rem;
   padding: 0.55rem 0.9rem;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   border: 1px solid rgba(255, 255, 255, 0.08);
   background: rgba(15, 17, 26, 0.75);
-  color: #94a3b8;
+  color: var(--text-secondary);
   font-size: 0.85rem;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -1306,12 +1302,12 @@ onMounted(() => {
 
 .server-tab:hover {
   border-color: rgba(255, 255, 255, 0.2);
-  color: #e2e8f0;
+  color: var(--chalk);
 }
 
 .server-tab.active {
   background: rgba(255, 107, 0, 0.12);
-  border-color: #ff6b00;
+  border-color: var(--signal);
   color: #ffffff;
 }
 
@@ -1322,11 +1318,11 @@ onMounted(() => {
 }
 
 .tab-dot.online {
-  background: #22c55e;
+  background: var(--success);
 }
 
 .tab-dot.offline {
-  background: #64748b;
+  background: var(--text-muted);
 }
 
 .tab-name {

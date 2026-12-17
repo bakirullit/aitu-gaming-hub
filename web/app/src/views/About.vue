@@ -2,153 +2,72 @@
   <div class="about-page">
     <Navbar />
 
-    <!-- HERO SECTION -->
     <section class="about-hero">
-      <div class="hero-container">
-        <div class="section-kicker">AITU ESPORTS ORGANIZATION</div>
-        <h1 class="hero-title">О клубе AITU Gaming</h1>
+      <div class="hero-arcs"><SignalArcs /></div>
+      <div class="wrap">
+        <p class="section-kicker">Студенческая организация Astana IT University</p>
+        <h1 class="hero-title">О клубе</h1>
         <p class="hero-sub">
-          Студенческая организация Astana IT University. Объединяем игроков, организаторов турниров, комментаторов и разработчиков.
+          Объединяем игроков, организаторов турниров, комментаторов и разработчиков.
+          Делаем соревнования в кампусе регулярными, честными и бесплатными для студентов.
         </p>
       </div>
     </section>
 
-    <!-- STRUCTURE & INFRASTRUCTURE -->
+    <!-- PILLARS -->
     <section class="section">
-      <div class="section-container">
-        <div class="overview-bento">
-          <div class="overview-card">
-            <div class="overview-head">
-              <Target :size="18" class="accent-icon" />
-              <span class="overview-kicker">ЦЕЛЬ КЛУБА</span>
-            </div>
-            <h3 class="overview-title">Соревновательная среда в кампусе</h3>
-            <p class="overview-text">
-              Регулярные LAN и онлайн-турниры для студентов AITU: от еженедельных спаррингов до университетских кубков и отборов в сборные команды.
-            </p>
-          </div>
-
-          <div class="overview-card">
-            <div class="overview-head">
-              <Zap :size="18" class="accent-icon" />
-              <span class="overview-kicker">ФОРМАТЫ</span>
-            </div>
-            <h3 class="overview-title">Лиги и LAN-финалы</h3>
-            <p class="overview-text">
-              Факультетские кубки, открытые студенческие серии, консольные турниры в атриуме и трансляции плей-офф.
-            </p>
-          </div>
-
-          <div class="overview-card">
-            <div class="overview-head">
-              <Cpu :size="18" class="accent-icon" />
-              <span class="overview-kicker">ИНФРАСТРУКТУРА</span>
-            </div>
-            <h3 class="overview-title">Собственная платформа</h3>
-            <p class="overview-text">
-              Telegram-бот с проверкой штрихкодов AITU и почты @astanait.edu.kz, Steam OpenID привязка, админ-консоль и сервер Minecraft SMP.
-            </p>
-          </div>
-        </div>
+      <div class="wrap pillars">
+        <article class="pillar">
+          <Target :size="22" class="pillar-icon" />
+          <h3 class="pillar-title">Соревнования в кампусе</h3>
+          <p class="pillar-text">
+            Регулярные LAN и онлайн-турниры для студентов AITU: от еженедельных спаррингов до университетских кубков и отборов в сборные.
+          </p>
+        </article>
+        <article class="pillar">
+          <Zap :size="22" class="pillar-icon" />
+          <h3 class="pillar-title">Лиги и LAN-финалы</h3>
+          <p class="pillar-text">
+            Факультетские кубки, открытые студенческие серии, консольные турниры в атриуме и трансляции плей-офф.
+          </p>
+        </article>
+        <article class="pillar">
+          <Cpu :size="22" class="pillar-icon" />
+          <h3 class="pillar-title">Своя платформа</h3>
+          <p class="pillar-text">
+            Telegram-бот с проверкой штрихкодов и почты @astanait.edu.kz, привязка Steam, админ-консоль и сервер Minecraft SMP.
+          </p>
+        </article>
       </div>
     </section>
 
     <!-- DEPARTMENTS -->
-    <section class="section departments-section">
-      <div class="section-container">
-        <div class="section-header">
-          <div class="section-kicker">СТРУКТУРА ОРГАНИЗАЦИИ</div>
-          <h2 class="section-title">Комитеты и отделы</h2>
+    <section class="section dept-section">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 class="section-title">Команда клуба</h2>
+          <p class="section-sub">Шесть отделов. В каждый можно попасть через набор в начале семестра.</p>
         </div>
 
         <div class="dept-grid">
-          <div class="dept-card">
-            <div class="dept-header">
-              <div class="dept-icon-box"><Crown :size="18" /></div>
-              <div>
-                <h3 class="dept-name">Руководство и координация</h3>
-                <span class="dept-tag">EXECUTIVE BOARD</span>
-              </div>
+          <article v-for="d in departments" :key="d.name" class="dept-card">
+            <span class="dept-icon-box"><component :is="d.icon" :size="20" /></span>
+            <div class="dept-body">
+              <h3 class="dept-name">{{ d.name }}</h3>
+              <span class="dept-tag">{{ d.tag }}</span>
+              <p class="dept-desc">{{ d.desc }}</p>
             </div>
-            <p class="dept-desc">
-              Президент, вице-президент и Head Admin: стратегия клуба, взаимодействие со Студенческим советом, деканатом и партнёрами.
-            </p>
-          </div>
-
-          <div class="dept-card">
-            <div class="dept-header">
-              <div class="dept-icon-box"><Trophy :size="18" /></div>
-              <div>
-                <h3 class="dept-name">Турнирный отдел</h3>
-                <span class="dept-tag">TOURNAMENT OPS</span>
-              </div>
-            </div>
-            <p class="dept-desc">
-              Кураторы CS2, Dota 2, Valorant, MLBB и FC24. Сетки, регламенты, судейство и подтверждение результатов матчей.
-            </p>
-          </div>
-
-          <div class="dept-card">
-            <div class="dept-header">
-              <div class="dept-icon-box"><Palette :size="18" /></div>
-              <div>
-                <h3 class="dept-name">Медиа и SMM</h3>
-                <span class="dept-tag">CREATIVE TEAM</span>
-              </div>
-            </div>
-            <p class="dept-desc">
-              Дизайнеры, фотографы и редакторы: анонсы турниров, графика трансляций, хайлайты и ведение социальных сетей.
-            </p>
-          </div>
-
-          <div class="dept-card">
-            <div class="dept-header">
-              <div class="dept-icon-box"><Mic :size="18" /></div>
-              <div>
-                <h3 class="dept-name">Студия вещания</h3>
-                <span class="dept-tag">BROADCAST & TALENT</span>
-              </div>
-            </div>
-            <p class="dept-desc">
-              Комментаторы, аналитики и обсерверы. Продакшн прямых эфиров на Twitch и YouTube со студийными оверлеями.
-            </p>
-          </div>
-
-          <div class="dept-card">
-            <div class="dept-header">
-              <div class="dept-icon-box"><Terminal :size="18" /></div>
-              <div>
-                <h3 class="dept-name">Инженерный отдел</h3>
-                <span class="dept-tag">DEV & TECH OPS</span>
-              </div>
-            </div>
-            <p class="dept-desc">
-              Разработка Telegram-бота (Python/aiogram), веб-платформы (FastAPI + Vue 3) и администрирование игровых серверов.
-            </p>
-          </div>
-
-          <div class="dept-card">
-            <div class="dept-header">
-              <div class="dept-icon-box"><LifeBuoy :size="18" /></div>
-              <div>
-                <h3 class="dept-name">Комьюнити и саппорт</h3>
-                <span class="dept-tag">COMMUNITY DESK</span>
-              </div>
-            </div>
-            <p class="dept-desc">
-              Модераторы чатов и дежурные тикет-системы Helpdesk, решающие вопросы участников во время регистраций и матчей.
-            </p>
-          </div>
+          </article>
         </div>
       </div>
     </section>
 
     <!-- FAQ -->
     <section class="section">
-      <div class="section-container">
-        <div class="section-header">
-          <div class="section-kicker">FAQ</div>
+      <div class="wrap faq-wrap">
+        <div class="faq-aside">
           <h2 class="section-title">Частые вопросы</h2>
+          <p class="section-sub">Не нашли ответ? Напишите в поддержку через бота, раздел «Помощь».</p>
         </div>
 
         <div class="faq-list">
@@ -157,12 +76,11 @@
             :key="idx"
             class="faq-item"
             :class="{ open: openFaq === idx }"
-            @click="toggleFaq(idx)"
           >
-            <div class="faq-question">
+            <button class="faq-question" :aria-expanded="openFaq === idx" @click="toggleFaq(idx)">
               <span>{{ item.q }}</span>
-              <ChevronDown :size="18" class="faq-chevron" />
-            </div>
+              <ChevronDown :size="20" class="faq-chevron" />
+            </button>
             <div v-show="openFaq === idx" class="faq-answer">
               <p>{{ item.a }}</p>
             </div>
@@ -171,56 +89,53 @@
       </div>
     </section>
 
-    <!-- CONTACTS & CAMPUS -->
+    <!-- CONTACTS -->
     <section class="section contacts-section">
-      <div class="section-container">
-        <div class="contacts-card">
-          <div class="contacts-info">
-            <div class="section-kicker">ЛОКАЦИЯ И СВЯЗЬ</div>
-            <h3 class="contacts-title">Кампус и контакты</h3>
+      <div class="wrap contacts-grid">
+        <div class="contacts-info">
+          <h2 class="section-title">Кампус и контакты</h2>
 
-            <div class="contact-details">
-              <div class="contact-row">
-                <div class="contact-icon-box"><MapPin :size="16" /></div>
-                <div>
-                  <div class="contact-head">Адрес кампуса</div>
-                  <div class="contact-val">г. Астана, пр. Мангилик Ел, С1 (EXPO, блок AITU)</div>
+          <ul class="contact-details">
+            <li class="contact-row">
+              <span class="contact-icon-box"><MapPin :size="18" /></span>
+              <div>
+                <div class="contact-head">Адрес кампуса</div>
+                <div class="contact-val">Астана, пр. Мангилик Ел, С1 (EXPO, блок AITU)</div>
+              </div>
+            </li>
+            <li class="contact-row">
+              <span class="contact-icon-box"><Mail :size="18" /></span>
+              <div>
+                <div class="contact-head">Почта клуба</div>
+                <div class="contact-val">
+                  <a href="mailto:aitu.gaming.hub@gmail.com">aitu.gaming.hub@gmail.com</a>
                 </div>
               </div>
-
-              <div class="contact-row">
-                <div class="contact-icon-box"><Mail :size="16" /></div>
-                <div>
-                  <div class="contact-head">Официальный Email</div>
-                  <div class="contact-val">
-                    <a href="mailto:aitu.gaming.hub@gmail.com">aitu.gaming.hub@gmail.com</a>
-                  </div>
+            </li>
+            <li class="contact-row">
+              <span class="contact-icon-box"><Send :size="18" /></span>
+              <div>
+                <div class="contact-head">Telegram-бот</div>
+                <div class="contact-val">
+                  <a href="https://t.me/aitu_gaming_bot" target="_blank" rel="noopener noreferrer">@aitu_gaming_bot</a>
                 </div>
               </div>
+            </li>
+          </ul>
+        </div>
 
-              <div class="contact-row">
-                <div class="contact-icon-box"><Send :size="16" /></div>
-                <div>
-                  <div class="contact-head">Telegram-бот</div>
-                  <div class="contact-val">
-                    <a href="https://t.me/aitu_gaming_bot" target="_blank" rel="noopener noreferrer">@aitu_gaming_bot</a>
-                  </div>
-                </div>
-              </div>
-            </div>
+        <div class="join-banner">
+          <div class="join-head">
+            <span class="join-tab"><i class="pixel-heart"></i></span>
+            <h4>Хотите в команду клуба?</h4>
           </div>
-
-          <div class="join-banner">
-            <div class="section-kicker">НАБОР В КОМАНДУ</div>
-            <h4>Хочешь стать частью Staff?</h4>
-            <p>
-              В начале каждого семестра мы открываем набор судей, дизайнеров, комментаторов и разработчиков.
-            </p>
-            <a href="https://t.me/aitu_gaming_bot" target="_blank" rel="noopener noreferrer" class="btn-join-staff">
-              <Send :size="15" />
-              <span>Подать заявку в боте</span>
-            </a>
-          </div>
+          <p>
+            В начале каждого семестра открываем набор судей, дизайнеров, комментаторов и разработчиков.
+          </p>
+          <a href="https://t.me/aitu_gaming_bot" target="_blank" rel="noopener noreferrer" class="btn-signal join-btn">
+            <Send :size="16" />
+            <span>Подать заявку в боте</span>
+          </a>
         </div>
       </div>
     </section>
@@ -248,8 +163,18 @@ import {
 } from 'lucide-vue-next'
 import Navbar from '../components/Navbar.vue'
 import Footer from '../components/Footer.vue'
+import SignalArcs from '../components/SignalArcs.vue'
 
 const openFaq = ref(0)
+
+const departments = [
+  { icon: Crown, name: 'Руководство', tag: 'Executive board', desc: 'Президент, вице-президент и Head Admin: стратегия клуба, работа со Студенческим советом, деканатом и партнёрами.' },
+  { icon: Trophy, name: 'Турнирный отдел', tag: 'Tournament ops', desc: 'Кураторы CS2, Dota 2, Valorant, MLBB и FC24. Сетки, регламенты, судейство и подтверждение результатов.' },
+  { icon: Palette, name: 'Медиа и SMM', tag: 'Creative team', desc: 'Дизайнеры, фотографы и редакторы: анонсы турниров, графика трансляций, хайлайты и соцсети.' },
+  { icon: Mic, name: 'Студия вещания', tag: 'Broadcast и talent', desc: 'Комментаторы, аналитики и обсерверы. Прямые эфиры на Twitch и YouTube со студийными оверлеями.' },
+  { icon: Terminal, name: 'Инженерный отдел', tag: 'Dev и tech ops', desc: 'Telegram-бот (Python, aiogram), веб-платформа (FastAPI и Vue 3) и администрирование игровых серверов.' },
+  { icon: LifeBuoy, name: 'Комьюнити и поддержка', tag: 'Community desk', desc: 'Модераторы чатов и дежурные Helpdesk: решают вопросы участников во время регистраций и матчей.' },
+]
 
 const toggleFaq = (idx) => {
   openFaq.value = openFaq.value === idx ? -1 : idx
@@ -281,318 +206,406 @@ const faqs = [
 
 <style scoped>
 .about-page {
-  min-height: 100vh;
+  min-height: 100%;
   display: flex;
   flex-direction: column;
-  background-color: var(--bg-color);
-  color: var(--text-primary);
+  background: var(--bg-color);
 }
 
 .about-hero {
-  padding: 56px 24px 44px;
-  background: var(--surface-bg);
+  position: relative;
+  overflow: hidden;
+  padding: clamp(3rem, 7vw, 5.5rem) 0 clamp(2.5rem, 6vw, 4.5rem);
   border-bottom: 1px solid var(--surface-border);
 }
 
-.hero-container,
-.section-container {
-  max-width: 1280px;
-  margin: 0 auto;
+.hero-arcs {
+  position: absolute;
+  right: -8%;
+  top: -60%;
+  width: min(60vw, 700px);
+  aspect-ratio: 1;
+  color: var(--ink-800);
+  pointer-events: none;
+}
+
+.about-hero .wrap {
+  position: relative;
 }
 
 .hero-title {
-  font-size: clamp(26px, 3.6vw, 40px);
-  font-weight: 800;
-  margin: 10px 0 14px;
+  margin: 1.1rem 0 1.25rem;
+  font-size: clamp(4rem, 12vw, 9rem);
+  font-weight: 900;
+  line-height: 0.82;
+  text-transform: uppercase;
+  color: var(--chalk);
+  animation: rise-in 0.8s var(--ease-out) both;
+}
+
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
 }
 
 .hero-sub {
-  font-size: 15px;
+  max-width: 60ch;
+  font-size: 1.06rem;
+  line-height: 1.65;
   color: var(--text-secondary);
-  max-width: 680px;
-  line-height: 1.6;
 }
 
 .section {
-  padding: 48px 24px;
+  padding: clamp(3rem, 7vw, 5rem) 0;
 }
 
-.departments-section,
-.contacts-section {
-  background: var(--surface-bg);
-  border-top: 1px solid var(--surface-border);
-  border-bottom: 1px solid var(--surface-border);
-}
-
-.section-header {
-  margin-bottom: 24px;
+.section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
+  margin-bottom: 2rem;
 }
 
 .section-title {
-  font-size: 22px;
-  font-weight: 700;
-  margin-top: 6px;
+  font-size: clamp(2.4rem, 5.5vw, 3.6rem);
+  font-weight: 900;
+  text-transform: uppercase;
+  color: var(--chalk);
 }
 
-.overview-bento {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
-}
-
-.overview-card {
-  background: var(--surface-bg);
-  border: 1px solid var(--surface-border);
-  border-radius: var(--radius-md);
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.overview-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.accent-icon {
-  color: var(--accent);
-}
-
-.overview-kicker {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: var(--text-muted);
-}
-
-.overview-title {
-  font-size: 16px;
-  font-weight: 700;
-}
-
-.overview-text {
-  font-size: 13.5px;
+.section-sub {
+  max-width: 44ch;
+  font-size: 0.98rem;
   color: var(--text-secondary);
-  line-height: 1.55;
+}
+
+/* Pillars: three columns separated by rules */
+.pillars {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.pillar {
+  padding: 0.25rem 2rem 0.5rem;
+  border-left: 1px solid var(--surface-border);
+}
+
+.pillar:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.pillar-icon {
+  color: var(--signal);
+  margin-bottom: 1rem;
+}
+
+.pillar-title {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 0.95;
+  text-transform: uppercase;
+  color: var(--chalk);
+  margin-bottom: 0.75rem;
+}
+
+.pillar-text {
+  font-size: 0.95rem;
+  line-height: 1.65;
+  color: var(--text-secondary);
+}
+
+/* Departments */
+.dept-section {
+  background: var(--ink-950);
+  border-top: 1px solid var(--surface-border);
+  border-bottom: 1px solid var(--surface-border);
 }
 
 .dept-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid var(--surface-border);
 }
 
 .dept-card {
-  background: var(--bg-color);
-  border: 1px solid var(--surface-border);
-  border-radius: var(--radius-md);
-  padding: 20px;
+  position: relative;
   display: flex;
-  flex-direction: column;
-  gap: 12px;
-  transition: border-color 150ms ease;
+  gap: 1.1rem;
+  padding: 1.5rem 1.5rem 1.5rem 0;
+  border-bottom: 1px solid var(--surface-border);
 }
 
-.dept-card:hover {
-  border-color: var(--accent-border);
+.dept-card:nth-child(odd) {
+  border-right: 1px solid var(--surface-border);
 }
 
-.dept-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+.dept-card:nth-child(even) {
+  padding-left: 1.5rem;
 }
 
 .dept-icon-box {
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius-sm);
-  background: var(--accent-subtle);
-  border: 1px solid var(--accent-border);
-  color: var(--accent);
-  display: flex;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
+  color: var(--chalk);
+  background: var(--ink-800);
+  transition: background 0.25s ease, color 0.25s ease;
+}
+
+.dept-card:hover .dept-icon-box {
+  background: var(--signal);
+  color: #fff;
 }
 
 .dept-name {
-  font-size: 15px;
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: 1.65rem;
+  font-weight: 800;
+  line-height: 0.95;
+  text-transform: uppercase;
+  color: var(--chalk);
 }
 
 .dept-tag {
-  font-family: var(--font-mono);
-  font-size: 10px;
+  display: block;
+  margin: 0.35rem 0 0.6rem;
+  font-size: 0.8rem;
   font-weight: 600;
   color: var(--text-muted);
-  letter-spacing: 0.08em;
 }
 
 .dept-desc {
-  font-size: 13px;
+  font-size: 0.93rem;
+  line-height: 1.6;
   color: var(--text-secondary);
-  line-height: 1.55;
+}
+
+/* FAQ */
+.faq-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
+  gap: 3rem;
+  align-items: start;
+}
+
+.faq-aside .section-sub {
+  margin-top: 1rem;
 }
 
 .faq-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  max-width: 900px;
+  border-top: 1px solid var(--surface-border);
 }
 
 .faq-item {
-  background: var(--surface-bg);
-  border: 1px solid var(--surface-border);
-  border-radius: var(--radius-md);
-  padding: 16px 20px;
-  cursor: pointer;
-  transition: border-color 150ms ease;
+  position: relative;
+  border-bottom: 1px solid var(--surface-border);
 }
 
-.faq-item.open {
-  border-color: var(--accent-border);
+.faq-item::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--signal);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 0.3s var(--ease-wipe);
+}
+
+.faq-item.open::before {
+  transform: scaleY(1);
 }
 
 .faq-question {
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  font-size: 14.5px;
+  gap: 1rem;
+  padding: 1.15rem 0.25rem 1.15rem 1.1rem;
+  font-size: 1.02rem;
   font-weight: 600;
+  text-align: left;
+  color: var(--chalk);
+}
+
+.faq-question:hover {
+  background: var(--ink-850);
 }
 
 .faq-chevron {
-  color: var(--text-muted);
   flex-shrink: 0;
-  transition: transform 150ms ease;
+  color: var(--text-muted);
+  transition: transform 0.3s var(--ease-out), color 0.2s ease;
 }
 
 .faq-item.open .faq-chevron {
   transform: rotate(180deg);
-  color: var(--accent);
+  color: var(--signal);
 }
 
 .faq-answer {
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--surface-border);
-  font-size: 13.5px;
+  padding: 0 1rem 1.25rem 1.1rem;
+}
+
+.faq-answer p {
+  max-width: 64ch;
+  font-size: 0.95rem;
+  line-height: 1.65;
   color: var(--text-secondary);
-  line-height: 1.6;
 }
 
-.contacts-card {
+/* Contacts */
+.contacts-section {
+  border-top: 1px solid var(--surface-border);
+}
+
+.contacts-grid {
   display: grid;
-  grid-template-columns: 1.3fr 1fr;
-  gap: 24px;
-  background: var(--bg-color);
-  border: 1px solid var(--surface-border);
-  border-radius: var(--radius-md);
-  padding: 28px;
-}
-
-.contacts-title {
-  font-size: 20px;
-  font-weight: 700;
-  margin: 6px 0 18px;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 3rem;
+  align-items: start;
 }
 
 .contact-details {
+  list-style: none;
+  margin-top: 1.75rem;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 1.25rem;
 }
 
 .contact-row {
   display: flex;
-  align-items: center;
-  gap: 12px;
+  gap: 1rem;
+  align-items: flex-start;
 }
 
 .contact-icon-box {
-  width: 34px;
-  height: 34px;
-  border-radius: var(--radius-sm);
-  background: var(--surface-bg);
-  border: 1px solid var(--surface-border);
-  color: var(--accent);
-  display: flex;
-  align-items: center;
-  justify-content: center;
   flex-shrink: 0;
-}
-
-.contact-head {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--text-muted);
-}
-
-.contact-val {
-  font-size: 13.5px;
-  color: var(--text-primary);
-}
-
-.contact-val a {
-  color: var(--accent);
-}
-
-.join-banner {
-  background: var(--surface-bg);
-  border: 1px solid var(--surface-border);
-  border-left: 3px solid var(--accent);
-  border-radius: var(--radius-md);
-  padding: 22px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 10px;
-}
-
-.join-banner h4 {
-  font-size: 17px;
-  font-weight: 700;
-}
-
-.join-banner p {
-  font-size: 13px;
-  color: var(--text-secondary);
-  line-height: 1.55;
-}
-
-.btn-join-staff {
+  width: 42px;
+  height: 42px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  margin-top: 6px;
-  background: var(--accent);
-  color: #ffffff;
-  font-size: 13px;
-  font-weight: 700;
-  padding: 10px 16px;
-  border-radius: var(--radius-sm);
-  width: fit-content;
-  transition: background 150ms ease;
+  color: var(--signal);
+  background: var(--ink-850);
+  border: 1px solid var(--surface-border);
 }
 
-.btn-join-staff:hover {
-  background: var(--accent-hover);
+.contact-head {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin-bottom: 0.15rem;
 }
 
-@media (max-width: 960px) {
-  .overview-bento,
-  .dept-grid,
-  .contacts-card {
+.contact-val {
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--chalk);
+  word-break: break-word;
+}
+
+.contact-val a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--signal);
+  text-underline-offset: 3px;
+}
+
+.join-banner {
+  background: var(--chalk);
+  color: var(--ink-900);
+  padding-bottom: 1.5rem;
+}
+
+.join-head {
+  display: flex;
+  align-items: stretch;
+  margin-bottom: 1rem;
+}
+
+.join-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  background: var(--signal);
+}
+
+.join-tab .pixel-heart {
+  --heart: #fff;
+  transform: scale(1.7);
+}
+
+.join-head h4 {
+  padding: 1rem 1.25rem 0.85rem;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 900;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+.join-banner p {
+  padding: 0 1.5rem;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: #3A4562;
+  margin-bottom: 1.25rem;
+}
+
+.join-btn {
+  margin-left: 1.5rem;
+  background-image: linear-gradient(90deg, var(--ink-900) 0 50%, var(--signal) 50% 100%);
+}
+
+.join-btn:hover {
+  color: #fff;
+}
+
+@media (max-width: 900px) {
+  .pillars {
     grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  .pillar {
+    padding: 0 0 0 1.25rem;
+    border-left: 1px solid var(--surface-border);
+  }
+
+  .pillar:first-child {
+    padding-left: 1.25rem;
+    border-left: 1px solid var(--surface-border);
+  }
+
+  .dept-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dept-card,
+  .dept-card:nth-child(even) {
+    padding: 1.25rem 0;
+    border-right: 0;
+  }
+
+  .dept-card:nth-child(odd) {
+    border-right: 0;
+  }
+
+  .faq-wrap,
+  .contacts-grid {
+    grid-template-columns: 1fr;
+    gap: 2rem;
   }
 }
 </style>

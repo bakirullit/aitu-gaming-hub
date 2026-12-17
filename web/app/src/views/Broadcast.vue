@@ -12,7 +12,7 @@
 
     <main class="page-body">
       <div class="header-intro">
-        <h1 class="page-title">📢 Массовая рассылка уведомлений</h1>
+        <h1 class="page-title">Массовая рассылка уведомлений</h1>
         <p class="page-subtitle">Отправка официальных анонсов, новостей и турнирных оповещений в Telegram</p>
       </div>
 
@@ -197,8 +197,8 @@ onMounted(() => {
 <style scoped>
 .admin-page {
   min-height: 100vh;
-  background-color: #090a0f;
-  color: #f8fafc;
+  background-color: var(--ink-900);
+  color: var(--chalk);
   padding-bottom: 4rem;
 }
 
@@ -216,13 +216,13 @@ onMounted(() => {
   font-size: 1.5rem;
   font-weight: 700;
   margin: 0;
-  color: #f1f5f9;
+  color: var(--chalk);
 }
 
 .page-subtitle {
   margin: 0.25rem 0 0;
   font-size: 0.85rem;
-  color: #64748b;
+  color: var(--text-muted);
 }
 
 .broadcast-layout {
@@ -238,9 +238,9 @@ onMounted(() => {
 }
 
 .panel {
-  background: #12151B;
+  background: var(--ink-850);
   border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   overflow: hidden;
 }
 
@@ -252,7 +252,7 @@ onMounted(() => {
 .panel-header h3 {
   margin: 0;
   font-size: 0.95rem;
-  color: #f1f5f9;
+  color: var(--chalk);
 }
 
 .panel-form {
@@ -266,7 +266,7 @@ onMounted(() => {
 .form-group label {
   display: block;
   font-size: 0.78rem;
-  color: #94a3b8;
+  color: var(--text-secondary);
   margin-bottom: 0.4rem;
   font-weight: 500;
 }
@@ -278,9 +278,9 @@ onMounted(() => {
 }
 
 .audience-card {
-  background: #090a0f;
+  background: var(--ink-900);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   padding: 0.75rem;
   display: flex;
   flex-direction: column;
@@ -296,29 +296,29 @@ onMounted(() => {
 }
 
 .audience-card.selected {
-  border-color: #FF5500;
-  background: rgba(255, 85, 0, 0.06);
+  border-color: var(--signal);
+  background: rgba(var(--signal-rgb), 0.06);
 }
 
 .aud-name {
   font-size: 0.82rem;
   font-weight: 600;
-  color: #f1f5f9;
+  color: var(--chalk);
 }
 
 .aud-count {
   font-size: 0.72rem;
-  color: #64748b;
+  color: var(--text-muted);
   margin-top: 0.2rem;
 }
 
 .form-input, .form-textarea {
   width: 100%;
-  background: #090a0f;
+  background: var(--ink-900);
   border: 1px solid rgba(255, 255, 255, 0.1);
   color: #ffffff;
   padding: 0.65rem 0.85rem;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   font-size: 0.85rem;
   box-sizing: border-box;
 }
@@ -336,19 +336,19 @@ onMounted(() => {
 
 .btn-send {
   width: 100%;
-  background: #FF5500;
+  background: var(--signal);
   border: none;
   color: #ffffff;
   font-weight: 700;
   font-size: 0.9rem;
   padding: 0.75rem;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   cursor: pointer;
   transition: background 0.15s ease;
 }
 
 .btn-send:hover:not(:disabled) {
-  background: #F97316;
+  background: var(--signal-hot);
 }
 
 .btn-send:disabled {
@@ -365,15 +365,15 @@ onMounted(() => {
 .phone-frame {
   margin: 1.5rem auto;
   width: 320px;
-  background: #17212b;
-  border-radius: 6px;
+  background: var(--ink-850);
+  border-radius: var(--radius-md);
   border: 2px solid rgba(255, 255, 255, 0.1);
   overflow: hidden;
   box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
 }
 
 .phone-bar {
-  background: #242f3d;
+  background: var(--ink-700);
   padding: 0.65rem 1rem;
   display: flex;
   align-items: center;
@@ -392,8 +392,7 @@ onMounted(() => {
   background: #5288c1;
   color: #ffffff;
   padding: 0.05rem 0.35rem;
-  border-radius: 4px;
-  text-transform: uppercase;
+  border-radius: var(--radius-sm);
 }
 
 .phone-screen {
@@ -406,7 +405,7 @@ onMounted(() => {
 }
 
 .telegram-bubble {
-  background: #182533;
+  background: var(--ink-800);
   border-radius: 10px 10px 10px 2px;
   padding: 0.75rem 0.85rem;
   color: #ffffff;
@@ -427,10 +426,10 @@ onMounted(() => {
   display: block;
   text-align: center;
   background: rgba(82, 136, 193, 0.2);
-  color: #64b5f6;
+  color: var(--info);
   border: 1px solid rgba(82, 136, 193, 0.4);
   padding: 0.4rem;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   font-size: 0.78rem;
   text-decoration: none;
   font-weight: 500;
@@ -439,7 +438,7 @@ onMounted(() => {
 .tg-time {
   text-align: right;
   font-size: 0.65rem;
-  color: #6c7883;
+  color: var(--text-muted);
   margin-top: 0.3rem;
 }
 
@@ -457,9 +456,9 @@ onMounted(() => {
 }
 
 .modal-card.mini {
-  background: #12151B;
+  background: var(--ink-850);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   width: 100%;
   max-width: 440px;
   overflow: hidden;
@@ -476,17 +475,17 @@ onMounted(() => {
 .modal-header h3 {
   margin: 0;
   font-size: 1rem;
-  color: #f1f5f9;
+  color: var(--chalk);
 }
 
 .modal-body {
   padding: 1.25rem;
   font-size: 0.85rem;
-  color: #cbd5e1;
+  color: var(--chalk-dim);
 }
 
 .warning-text {
-  color: #f59e0b;
+  color: var(--warning);
   font-size: 0.78rem;
   margin-top: 0.75rem;
 }
@@ -502,19 +501,19 @@ onMounted(() => {
 .btn-cancel {
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #94a3b8;
+  color: var(--text-secondary);
   padding: 0.45rem 0.85rem;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   cursor: pointer;
 }
 
 .btn-danger {
-  background: #FF5500;
+  background: var(--signal);
   border: none;
   color: #ffffff;
   font-weight: 600;
   padding: 0.45rem 1rem;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   cursor: pointer;
 }
 </style>

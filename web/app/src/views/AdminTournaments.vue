@@ -391,8 +391,8 @@ onMounted(() => {
 <style scoped>
 .admin-page {
   min-height: 100vh;
-  background-color: #090a0f;
-  color: #f8fafc;
+  background-color: var(--ink-900);
+  color: var(--chalk);
   padding-bottom: 4rem;
 }
 
@@ -419,10 +419,10 @@ onMounted(() => {
 .tab-pill {
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  color: #94a3b8;
+  color: var(--text-secondary);
   font-size: 0.82rem;
   padding: 0.45rem 0.9rem;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -431,8 +431,8 @@ onMounted(() => {
 }
 
 .tab-pill.active {
-  background: rgba(255, 85, 0, 0.15);
-  border-color: rgba(255, 85, 0, 0.35);
+  background: rgba(var(--signal-rgb), 0.15);
+  border-color: rgba(var(--signal-rgb), 0.35);
   color: #ffffff;
   font-weight: 600;
 }
@@ -441,11 +441,11 @@ onMounted(() => {
   font-size: 0.72rem;
   background: rgba(255, 255, 255, 0.1);
   padding: 0.1rem 0.4rem;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
 }
 
 .pill-count.warning {
-  background: #f59e0b;
+  background: var(--warning);
   color: #000000;
   font-weight: 700;
 }
@@ -457,35 +457,35 @@ onMounted(() => {
 }
 
 .search-input {
-  background: #12151B;
+  background: var(--ink-850);
   border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #f1f5f9;
+  color: var(--chalk);
   font-size: 0.82rem;
   padding: 0.45rem 0.85rem;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   width: 260px;
 }
 
 .btn-primary {
-  background: #FF5500;
+  background: var(--signal);
   border: none;
   color: #ffffff;
   font-weight: 600;
   font-size: 0.82rem;
   padding: 0.5rem 1rem;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   cursor: pointer;
   transition: background 0.15s ease;
 }
 
 .btn-primary:hover {
-  background: #F97316;
+  background: var(--signal-hot);
 }
 
 .table-container {
-  background: #12151B;
+  background: var(--ink-850);
   border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   overflow: hidden;
   position: relative;
 }
@@ -499,11 +499,9 @@ onMounted(() => {
 
 .minimal-table th {
   background: rgba(255, 255, 255, 0.02);
-  color: #64748b;
+  color: var(--text-muted);
   font-weight: 600;
-  text-transform: uppercase;
   font-size: 0.72rem;
-  letter-spacing: 0.04em;
   padding: 0.75rem 1rem;
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
@@ -515,8 +513,8 @@ onMounted(() => {
 }
 
 .mono {
-  font-family: monospace;
-  color: #64748b;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
 }
 
 .tournament-title-col {
@@ -527,7 +525,7 @@ onMounted(() => {
 
 .rulebook-link {
   font-size: 0.74rem;
-  color: #3b82f6;
+  color: var(--info);
   text-decoration: none;
 }
 
@@ -538,27 +536,27 @@ onMounted(() => {
 .discipline-tag {
   font-size: 0.75rem;
   font-weight: 700;
-  color: #FF5500;
-  background: rgba(255, 85, 0, 0.1);
+  color: var(--signal);
+  background: rgba(var(--signal-rgb), 0.1);
   padding: 0.15rem 0.5rem;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
 }
 
 .date-badge {
-  color: #cbd5e1;
-  font-family: monospace;
+  color: var(--chalk-dim);
+  font-family: var(--font-mono);
 }
 
 .format-badge {
   font-size: 0.75rem;
-  color: #94a3b8;
+  color: var(--text-secondary);
   background: rgba(255, 255, 255, 0.04);
   padding: 0.15rem 0.45rem;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
 }
 
 .creator-name {
-  color: #94a3b8;
+  color: var(--text-secondary);
   font-size: 0.82rem;
 }
 
@@ -566,23 +564,22 @@ onMounted(() => {
   font-size: 0.72rem;
   font-weight: 600;
   padding: 0.2rem 0.5rem;
-  border-radius: 999px;
-  text-transform: uppercase;
+  border-radius: var(--radius-sm);
 }
 
 .status-chip.approved {
-  background: rgba(34, 197, 94, 0.15);
-  color: #22c55e;
+  background: rgba(43, 214, 123, 0.15);
+  color: var(--success);
 }
 
 .status-chip.pending {
-  background: rgba(245, 158, 11, 0.15);
-  color: #f59e0b;
+  background: rgba(255, 176, 32, 0.15);
+  color: var(--warning);
 }
 
 .status-chip.rejected, .status-chip.cancelled {
-  background: rgba(255, 85, 0, 0.15);
-  color: #FF5500;
+  background: rgba(var(--signal-rgb), 0.15);
+  color: var(--signal);
 }
 
 .action-buttons {
@@ -591,37 +588,37 @@ onMounted(() => {
 }
 
 .btn-approve {
-  background: rgba(34, 197, 94, 0.15);
-  border: 1px solid rgba(34, 197, 94, 0.3);
-  color: #22c55e;
+  background: rgba(43, 214, 123, 0.15);
+  border: 1px solid rgba(43, 214, 123, 0.3);
+  color: var(--success);
   font-size: 0.74rem;
   padding: 0.3rem 0.6rem;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
 }
 
 .btn-reject {
-  background: rgba(255, 85, 0, 0.15);
-  border: 1px solid rgba(255, 85, 0, 0.3);
-  color: #FF5500;
+  background: rgba(var(--signal-rgb), 0.15);
+  border: 1px solid rgba(var(--signal-rgb), 0.3);
+  color: var(--signal);
   font-size: 0.74rem;
   padding: 0.3rem 0.6rem;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
 }
 
 .btn-delete {
   background: transparent;
   border: 1px solid rgba(255, 255, 255, 0.08);
-  color: #94a3b8;
+  color: var(--text-secondary);
   padding: 0.3rem 0.5rem;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
 }
 
 .btn-delete:hover {
-  color: #FF5500;
-  border-color: rgba(255, 85, 0, 0.3);
+  color: var(--signal);
+  border-color: rgba(var(--signal-rgb), 0.3);
 }
 
 .text-right {
@@ -631,7 +628,7 @@ onMounted(() => {
 .empty-state {
   text-align: center;
   padding: 3rem 1rem;
-  color: #64748b;
+  color: var(--text-muted);
 }
 
 .pagination {
@@ -641,7 +638,7 @@ onMounted(() => {
   justify-content: space-between;
   border-top: 1px solid rgba(255, 255, 255, 0.06);
   font-size: 0.8rem;
-  color: #64748b;
+  color: var(--text-muted);
 }
 
 .page-controls {
@@ -652,10 +649,10 @@ onMounted(() => {
 .btn-page {
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  color: #cbd5e1;
+  color: var(--chalk-dim);
   font-size: 0.76rem;
   padding: 0.3rem 0.65rem;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
 }
 
@@ -678,9 +675,9 @@ onMounted(() => {
 }
 
 .modal-card {
-  background: #12151B;
+  background: var(--ink-850);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   width: 100%;
   max-width: 520px;
   overflow: hidden;
@@ -702,13 +699,13 @@ onMounted(() => {
 .modal-header h3 {
   margin: 0;
   font-size: 1rem;
-  color: #f1f5f9;
+  color: var(--chalk);
 }
 
 .btn-close {
   background: transparent;
   border: none;
-  color: #64748b;
+  color: var(--text-muted);
   cursor: pointer;
   font-size: 1rem;
 }
@@ -724,18 +721,18 @@ onMounted(() => {
 .form-group label {
   display: block;
   font-size: 0.76rem;
-  color: #94a3b8;
+  color: var(--text-secondary);
   margin-bottom: 0.35rem;
   font-weight: 500;
 }
 
 .form-input, .form-textarea {
   width: 100%;
-  background: #090a0f;
+  background: var(--ink-900);
   border: 1px solid rgba(255, 255, 255, 0.1);
   color: #ffffff;
   padding: 0.5rem 0.75rem;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   font-size: 0.85rem;
   box-sizing: border-box;
 }
@@ -761,29 +758,29 @@ onMounted(() => {
 .btn-cancel {
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #94a3b8;
+  color: var(--text-secondary);
   padding: 0.45rem 0.85rem;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   cursor: pointer;
 }
 
 .btn-submit {
-  background: #FF5500;
+  background: var(--signal);
   border: none;
   color: #ffffff;
   font-weight: 600;
   padding: 0.45rem 1rem;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   cursor: pointer;
 }
 
 .btn-danger {
-  background: #F97316;
+  background: var(--signal-hot);
   border: none;
   color: #ffffff;
   font-weight: 600;
   padding: 0.45rem 1rem;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   cursor: pointer;
 }
 
@@ -793,10 +790,10 @@ onMounted(() => {
   bottom: 24px;
   right: 24px;
   z-index: 300;
-  background: #1e293b;
+  background: var(--ink-800);
   border: 1px solid rgba(255, 255, 255, 0.15);
   padding: 0.75rem 1.25rem;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   display: flex;
   align-items: center;
   gap: 0.75rem;
@@ -805,13 +802,13 @@ onMounted(() => {
 }
 
 .toast-banner.success {
-  border-color: #22c55e;
-  color: #22c55e;
+  border-color: var(--success);
+  color: var(--success);
 }
 
 .toast-banner.error {
-  border-color: #FF5500;
-  color: #FF5500;
+  border-color: var(--signal);
+  color: var(--signal);
 }
 
 .toast-close {

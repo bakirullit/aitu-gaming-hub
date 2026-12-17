@@ -19,8 +19,8 @@ onMounted(async () => {
       if (typeof twa.disableVerticalSwipes === 'function') {
         twa.disableVerticalSwipes()
       }
-      if (typeof twa.setHeaderColor === 'function') twa.setHeaderColor('#0B0D10')
-      if (typeof twa.setBackgroundColor === 'function') twa.setBackgroundColor('#0B0D10')
+      if (typeof twa.setHeaderColor === 'function') twa.setHeaderColor('#0B1222')
+      if (typeof twa.setBackgroundColor === 'function') twa.setBackgroundColor('#0B1222')
     } catch (e) {
       console.warn('Telegram WebApp setup error:', e)
     }

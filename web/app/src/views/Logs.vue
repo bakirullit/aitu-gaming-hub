@@ -4,7 +4,7 @@
 
     <main class="page-body">
       <div class="header-intro">
-        <h1 class="page-title">🛡️ Системный аудит и мониторинг</h1>
+        <h1 class="page-title">Системный аудит и мониторинг</h1>
         <p class="page-subtitle">Проверка здоровья сервисов (Health Check) и журнал событий платформы</p>
       </div>
 
@@ -153,8 +153,8 @@ onMounted(() => {
 <style scoped>
 .admin-page {
   min-height: 100vh;
-  background-color: #090a0f;
-  color: #f8fafc;
+  background-color: var(--ink-900);
+  color: var(--chalk);
   padding-bottom: 4rem;
 }
 
@@ -172,13 +172,13 @@ onMounted(() => {
   font-size: 1.5rem;
   font-weight: 700;
   margin: 0;
-  color: #f1f5f9;
+  color: var(--chalk);
 }
 
 .page-subtitle {
   margin: 0.25rem 0 0;
   font-size: 0.85rem;
-  color: #64748b;
+  color: var(--text-muted);
 }
 
 .health-grid {
@@ -189,9 +189,9 @@ onMounted(() => {
 }
 
 .health-card {
-  background: #12151B;
+  background: var(--ink-850);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   padding: 1rem 1.25rem;
   display: flex;
   align-items: center;
@@ -199,11 +199,11 @@ onMounted(() => {
 }
 
 .health-card.up {
-  border-left: 3px solid #22c55e;
+  border-left: 3px solid var(--success);
 }
 
 .health-card.down {
-  border-left: 3px solid #FF5500;
+  border-left: 3px solid var(--signal);
 }
 
 .health-icon {
@@ -211,7 +211,7 @@ onMounted(() => {
   background: rgba(255, 255, 255, 0.04);
   width: 44px;
   height: 44px;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -225,7 +225,7 @@ onMounted(() => {
 .health-name {
   font-size: 0.82rem;
   font-weight: 600;
-  color: #f1f5f9;
+  color: var(--chalk);
 }
 
 .health-status {
@@ -235,13 +235,13 @@ onMounted(() => {
 
 .health-detail {
   font-size: 0.7rem;
-  color: #64748b;
+  color: var(--text-muted);
 }
 
 .panel {
-  background: #12151B;
+  background: var(--ink-850);
   border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   overflow: hidden;
 }
 
@@ -256,15 +256,15 @@ onMounted(() => {
 .panel-header h3 {
   margin: 0;
   font-size: 0.95rem;
-  color: #f1f5f9;
+  color: var(--chalk);
 }
 
 .btn-refresh {
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #cbd5e1;
+  color: var(--chalk-dim);
   padding: 0.4rem 0.85rem;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   font-size: 0.8rem;
   cursor: pointer;
 }
@@ -278,9 +278,8 @@ onMounted(() => {
 
 .minimal-table th {
   background: rgba(255, 255, 255, 0.02);
-  color: #64748b;
+  color: var(--text-muted);
   font-size: 0.72rem;
-  text-transform: uppercase;
   padding: 0.75rem 1rem;
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
@@ -295,50 +294,50 @@ onMounted(() => {
   font-size: 0.68rem;
   font-weight: 700;
   padding: 0.15rem 0.45rem;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
 }
 
 .level-badge.success {
-  background: rgba(34, 197, 94, 0.15);
-  color: #22c55e;
+  background: rgba(43, 214, 123, 0.15);
+  color: var(--success);
 }
 
 .level-badge.info {
-  background: rgba(59, 130, 246, 0.15);
-  color: #60a5fa;
+  background: rgba(90, 169, 255, 0.15);
+  color: var(--info);
 }
 
 .level-badge.warn {
-  background: rgba(245, 158, 11, 0.15);
-  color: #f59e0b;
+  background: rgba(255, 176, 32, 0.15);
+  color: var(--warning);
 }
 
 .source-tag {
   font-size: 0.74rem;
   font-weight: 600;
-  color: #94a3b8;
+  color: var(--text-secondary);
   background: rgba(255, 255, 255, 0.05);
   padding: 0.15rem 0.45rem;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
 }
 
 .event-text {
-  color: #f1f5f9;
+  color: var(--chalk);
 }
 
 .actor-text {
-  color: #94a3b8;
+  color: var(--text-secondary);
   font-size: 0.8rem;
 }
 
 .time-text {
   font-size: 0.75rem;
-  color: #64748b;
+  color: var(--text-muted);
 }
 
 .empty-state {
   text-align: center;
   padding: 3rem 1rem;
-  color: #64748b;
+  color: var(--text-muted);
 }
 </style>

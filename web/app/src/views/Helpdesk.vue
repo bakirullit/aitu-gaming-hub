@@ -347,8 +347,8 @@ onMounted(() => {
 <style scoped>
 .admin-page {
   min-height: 100vh;
-  background-color: #090a0f;
-  color: #f8fafc;
+  background-color: var(--ink-900);
+  color: var(--chalk);
   padding-bottom: 4rem;
 }
 
@@ -375,17 +375,17 @@ onMounted(() => {
 .tab-pill {
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  color: #94a3b8;
+  color: var(--text-secondary);
   font-size: 0.82rem;
   padding: 0.45rem 0.9rem;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
 .tab-pill.active {
-  background: rgba(255, 85, 0, 0.15);
-  border-color: rgba(255, 85, 0, 0.35);
+  background: rgba(var(--signal-rgb), 0.15);
+  border-color: rgba(var(--signal-rgb), 0.35);
   color: #ffffff;
   font-weight: 600;
 }
@@ -397,29 +397,29 @@ onMounted(() => {
 }
 
 .search-input {
-  background: #12151B;
+  background: var(--ink-850);
   border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #f1f5f9;
+  color: var(--chalk);
   font-size: 0.82rem;
   padding: 0.45rem 0.85rem;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   width: 280px;
 }
 
 .btn-refresh {
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #cbd5e1;
+  color: var(--chalk-dim);
   padding: 0.45rem 0.85rem;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   font-size: 0.82rem;
   cursor: pointer;
 }
 
 .table-container {
-  background: #12151B;
+  background: var(--ink-850);
   border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   overflow: hidden;
   position: relative;
 }
@@ -433,11 +433,9 @@ onMounted(() => {
 
 .minimal-table th {
   background: rgba(255, 255, 255, 0.02);
-  color: #64748b;
+  color: var(--text-muted);
   font-weight: 600;
-  text-transform: uppercase;
   font-size: 0.72rem;
-  letter-spacing: 0.04em;
   padding: 0.75rem 1rem;
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
@@ -449,12 +447,12 @@ onMounted(() => {
 }
 
 .row-open {
-  background: rgba(255, 85, 0, 0.02);
+  background: rgba(var(--signal-rgb), 0.02);
 }
 
 .mono {
-  font-family: monospace;
-  color: #64748b;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
 }
 
 .user-meta {
@@ -465,12 +463,12 @@ onMounted(() => {
 
 .sub-text {
   font-size: 0.72rem;
-  color: #64748b;
+  color: var(--text-muted);
 }
 
 .subject-title {
   font-weight: 600;
-  color: #f1f5f9;
+  color: var(--chalk);
 }
 
 .message-preview {
@@ -479,7 +477,7 @@ onMounted(() => {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  color: #94a3b8;
+  color: var(--text-secondary);
   font-size: 0.8rem;
 }
 
@@ -487,44 +485,43 @@ onMounted(() => {
   font-size: 0.72rem;
   font-weight: 600;
   padding: 0.2rem 0.5rem;
-  border-radius: 999px;
-  text-transform: uppercase;
+  border-radius: var(--radius-sm);
 }
 
 .status-chip.open {
-  background: rgba(255, 85, 0, 0.15);
-  color: #FF5500;
+  background: rgba(var(--signal-rgb), 0.15);
+  color: var(--signal);
 }
 
 .status-chip.in_progress {
-  background: rgba(245, 158, 11, 0.15);
-  color: #f59e0b;
+  background: rgba(255, 176, 32, 0.15);
+  color: var(--warning);
 }
 
 .status-chip.resolved, .status-chip.closed {
-  background: rgba(34, 197, 94, 0.15);
-  color: #22c55e;
+  background: rgba(43, 214, 123, 0.15);
+  color: var(--success);
 }
 
 .time-text {
   font-size: 0.75rem;
-  color: #64748b;
+  color: var(--text-muted);
 }
 
 .btn-action {
-  background: rgba(59, 130, 246, 0.15);
-  border: 1px solid rgba(59, 130, 246, 0.3);
-  color: #60a5fa;
+  background: rgba(90, 169, 255, 0.15);
+  border: 1px solid rgba(90, 169, 255, 0.3);
+  color: var(--info);
   font-size: 0.76rem;
   font-weight: 500;
   padding: 0.35rem 0.75rem;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
 .btn-action:hover {
-  background: rgba(59, 130, 246, 0.25);
+  background: rgba(90, 169, 255, 0.25);
 }
 
 .text-right {
@@ -534,7 +531,7 @@ onMounted(() => {
 .empty-state {
   text-align: center;
   padding: 3rem 1rem;
-  color: #64748b;
+  color: var(--text-muted);
 }
 
 .pagination {
@@ -544,7 +541,7 @@ onMounted(() => {
   justify-content: space-between;
   border-top: 1px solid rgba(255, 255, 255, 0.06);
   font-size: 0.8rem;
-  color: #64748b;
+  color: var(--text-muted);
 }
 
 .page-controls {
@@ -555,10 +552,10 @@ onMounted(() => {
 .btn-page {
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  color: #cbd5e1;
+  color: var(--chalk-dim);
   font-size: 0.76rem;
   padding: 0.3rem 0.65rem;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
 }
 
@@ -581,9 +578,9 @@ onMounted(() => {
 }
 
 .modal-card.wide {
-  background: #12151B;
+  background: var(--ink-850);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   width: 100%;
   max-width: 640px;
   overflow: hidden;
@@ -601,12 +598,12 @@ onMounted(() => {
 .modal-header h3 {
   margin: 0;
   font-size: 1.05rem;
-  color: #f1f5f9;
+  color: var(--chalk);
 }
 
 .modal-sub {
   font-size: 0.76rem;
-  color: #64748b;
+  color: var(--text-muted);
   display: block;
   margin-top: 0.2rem;
 }
@@ -616,9 +613,9 @@ onMounted(() => {
 }
 
 .msg-bubble {
-  background: #181d2c;
+  background: var(--ink-800);
   border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   padding: 1rem;
   margin-bottom: 1.25rem;
 }
@@ -628,17 +625,17 @@ onMounted(() => {
   justify-content: space-between;
   margin-bottom: 0.5rem;
   font-size: 0.75rem;
-  color: #94a3b8;
+  color: var(--text-secondary);
 }
 
 .sender-name {
   font-weight: 600;
-  color: #f1f5f9;
+  color: var(--chalk);
 }
 
 .bubble-text {
   font-size: 0.88rem;
-  color: #e2e8f0;
+  color: var(--chalk);
   line-height: 1.5;
   white-space: pre-wrap;
 }
@@ -649,29 +646,29 @@ onMounted(() => {
   gap: 0.5rem;
   padding: 0.65rem 0.85rem;
   background: rgba(255, 255, 255, 0.03);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   margin-bottom: 1.25rem;
 }
 
 .strip-label {
   font-size: 0.78rem;
-  color: #94a3b8;
+  color: var(--text-secondary);
   margin-right: 0.25rem;
 }
 
 .status-btn {
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  color: #94a3b8;
+  color: var(--text-secondary);
   font-size: 0.75rem;
   padding: 0.25rem 0.65rem;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
 }
 
 .status-btn.active {
-  background: rgba(255, 85, 0, 0.2);
-  border-color: #FF5500;
+  background: rgba(var(--signal-rgb), 0.2);
+  border-color: var(--signal);
   color: #ffffff;
   font-weight: 600;
 }
@@ -679,18 +676,18 @@ onMounted(() => {
 .form-label {
   display: block;
   font-size: 0.78rem;
-  color: #94a3b8;
+  color: var(--text-secondary);
   margin-bottom: 0.4rem;
   font-weight: 500;
 }
 
 .form-textarea {
   width: 100%;
-  background: #090a0f;
+  background: var(--ink-900);
   border: 1px solid rgba(255, 255, 255, 0.1);
   color: #ffffff;
   padding: 0.65rem 0.85rem;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   font-size: 0.85rem;
   box-sizing: border-box;
   resize: vertical;
@@ -710,24 +707,24 @@ onMounted(() => {
   align-items: center;
   gap: 0.4rem;
   font-size: 0.78rem;
-  color: #94a3b8;
+  color: var(--text-secondary);
   cursor: pointer;
 }
 
 .btn-reply {
-  background: #FF5500;
+  background: var(--signal);
   border: none;
   color: #ffffff;
   font-weight: 600;
   font-size: 0.82rem;
   padding: 0.5rem 1.1rem;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   cursor: pointer;
   transition: background 0.15s ease;
 }
 
 .btn-reply:hover:not(:disabled) {
-  background: #F97316;
+  background: var(--signal-hot);
 }
 
 .btn-reply:disabled {

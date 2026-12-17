@@ -2,269 +2,232 @@
   <div class="tournaments-page">
     <Navbar />
 
-    <!-- HERO SECTION (Unified with Home.vue & About.vue) -->
-    <section class="tournaments-hero">
-      <div class="hero-bg-glow glow-red"></div>
-      <div class="hero-bg-glow glow-blue"></div>
-      <div class="hero-grid-pattern"></div>
-
-      <div class="hero-container">
-        <!-- Breadcrumb -->
+    <!-- HERO -->
+    <section class="t-hero">
+      <div class="t-hero-arcs"><SignalArcs /></div>
+      <div class="wrap">
         <nav class="hero-breadcrumb" aria-label="Breadcrumb">
-          <router-link to="/" class="crumb-link">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
-              <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
-            </svg>
-            <span>Главная</span>
-          </router-link>
+          <router-link to="/" class="crumb-link">Главная</router-link>
           <span class="crumb-sep">/</span>
           <span class="crumb-curr">{{ pageHeadingTitle }}</span>
         </nav>
 
-        <div class="hero-badge">
-          <span class="badge-dot"></span>
-          <span>ОФИЦИАЛЬНЫЙ КИБЕРСПОРТИВНЫЙ СЕЗОН AITU 2026</span>
-        </div>
+        <h1 class="hero-title">Турниры</h1>
 
-        <h1 class="hero-title">
-          ТУРНИРЫ И <span class="title-gradient">КИБЕРСПОРТ</span>
-        </h1>
+        <div class="plate hero-plate">
+          <span class="plate-tab"><i class="pixel-heart beat"></i></span>
+          <span class="plate-text">Официальный киберспортивный сезон AITU 2026</span>
+        </div>
 
         <p class="hero-description">
-          Официальная соревновательная сцена Astana IT University. Студенческие чемпионаты, открытые лиги, факультетские батлы и LAN-плей-офф в университетском киберклубе.
+          Студенческие чемпионаты, открытые лиги, факультетские батлы и LAN-плей-офф
+          в университетском киберклубе. Регистрация команд идёт через Telegram-бота.
         </p>
 
-        <!-- STATS STRIP (matching Home.vue stats-strip) -->
-        <div class="stats-strip">
-          <div class="stat-card">
-            <div class="stat-number">{{ stats.total_tournaments || total || 0 }}</div>
-            <div class="stat-label">Всего соревнований</div>
+        <dl class="scoreboard">
+          <div class="score-cell">
+            <dt>Всего соревнований</dt>
+            <dd>{{ stats.total_tournaments || total || 0 }}</dd>
           </div>
-          <div class="stat-divider"></div>
-          <div class="stat-card">
-            <div class="stat-number stat-accent">{{ stats.upcoming_tournaments || 0 }}</div>
-            <div class="stat-label">Предстоящие игры</div>
+          <div class="score-cell is-live">
+            <dt>Предстоящие</dt>
+            <dd>{{ stats.upcoming_tournaments || 0 }}</dd>
           </div>
-          <div class="stat-divider"></div>
-          <div class="stat-card">
-            <div class="stat-number">{{ stats.active_disciplines || availableDisciplines.length }}</div>
-            <div class="stat-label">Дисциплин в клубе</div>
+          <div class="score-cell">
+            <dt>Дисциплин в клубе</dt>
+            <dd>{{ stats.active_disciplines || availableDisciplines.length }}</dd>
           </div>
-          <div class="stat-divider"></div>
-          <div class="stat-card">
-            <div class="stat-number stat-cyan">Fastcup & LAN</div>
-            <div class="stat-label">Арена C.1.3 & Online</div>
+          <div class="score-cell score-text">
+            <dt>Где играем</dt>
+            <dd>Арена C1.3 и онлайн</dd>
           </div>
-        </div>
+        </dl>
 
-        <!-- Hero Actions -->
         <div class="hero-cta-group">
-          <a 
-            :href="`https://t.me/${botUsername}`" 
-            target="_blank" 
-            rel="noopener noreferrer" 
-            class="btn-primary-hero"
-          >
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
-              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.75-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/>
-            </svg>
-            <span>Регистрация команды в боте</span>
+          <a :href="`https://t.me/${botUsername}`" target="_blank" rel="noopener noreferrer" class="btn-signal">
+            <Send :size="17" />
+            <span>Зарегистрировать команду</span>
           </a>
-          <router-link to="/about" class="btn-ghost-hero">
+          <router-link to="/about" class="btn-line">
+            <FileText :size="17" />
             <span>Регламент клуба</span>
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
-              <path d="M5 12h14M12 5l7 7-7 7"/>
-            </svg>
           </router-link>
         </div>
       </div>
     </section>
 
-    <!-- MAIN PAGE CONTAINER -->
     <main class="page-container">
-      <div class="content-wrapper">
-        <!-- FILTER PANEL (Cyber-Glass Design) -->
-        <section class="filter-panel">
+      <div class="wrap">
+        <!-- FILTERS -->
+        <section class="filter-panel" aria-label="Фильтры турниров">
           <div class="filter-top">
-            <div class="filter-title-box">
-              <span class="filter-title">Каталог соревнований</span>
-              <div class="filter-chips">
-                <button 
-                  v-for="st in statusOptions" 
-                  :key="st.key" 
-                  :class="['filter-btn', { active: selectedStatus === st.key }]"
-                  @click="selectStatus(st.key)"
-                >
-                  {{ st.label }}
-                </button>
-              </div>
-            </div>
-
-            <div class="filter-select-wrap">
-              <select v-model="selectedDiscipline" @change="fetchTournaments" class="filter-select">
-                <option value="ALL">Все дисциплины</option>
-                <option v-for="d in availableDisciplines" :key="d.slug" :value="d.slug">
-                  {{ d.name }}
-                </option>
-              </select>
-            </div>
-          </div>
-
-          <!-- Popular Filters Row -->
-          <div class="popular-row">
-            <span class="popular-label">Дисциплины:</span>
-            <div class="popular-chips">
-              <button 
-                :class="['popular-chip', { active: selectedDiscipline === 'ALL' }]"
-                @click="selectDiscipline('ALL')"
+            <div class="status-tabs" role="tablist">
+              <button
+                v-for="st in statusOptions"
+                :key="st.key"
+                role="tab"
+                :aria-selected="selectedStatus === st.key"
+                :class="['status-tab', { active: selectedStatus === st.key }]"
+                @click="selectStatus(st.key)"
               >
-                <span>Все</span>
+                {{ st.label }}
               </button>
-              <button 
-                v-for="disc in availableDisciplines" 
-                :key="disc.slug"
-                :class="['popular-chip', { active: selectedDiscipline === disc.slug }]"
-                @click="selectDiscipline(disc.slug)"
-              >
-                <GameLogo :discipline="disc.slug" :size="16" />
-                <span>{{ disc.name }}</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Search & View Bar -->
-          <div class="search-bar-row">
-            <div class="search-box">
-              <svg class="search-svg" viewBox="0 0 20 20" width="16" height="16" fill="currentColor">
-                <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/>
-              </svg>
-              <input 
-                v-model="searchQuery" 
-                @input="onSearchInput"
-                type="text" 
-                placeholder="Поиск по названию или формату (CS2, 2v2, Single Elim)..." 
-                class="search-field"
-              />
-              <button v-if="searchQuery" @click="searchQuery = ''; fetchTournaments()" class="clear-search">✕</button>
             </div>
 
             <div class="bar-right">
-              <div class="sort-wrap">
-                <span class="sort-lbl">Сортировка:</span>
-                <select v-model="sortBy" class="sort-select">
-                  <option value="date_asc">По дате (сначала ранние)</option>
-                  <option value="date_desc">По дате (сначала свежие)</option>
+              <label class="select-wrap">
+                <span class="sr-only">Сортировка</span>
+                <select v-model="sortBy" class="t-select">
+                  <option value="date_asc">Сначала ранние</option>
+                  <option value="date_desc">Сначала поздние</option>
                 </select>
-              </div>
+                <ChevronDown :size="16" class="select-chevron" />
+              </label>
 
-              <div class="view-toggle">
-                <button 
+              <div class="view-toggle" role="group" aria-label="Вид списка">
+                <button
                   :class="['toggle-btn', { active: currentView === 'table' }]"
                   @click="currentView = 'table'"
                   title="Таблица"
+                  :aria-pressed="currentView === 'table'"
                 >
-                  <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor">
-                    <path d="M3 3h18v18H3V3zm16 4H5v2h14V7zm0 4H5v2h14v-2zm0 4H5v2h14v-2z"/>
-                  </svg>
+                  <List :size="16" />
                   <span>Таблица</span>
                 </button>
-                <button 
+                <button
                   :class="['toggle-btn', { active: currentView === 'grid' }]"
                   @click="currentView = 'grid'"
                   title="Карточки"
+                  :aria-pressed="currentView === 'grid'"
                 >
-                  <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor">
-                    <path d="M3 3h8v8H3V3zm10 0h8v8h-8V3zM3 13h8v8H3v-8zm10 0h8v8h-8v-8z"/>
-                  </svg>
+                  <LayoutGrid :size="16" />
                   <span>Карточки</span>
                 </button>
               </div>
             </div>
           </div>
+
+          <div class="filter-bottom">
+            <div class="search-box">
+              <Search :size="17" class="search-svg" />
+              <input
+                v-model="searchQuery"
+                @input="onSearchInput"
+                type="text"
+                placeholder="Поиск: CS2, 2v2, BO3"
+                class="search-field"
+                aria-label="Поиск турниров"
+              />
+              <button v-if="searchQuery" @click="searchQuery = ''; fetchTournaments()" class="clear-search" aria-label="Очистить поиск">
+                <X :size="16" />
+              </button>
+            </div>
+
+            <div class="disc-chips scroll-touch">
+              <button
+                :class="['disc-chip', { active: selectedDiscipline === 'ALL' }]"
+                @click="selectDiscipline('ALL')"
+              >
+                Все игры
+              </button>
+              <button
+                v-for="disc in availableDisciplines"
+                :key="disc.slug"
+                :class="['disc-chip', { active: selectedDiscipline === disc.slug }]"
+                @click="selectDiscipline(disc.slug)"
+              >
+                <GameLogo :discipline="disc.slug" :size="18" />
+                <span>{{ disc.name }}</span>
+              </button>
+            </div>
+
+            <!-- Legacy select kept for keyboard users and narrow screens -->
+            <label class="select-wrap disc-select">
+              <span class="sr-only">Дисциплина</span>
+              <select v-model="selectedDiscipline" @change="fetchTournaments" class="t-select">
+                <option value="ALL">Все дисциплины</option>
+                <option v-for="d in availableDisciplines" :key="d.slug" :value="d.slug">
+                  {{ d.name }}
+                </option>
+              </select>
+              <ChevronDown :size="16" class="select-chevron" />
+            </label>
+          </div>
         </section>
 
-        <!-- 2-COLUMN LAYOUT -->
         <div class="layout-grid">
-          <!-- Main Content Column -->
           <div class="main-column">
-            <!-- Loading State -->
             <div v-if="loading" class="state-container">
-              <div class="red-spinner"></div>
-              <span>Загрузка расписания турниров...</span>
+              <div class="loader-bars"><i></i><i></i><i></i></div>
+              <span>Загружаем расписание…</span>
             </div>
 
-            <!-- Empty State -->
             <div v-else-if="filteredTournaments.length === 0" class="state-container">
-              <div class="empty-icon-wrap">🎮</div>
-              <h4>События не найдены</h4>
-              <p>По выбранным критериям турниры отсутствуют.</p>
-              <button @click="resetFilters" class="btn-reset">Сбросить фильтры</button>
+              <Gamepad2 :size="34" class="empty-icon" />
+              <h4>Турниров с такими фильтрами нет</h4>
+              <p>Сбросьте фильтры или выберите другую дисциплину.</p>
+              <button @click="resetFilters" class="btn-line">Сбросить фильтры</button>
             </div>
 
-            <!-- TABLE VIEW (Glassmorphism Table) -->
+            <!-- TABLE VIEW -->
             <div v-else-if="currentView === 'table'" class="table-card">
               <table class="esports-table">
                 <thead>
                   <tr>
-                    <th class="col-game">Игра</th>
+                    <th class="col-date">Дата</th>
                     <th class="col-name">Турнир</th>
                     <th class="col-format">Формат</th>
-                    <th class="col-date">Дата</th>
                     <th class="col-status">Статус</th>
-                    <th class="col-action text-right">Действие</th>
+                    <th class="col-action"><span class="sr-only">Действия</span></th>
                   </tr>
                 </thead>
                 <tbody>
-                  <tr 
-                    v-for="t in sortedTournaments" 
+                  <tr
+                    v-for="t in sortedTournaments"
                     :key="t.id"
                     :class="{ 'row-past': t.is_past }"
+                    @click="openModal(t)"
                   >
-                    <td class="col-game">
-                      <GameLogo :discipline="t.discipline" :size="26" />
+                    <td class="col-date">
+                      <div class="date-tile">
+                        <span class="date-day">{{ dateDay(t.booking_date) }}</span>
+                        <span class="date-month">{{ dateMonth(t.booking_date) }}</span>
+                      </div>
                     </td>
                     <td class="col-name">
                       <div class="event-title-wrap">
-                        <div class="title-with-badge">
-                          <span class="event-title" @click="openModal(t)">{{ t.title }}</span>
+                        <GameLogo :discipline="t.discipline" :size="32" />
+                        <div class="event-text">
+                          <span class="event-title">{{ t.title }}</span>
+                          <span class="event-sub">
+                            {{ t.creator_name || 'AITU Esports' }}
+                            <span class="date-rel" :class="getDaysClass(t.days_until)">{{ formatDaysUntil(t.days_until) }}</span>
+                          </span>
                         </div>
-                        <span class="event-sub">
-                          {{ t.discipline }} • Организатор: {{ t.creator_name || 'AITU Esports' }}
-                        </span>
                       </div>
                     </td>
                     <td class="col-format">
                       <span class="format-badge">{{ t.format_label }}</span>
                     </td>
-                    <td class="col-date">
-                      <div class="date-val">{{ formatDate(t.booking_date) }}</div>
-                      <span class="date-rel" :class="getDaysClass(t.days_until)">
-                        {{ formatDaysUntil(t.days_until) }}
+                    <td class="col-status">
+                      <span class="status-wrap" :class="t.is_past ? 'status-past' : `status-${(t.status || '').toLowerCase()}`">
+                        <i v-if="!t.is_past && t.status === 'APPROVED'" class="pixel-heart"></i>
+                        <i v-else class="status-dot"></i>
+                        <span>{{ formatStatus(t) }}</span>
                       </span>
                     </td>
-                    <td class="col-status">
-                      <div class="status-wrap" :class="t.is_past ? 'status-past' : 'status-live'">
-                        <span class="status-indicator-dot" :class="t.is_past ? 'dot-past' : 'dot-live'"></span>
-                        <span class="status-label">{{ formatStatus(t) }}</span>
-                      </div>
-                    </td>
-                    <td class="col-action text-right">
-                      <div class="action-cell-btns">
-                        <button @click="openModal(t)" class="btn-subtle" title="Детали">
-                          Детали
-                        </button>
-                        <a 
+                    <td class="col-action">
+                      <div class="action-cell-btns" @click.stop>
+                        <button @click="openModal(t)" class="btn-subtle">Детали</button>
+                        <a
                           v-if="!t.is_past"
-                          :href="t.bot_registration_url" 
-                          target="_blank" 
-                          rel="noopener noreferrer" 
+                          :href="t.bot_registration_url"
+                          target="_blank"
+                          rel="noopener noreferrer"
                           class="btn-row-register"
                         >
-                          Регистрация ↗
+                          Регистрация
                         </a>
-                        <span v-else class="btn-row-register disabled">
-                          Завершен
-                        </span>
                       </div>
                     </td>
                   </tr>
@@ -272,249 +235,223 @@
               </table>
             </div>
 
-            <!-- CARDS VIEW (Glassmorphism Cards Grid) -->
+            <!-- CARDS VIEW -->
             <div v-else-if="currentView === 'grid'" class="cards-grid">
-              <article 
-                v-for="t in sortedTournaments" 
+              <article
+                v-for="t in sortedTournaments"
                 :key="t.id"
                 class="event-card"
                 :class="{ 'card-past': t.is_past }"
               >
-                <div class="event-card-top">
-                  <div class="card-game-info">
-                    <GameLogo :discipline="t.discipline" :size="30" />
-                    <div>
-                      <span class="card-disc-name">{{ t.discipline }}</span>
-                      <span class="card-host">{{ t.creator_name || 'AITU Esports' }}</span>
-                    </div>
-                  </div>
-                  <div class="status-wrap" :class="t.is_past ? 'status-past' : 'status-live'">
-                    <span class="status-indicator-dot" :class="t.is_past ? 'dot-past' : 'dot-live'"></span>
-                    <span class="status-label">{{ formatStatus(t) }}</span>
-                  </div>
-                </div>
+                <header class="event-card-top">
+                  <GameLogo :discipline="t.discipline" :size="30" />
+                  <span class="card-disc-name">{{ t.discipline }}</span>
+                  <span class="card-date">{{ formatDate(t.booking_date) }}</span>
+                </header>
 
                 <h3 class="event-card-title" @click="openModal(t)">{{ t.title }}</h3>
 
                 <div class="event-card-meta">
-                  <div class="meta-row">
-                    <span class="m-label">Формат:</span>
-                    <span class="m-val">{{ t.format_label }}</span>
-                  </div>
-                  <div class="meta-row">
-                    <span class="m-label">Дата:</span>
-                    <span class="m-val">{{ formatDate(t.booking_date) }}</span>
-                  </div>
-                </div>
-
-                <div class="event-card-footer">
-                  <button @click="openModal(t)" class="btn-card-details">
-                    Подробнее
-                  </button>
-                  <a 
-                    v-if="!t.is_past"
-                    :href="t.bot_registration_url" 
-                    target="_blank" 
-                    rel="noopener noreferrer" 
-                    class="btn-card-register"
-                  >
-                    Регистрация ↗
-                  </a>
-                  <span v-else class="btn-card-register disabled">
-                    Завершен
+                  <span class="format-badge">{{ t.format_label }}</span>
+                  <span class="status-wrap" :class="t.is_past ? 'status-past' : `status-${(t.status || '').toLowerCase()}`">
+                    <i v-if="!t.is_past && t.status === 'APPROVED'" class="pixel-heart"></i>
+                    <i v-else class="status-dot"></i>
+                    <span>{{ formatStatus(t) }}</span>
                   </span>
                 </div>
+                <p class="card-host">
+                  {{ t.creator_name || 'AITU Esports' }}
+                  <span class="date-rel" :class="getDaysClass(t.days_until)">{{ formatDaysUntil(t.days_until) }}</span>
+                </p>
+
+                <footer class="event-card-footer">
+                  <button @click="openModal(t)" class="btn-subtle">Подробнее</button>
+                  <a
+                    v-if="!t.is_past"
+                    :href="t.bot_registration_url"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn-row-register"
+                  >
+                    Регистрация
+                  </a>
+                  <span v-else class="btn-row-register disabled">Завершён</span>
+                </footer>
               </article>
             </div>
           </div>
 
-          <!-- SIDEBAR WIDGETS COLUMN -->
+          <!-- SIDEBAR -->
           <aside class="sidebar-column">
-            <!-- Featured Events Widget -->
             <div class="widget-box">
-              <div class="widget-header">
-                <span class="live-dot-pulse"></span>
-                <h3 class="widget-title">Избранные турниры</h3>
-              </div>
+              <h3 class="widget-title">Ближайшие турниры</h3>
 
-              <div v-if="featuredTournaments.length === 0" class="widget-empty">
-                <span>В данный момент нет активных предстоящих турниров.</span>
-              </div>
+              <p v-if="featuredTournaments.length === 0" class="widget-empty">
+                Открытых регистраций сейчас нет. Новые турниры появляются здесь и в боте.
+              </p>
 
-              <div v-else class="widget-list">
-                <div 
-                  v-for="t in featuredTournaments" 
+              <ul v-else class="widget-list">
+                <li
+                  v-for="t in featuredTournaments"
                   :key="t.id"
                   class="featured-item"
                 >
                   <div class="featured-top">
                     <GameLogo :discipline="t.discipline" :size="20" />
-                    <span class="featured-disc">{{ t.discipline }}</span>
                     <span class="featured-date">{{ formatDate(t.booking_date) }}</span>
+                    <span class="featured-rel" :class="getDaysClass(t.days_until)">{{ formatDaysUntil(t.days_until) }}</span>
                   </div>
-                  <div class="featured-title" @click="openModal(t)">{{ t.title }}</div>
+                  <button class="featured-title" @click="openModal(t)">{{ t.title }}</button>
                   <div class="featured-footer">
                     <span class="format-mini">{{ t.format_label }}</span>
-                    <a 
-                      :href="t.bot_registration_url" 
-                      target="_blank" 
-                      rel="noopener noreferrer" 
+                    <a
+                      :href="t.bot_registration_url"
+                      target="_blank"
+                      rel="noopener noreferrer"
                       class="btn-mini-register"
                     >
-                      Регистрация ↗
+                      Регистрация
+                      <ArrowUpRight :size="14" />
                     </a>
                   </div>
-                </div>
-              </div>
+                </li>
+              </ul>
             </div>
 
-            <!-- Official Disciplines Widget -->
             <div class="widget-box">
-              <div class="widget-header">
-                <h3 class="widget-title">Дисциплины клуба</h3>
-              </div>
-
-              <div class="disc-directory">
-                <div 
-                  v-for="d in availableDisciplines" 
-                  :key="d.slug"
-                  class="disc-row"
-                  @click="selectDiscipline(d.slug)"
-                >
-                  <div class="disc-left">
-                    <GameLogo :discipline="d.slug" :size="20" />
+              <h3 class="widget-title">Дисциплины клуба</h3>
+              <ul class="disc-directory">
+                <li v-for="d in availableDisciplines" :key="d.slug">
+                  <button
+                    class="disc-row"
+                    :class="{ active: selectedDiscipline === d.slug }"
+                    @click="selectDiscipline(d.slug)"
+                  >
+                    <GameLogo :discipline="d.slug" :size="22" />
                     <span class="disc-name">{{ d.name }}</span>
-                  </div>
-                  <span class="disc-count">{{ countByDiscipline(d.slug) }}</span>
-                </div>
-              </div>
+                    <span class="disc-count">{{ countByDiscipline(d.slug) }}</span>
+                  </button>
+                </li>
+              </ul>
             </div>
 
-            <!-- Telegram Bot Info Widget -->
-            <div class="widget-box widget-tg">
-              <div class="tg-widget-content">
-                <div class="tg-icon-circle">
-                  <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
-                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.75-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/>
-                  </svg>
-                </div>
-                <h4 class="tg-title">Официальный Telegram Бот</h4>
-                <p class="tg-desc">
-                  Регистрируй команды, подтверждай штрихкод AITU и отслеживай статус матчей прямо в мессенджере.
-                </p>
-                <a 
-                  :href="`https://t.me/${botUsername}`" 
-                  target="_blank" 
-                  rel="noopener noreferrer" 
-                  class="btn-widget-tg"
-                >
-                  Перейти в бота ↗
-                </a>
+            <div class="widget-tg">
+              <div class="tg-head">
+                <span class="tg-tab"><Send :size="18" /></span>
+                <h4 class="tg-title">Telegram-бот клуба</h4>
               </div>
+              <p class="tg-desc">
+                Регистрируйте команды, подтверждайте штрихкод AITU и следите за статусом матчей прямо в мессенджере.
+              </p>
+              <a :href="`https://t.me/${botUsername}`" target="_blank" rel="noopener noreferrer" class="btn-signal tg-btn">
+                <span>Открыть @{{ botUsername }}</span>
+              </a>
             </div>
           </aside>
         </div>
       </div>
     </main>
 
-    <!-- MODAL DIALOG -->
-    <transition name="fade">
+    <!-- MODAL -->
+    <transition name="modal">
       <div v-if="activeModalTournament" class="modal-overlay" @click.self="closeModal">
-        <div class="modal">
+        <div class="modal" role="dialog" aria-modal="true" :aria-label="activeModalTournament.title">
           <div class="modal-top">
-            <div class="modal-game-info">
-              <GameLogo :discipline="activeModalTournament.discipline" :size="28" />
+            <div class="plate modal-plate">
+              <span class="plate-tab"><GameLogo :discipline="activeModalTournament.discipline" :size="24" /></span>
               <span class="modal-disc-label">{{ activeModalTournament.discipline }}</span>
             </div>
-            <button @click="closeModal" class="btn-close">✕</button>
+            <button @click="closeModal" class="btn-close" aria-label="Закрыть">
+              <X :size="20" />
+            </button>
           </div>
 
           <div class="modal-content">
             <h2 class="modal-heading">{{ activeModalTournament.title }}</h2>
 
-            <div class="meta-grid">
+            <dl class="meta-grid">
               <div class="meta-cell">
-                <span class="meta-k">Дата проведения</span>
-                <span class="meta-v">{{ formatDate(activeModalTournament.booking_date) }}</span>
-                <span class="meta-s" :class="getDaysClass(activeModalTournament.days_until)">
+                <dt class="meta-k">Дата проведения</dt>
+                <dd class="meta-v">{{ formatDate(activeModalTournament.booking_date) }}</dd>
+                <dd class="meta-s" :class="getDaysClass(activeModalTournament.days_until)">
                   {{ formatDaysUntil(activeModalTournament.days_until) }}
-                </span>
+                </dd>
               </div>
               <div class="meta-cell">
-                <span class="meta-k">Дисциплина</span>
-                <span class="meta-v">{{ activeModalTournament.discipline }}</span>
+                <dt class="meta-k">Дисциплина</dt>
+                <dd class="meta-v">{{ activeModalTournament.discipline }}</dd>
               </div>
               <div class="meta-cell">
-                <span class="meta-k">Формат</span>
-                <span class="meta-v">{{ activeModalTournament.format_label }}</span>
+                <dt class="meta-k">Формат</dt>
+                <dd class="meta-v">{{ activeModalTournament.format_label }}</dd>
               </div>
               <div class="meta-cell">
-                <span class="meta-k">Статус</span>
-                <span class="meta-v">{{ formatStatus(activeModalTournament) }}</span>
+                <dt class="meta-k">Статус</dt>
+                <dd class="meta-v">{{ formatStatus(activeModalTournament) }}</dd>
               </div>
               <div class="meta-cell">
-                <span class="meta-k">Организатор</span>
-                <span class="meta-v">{{ activeModalTournament.creator_name || 'AITU Esports' }}</span>
+                <dt class="meta-k">Организатор</dt>
+                <dd class="meta-v">{{ activeModalTournament.creator_name || 'AITU Esports' }}</dd>
               </div>
               <div class="meta-cell">
-                <span class="meta-k">Локация</span>
-                <span class="meta-v">{{ getLocationFromFormat(activeModalTournament.event_format) }}</span>
+                <dt class="meta-k">Локация</dt>
+                <dd class="meta-v">{{ getLocationFromFormat(activeModalTournament.event_format) }}</dd>
               </div>
-            </div>
+            </dl>
 
-            <div v-if="activeModalTournament.rulebook_url" class="rule-link-row">
-              <a 
-                :href="activeModalTournament.rulebook_url" 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                class="link-rulebook"
-              >
-                📄 Скачать регламент соревнований (PDF / Docs) ↗
-              </a>
-            </div>
+            <a
+              v-if="activeModalTournament.rulebook_url"
+              :href="activeModalTournament.rulebook_url"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="link-rulebook"
+            >
+              <FileText :size="17" />
+              <span>Открыть регламент турнира</span>
+              <ArrowUpRight :size="15" />
+            </a>
 
             <div class="registration-guide">
               <h4 class="guide-title">Как принять участие</h4>
-              <div class="guide-steps">
-                <div class="step-item">
+              <ol class="guide-steps">
+                <li class="step-item">
                   <span class="step-num">1</span>
                   <div class="step-desc">
-                    <strong>Перейдите в Telegram Бот</strong>
-                    <span>Запустите официального бота AITU Gaming Club.</span>
+                    <strong>Откройте Telegram-бота</strong>
+                    <span>Запустите официального бота AITU Gaming.</span>
                   </div>
-                </div>
-                <div class="step-item">
+                </li>
+                <li class="step-item">
                   <span class="step-num">2</span>
                   <div class="step-desc">
-                    <strong>Пройдите валидацию</strong>
-                    <span>Подтвердите статус студента Astana IT University.</span>
+                    <strong>Подтвердите статус студента</strong>
+                    <span>Штрихкод AITU и код с университетской почты.</span>
                   </div>
-                </div>
-                <div class="step-item">
+                </li>
+                <li class="step-item">
                   <span class="step-num">3</span>
                   <div class="step-desc">
                     <strong>Зарегистрируйте состав</strong>
-                    <span>Укажите никнеймы игроков и контакт капитана.</span>
+                    <span>Никнеймы игроков и контакт капитана.</span>
                   </div>
-                </div>
-              </div>
+                </li>
+              </ol>
             </div>
           </div>
 
           <div class="modal-actions">
-            <button @click="closeModal" class="btn-subtle">Закрыть</button>
-            <a 
+            <button @click="closeModal" class="btn-line">Закрыть</button>
+            <a
               v-if="!activeModalTournament.is_past"
-              :href="activeModalTournament.bot_registration_url" 
-              target="_blank" 
-              rel="noopener noreferrer" 
-              class="btn-modal-register"
+              :href="activeModalTournament.bot_registration_url"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-signal"
             >
-              Регистрация в Telegram Боте ↗
+              <Send :size="16" />
+              <span>Регистрация в боте</span>
             </a>
-            <span v-else class="btn-modal-register disabled">
-              Турнир завершен
-            </span>
+            <span v-else class="btn-disabled">Турнир завершён</span>
           </div>
         </div>
       </div>
@@ -531,6 +468,8 @@ import axios from 'axios'
 import Navbar from '../components/Navbar.vue'
 import Footer from '../components/Footer.vue'
 import GameLogo from '../components/GameLogo.vue'
+import SignalArcs from '../components/SignalArcs.vue'
+import { Send, FileText, Search, X, List, LayoutGrid, ChevronDown, Gamepad2, ArrowUpRight } from 'lucide-vue-next'
 
 const router = useRouter()
 
@@ -710,6 +649,19 @@ const getLocationFromFormat = (fmt) => {
   return 'Online'
 }
 
+// Date tile helpers (display only)
+const dateDay = (dateStr) => {
+  if (!dateStr) return '—'
+  const d = new Date(dateStr)
+  return isNaN(d) ? '—' : String(d.getDate()).padStart(2, '0')
+}
+
+const dateMonth = (dateStr) => {
+  if (!dateStr) return 'TBA'
+  const d = new Date(dateStr)
+  return isNaN(d) ? '' : d.toLocaleDateString('ru-RU', { month: 'short' }).replace('.', '')
+}
+
 onMounted(() => {
   fetchTournaments()
 })
@@ -717,422 +669,306 @@ onMounted(() => {
 
 <style scoped>
 .tournaments-page {
-  min-height: 100vh;
-  background-color: #0B0D10;
-  color: #f8fafc;
+  min-height: 100%;
   display: flex;
   flex-direction: column;
+  background: var(--bg-color);
 }
 
-/* HERO SECTION (Matches Home.vue & About.vue) */
-.tournaments-hero {
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- HERO ---------- */
+.t-hero {
   position: relative;
   overflow: hidden;
-  padding: 80px 24px 60px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  padding: clamp(2.25rem, 5vw, 3.5rem) 0 clamp(2.5rem, 5vw, 3.5rem);
+  border-bottom: 1px solid var(--surface-border);
+  background: radial-gradient(ellipse 50% 90% at 92% 30%, var(--ink-800) 0%, transparent 70%);
 }
 
-.hero-bg-glow {
+.t-hero-arcs {
   position: absolute;
-  border-radius: 50%;
-  
-  pointer-events: none;
-  opacity: 0.35;
-}
-
-.glow-red {
-  width: 520px;
-  height: 520px;
-  background: #FF5500;
-  top: -160px;
-  left: 15%;
-}
-
-.glow-blue {
-  width: 480px;
-  height: 480px;
-  background: #FF5500;
-  top: 60px;
-  right: 12%;
-}
-
-.hero-grid-pattern {
-  position: absolute;
-  inset: 0;
-  background-image: linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
-  background-size: 50px 50px;
+  right: -14%;
+  top: -40%;
+  width: min(62vw, 720px);
+  aspect-ratio: 1;
+  color: var(--ink-700);
+  opacity: 0.8;
   pointer-events: none;
 }
 
-.hero-container {
-  max-width: 1080px;
-  margin: 0 auto;
+.t-hero .wrap {
   position: relative;
-  z-index: 10;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
 }
 
-/* Breadcrumb */
 .hero-breadcrumb {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  color: #64748b;
-  margin-bottom: 20px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  padding: 5px 14px;
-  border-radius: 6px;
-}
-
-.crumb-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  color: #94a3b8;
-  transition: color 0.15s ease;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 1.25rem;
 }
 
 .crumb-link:hover {
-  color: #f8fafc;
-}
-
-.crumb-sep {
-  opacity: 0.4;
+  color: var(--chalk);
 }
 
 .crumb-curr {
-  color: #FF5500;
-  font-weight: 600;
-}
-
-/* Hero Badge */
-.hero-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background: rgba(255, 85, 0, 0.1);
-  border: 1px solid rgba(255, 85, 0, 0.3);
-  padding: 6px 14px;
-  border-radius: 6px;
-  font-size: 12.5px;
-  font-weight: 700;
-  color: #f87171;
-  letter-spacing: 0.04em;
-  margin-bottom: 20px;
-  box-shadow: 0 0 20px rgba(255, 85, 0, 0.15);
-}
-
-.badge-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #FF5500;
-  box-shadow: 0 0 8px #FF5500;
-  animation: pulse-dot 1.8s infinite;
-}
-
-@keyframes pulse-dot {
-  0% { transform: scale(1); opacity: 0.8; }
-  50% { transform: scale(2.2); opacity: 0; }
-  100% { transform: scale(1); opacity: 0.8; }
+  color: var(--text-secondary);
 }
 
 .hero-title {
-  font-size: 52px;
+  font-size: clamp(4rem, 12vw, 9rem);
   font-weight: 900;
-  line-height: 1.1;
-  letter-spacing: -1.5px;
-  margin-bottom: 18px;
+  line-height: 0.82;
   text-transform: uppercase;
+  color: var(--chalk);
+  margin-bottom: 1.25rem;
+  animation: rise-in 0.8s var(--ease-out) both;
 }
 
-.title-gradient {
-  background: linear-gradient(135deg, #FF5500 0%, #f97316 50%, #e11d48 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  display: inline-block;
-  filter: drop-shadow(0 0 35px rgba(255, 85, 0, 0.35));
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
+}
+
+.hero-plate {
+  min-height: 44px;
+  max-width: 100%;
+  margin-bottom: 1.5rem;
+  animation: plate-wipe 0.7s var(--ease-wipe) 0.35s both;
+}
+
+.hero-plate .plate-tab {
+  width: 44px;
+  padding: 0;
+}
+
+.hero-plate .pixel-heart {
+  --heart: #fff;
+  transform: scale(1.5);
+}
+
+.hero-plate .pixel-heart.beat {
+  animation: none;
+}
+
+.plate-text {
+  display: flex;
+  align-items: center;
+  padding: 0.5rem 0.25rem 0.5rem 0.9rem;
+  font-size: 0.98rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+@keyframes plate-wipe {
+  from { clip-path: polygon(0 0, 0 0, 0 100%, 0 100%); }
+  to { clip-path: polygon(0 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%); }
 }
 
 .hero-description {
-  font-size: 17px;
+  max-width: 60ch;
+  font-size: 1.02rem;
   line-height: 1.65;
-  color: #94a3b8;
-  max-width: 740px;
-  margin-bottom: 36px;
+  color: var(--text-secondary);
+  margin-bottom: 2rem;
 }
 
-/* Stats Strip (Matches Home.vue) */
-.stats-strip {
+/* Scoreboard */
+.scoreboard {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.3fr);
+  max-width: 860px;
+  border: 1px solid var(--surface-border);
+  background: rgba(var(--ink-rgb), 0.6);
+  margin-bottom: 2rem;
+}
+
+.score-cell {
   display: flex;
-  align-items: center;
-  justify-content: space-around;
-  background: rgba(16, 20, 31, 0.8);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-
-  border-radius: 6px;
-  padding: 22px 32px;
-  width: 100%;
-  max-width: 960px;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
-  margin-bottom: 34px;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 0.35rem;
+  padding: 1rem 1.25rem 1.1rem;
+  border-right: 1px solid var(--surface-border);
 }
 
-.stat-card {
-  text-align: center;
+.score-cell:last-child {
+  border-right: 0;
 }
 
-.stat-number {
-  font-size: 28px;
-  font-weight: 900;
-  color: #ffffff;
-  letter-spacing: -0.5px;
+.score-cell dt {
+  font-size: 0.8rem;
+  color: var(--text-muted);
 }
 
-.stat-accent {
-  color: #f87171;
+.score-cell dd {
+  font-family: var(--font-display);
+  font-size: 3rem;
+  font-weight: 800;
+  line-height: 0.9;
+  color: var(--chalk);
+  font-variant-numeric: tabular-nums;
 }
 
-.stat-cyan {
-  color: #38bdf8;
+.score-cell.is-live {
+  box-shadow: inset 0 3px 0 var(--signal);
 }
 
-.stat-label {
-  font-size: 12.5px;
-  color: #94a3b8;
-  margin-top: 4px;
+.score-cell.is-live dd {
+  color: var(--signal);
 }
 
-.stat-divider {
-  width: 1px;
-  height: 38px;
-  background: rgba(255, 255, 255, 0.08);
+.score-cell.score-text dd {
+  font-size: 1.7rem;
+  line-height: 1;
+  padding-top: 0.6rem;
 }
 
-/* Hero CTA Group */
 .hero-cta-group {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
   flex-wrap: wrap;
+  gap: 0.75rem;
 }
 
-.btn-primary-hero {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  background: linear-gradient(135deg, #FF5500 0%, #F97316 100%);
-  color: #ffffff;
-  padding: 13px 26px;
-  border-radius: 6px;
-  font-size: 14.5px;
-  font-weight: 700;
-  text-decoration: none;
-  box-shadow: 0 4px 25px rgba(255, 85, 0, 0.4);
-  transition: all 0.2s ease;
-}
-
-.btn-primary-hero:hover {
-  transform: none;
-  box-shadow: 0 8px 30px rgba(255, 85, 0, 0.55);
-}
-
-.btn-ghost-hero {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: rgba(255, 255, 255, 0.06);
-  color: #e2e8f0;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  padding: 13px 22px;
-  border-radius: 6px;
-  font-size: 14.5px;
-  font-weight: 600;
-  text-decoration: none;
-  transition: all 0.2s ease;
-}
-
-.btn-ghost-hero:hover {
-  background: rgba(255, 255, 255, 0.12);
-  color: #ffffff;
-}
-
-/* MAIN PAGE CONTAINER */
+/* ---------- FILTERS ---------- */
 .page-container {
-  max-width: 1280px;
-  margin: 0 auto;
-  width: 100%;
-  padding: 40px 24px 80px;
-  flex: 1;
+  padding: 2rem 0 4.5rem;
 }
 
-.content-wrapper {
-  display: flex;
-  flex-direction: column;
-  gap: 32px;
-}
-
-/* FILTER PANEL */
 .filter-panel {
-  background: rgba(16, 20, 31, 0.75);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-
-  border-radius: 6px;
-  padding: 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--surface-border);
+  background: var(--ink-850);
+  margin-bottom: 1.5rem;
 }
 
 .filter-top {
   display: flex;
-  align-items: center;
+  align-items: stretch;
   justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 16px;
+  gap: 1rem;
+  border-bottom: 1px solid var(--surface-border);
+  padding-right: 0.75rem;
 }
 
-.filter-title-box {
+.status-tabs {
+  display: flex;
+}
+
+.status-tab {
+  position: relative;
+  padding: 1rem 1.25rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  transition: color 0.2s ease, background 0.2s ease;
+}
+
+.status-tab::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 3px;
+  background: var(--signal);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s var(--ease-wipe);
+}
+
+.status-tab:hover {
+  color: var(--chalk);
+}
+
+.status-tab.active {
+  color: var(--chalk);
+  background: var(--ink-800);
+}
+
+.status-tab.active::after {
+  transform: scaleX(1);
+}
+
+.bar-right {
   display: flex;
   align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
+  gap: 0.6rem;
 }
 
-.filter-title {
-  font-size: 18px;
-  font-weight: 800;
-  color: #ffffff;
-  letter-spacing: -0.01em;
-}
-
-.filter-chips {
-  display: flex;
-  gap: 6px;
-  background: rgba(0, 0, 0, 0.3);
-  padding: 4px;
-  border-radius: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.06);
-}
-
-.filter-btn {
-  font-size: 13px;
-  font-weight: 600;
-  color: #94a3b8;
-  padding: 6px 14px;
-  border-radius: 8px;
-  transition: all 0.15s ease;
-}
-
-.filter-btn:hover {
-  color: #ffffff;
-}
-
-.filter-btn.active {
-  background: linear-gradient(135deg, #FF5500 0%, #F97316 100%);
-  color: #ffffff;
-  box-shadow: 0 4px 14px rgba(255, 85, 0, 0.35);
-}
-
-.filter-select-wrap {
-  min-width: 200px;
-}
-
-.filter-select {
-  width: 100%;
-  background: rgba(0, 0, 0, 0.3);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 10px;
-  color: #f8fafc;
-  padding: 8px 14px;
-  font-size: 13.5px;
-  cursor: pointer;
-  transition: border-color 0.15s;
-}
-
-.filter-select:focus {
-  border-color: #FF5500;
-}
-
-.filter-select option {
-  background: #12151B;
-  color: #fff;
-}
-
-/* Popular Games Chips */
-.popular-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding-top: 14px;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
-  flex-wrap: wrap;
-}
-
-.popular-label {
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #64748b;
-  font-weight: 700;
-}
-
-.popular-chips {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.popular-chip {
+.select-wrap {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  padding: 5px 12px;
-  border-radius: 9999px;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: #94a3b8;
-  transition: all 0.15s ease;
 }
 
-.popular-chip:hover {
-  color: #fff;
-  border-color: rgba(255, 255, 255, 0.2);
-  background: rgba(255, 255, 255, 0.08);
+.t-select {
+  appearance: none;
+  height: 40px;
+  padding: 0 2.2rem 0 0.85rem;
+  font-size: 0.9rem;
+  color: var(--chalk);
+  background: var(--ink-900);
+  border: 1px solid var(--ink-600);
+  border-radius: 0;
+  cursor: pointer;
 }
 
-.popular-chip.active {
-  background: rgba(255, 85, 0, 0.15);
-  border-color: rgba(255, 85, 0, 0.45);
-  color: #f87171;
-  box-shadow: 0 0 14px rgba(255, 85, 0, 0.2);
+.t-select:focus {
+  border-color: var(--chalk-dim);
 }
 
-/* Search Bar Row */
-.search-bar-row {
+.select-chevron {
+  position: absolute;
+  right: 0.65rem;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.view-toggle {
   display: flex;
+  border: 1px solid var(--ink-600);
+}
+
+.toggle-btn {
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-  padding-top: 12px;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  gap: 0.4rem;
+  height: 38px;
+  padding: 0 0.8rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  transition: color 0.2s ease, background 0.2s ease;
+}
+
+.toggle-btn.active {
+  background: var(--chalk);
+  color: var(--ink-900);
+}
+
+.toggle-btn:not(.active):hover {
+  color: var(--chalk);
+}
+
+.filter-bottom {
+  display: grid;
+  grid-template-columns: minmax(260px, 360px) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: center;
+  padding: 0.9rem 0.75rem;
 }
 
 .search-box {
-  flex: 1;
-  min-width: 260px;
   position: relative;
   display: flex;
   align-items: center;
@@ -1140,106 +976,92 @@ onMounted(() => {
 
 .search-svg {
   position: absolute;
-  left: 14px;
-  color: #64748b;
+  left: 0.85rem;
+  color: var(--text-muted);
   pointer-events: none;
 }
 
 .search-field {
   width: 100%;
-  background: rgba(0, 0, 0, 0.35);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 10px;
-  padding: 9px 38px 9px 40px;
-  font-size: 13.5px;
-  color: #fff;
-  transition: all 0.15s ease;
+  height: 42px;
+  padding: 0 2.5rem 0 2.6rem;
+  font-size: 0.92rem;
+  background: var(--ink-900);
+  border: 1px solid var(--ink-600);
+  color: var(--chalk);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.search-field::placeholder {
+  color: var(--text-muted);
 }
 
 .search-field:focus {
-  border-color: #FF5500;
-  box-shadow: 0 0 15px rgba(255, 85, 0, 0.2);
+  border-color: var(--chalk-dim);
+  box-shadow: inset 3px 0 0 var(--signal);
 }
 
 .clear-search {
   position: absolute;
-  right: 12px;
-  color: #94a3b8;
-  font-size: 13px;
-  padding: 4px;
+  right: 0.4rem;
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
 }
 
 .clear-search:hover {
-  color: #fff;
+  color: var(--chalk);
 }
 
-.bar-right {
+.disc-chips {
   display: flex;
-  align-items: center;
-  gap: 14px;
+  gap: 0.4rem;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  padding-right: 2rem;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 2.5rem), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 2.5rem), transparent);
 }
 
-.sort-wrap {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.sort-lbl {
-  font-size: 12px;
-  color: #64748b;
-  font-weight: 600;
-  text-transform: uppercase;
-}
-
-.sort-select {
-  background: rgba(0, 0, 0, 0.3);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 8px;
-  color: #cbd5e1;
-  padding: 6px 12px;
-  font-size: 12.5px;
-}
-
-.sort-select option {
-  background: #12151B;
-  color: #fff;
-}
-
-.view-toggle {
-  display: flex;
-  background: rgba(0, 0, 0, 0.35);
-  padding: 3px;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.06);
-}
-
-.toggle-btn {
+.disc-chip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 5px 12px;
-  border-radius: 7px;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: #64748b;
-  transition: all 0.15s;
+  gap: 0.45rem;
+  height: 38px;
+  padding: 0 0.8rem;
+  flex-shrink: 0;
+  font-size: 0.86rem;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--text-secondary);
+  background: var(--ink-800);
+  box-shadow: inset 0 0 0 1px transparent;
+  transition: color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
 }
 
-.toggle-btn:hover {
-  color: #fff;
+.disc-chip:hover {
+  color: var(--chalk);
+  box-shadow: inset 0 0 0 1px var(--ink-500);
 }
 
-.toggle-btn.active {
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
+.disc-chip.active {
+  color: var(--ink-900);
+  background: var(--chalk);
+  box-shadow: inset 3px 0 0 var(--signal);
 }
 
-/* 2-COLUMN LAYOUT */
+.disc-select {
+  display: none;
+}
+
+/* ---------- LAYOUT ---------- */
 .layout-grid {
   display: grid;
-  grid-template-columns: 1fr 340px;
-  gap: 28px;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 1.5rem;
   align-items: start;
 }
 
@@ -1247,1178 +1069,989 @@ onMounted(() => {
   min-width: 0;
 }
 
-/* State Containers */
 .state-container {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 60px 20px;
-  background: rgba(16, 20, 31, 0.6);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 6px;
+  gap: 0.75rem;
+  padding: 4rem 1.5rem;
   text-align: center;
-  gap: 12px;
-}
-
-.empty-icon-wrap {
-  font-size: 38px;
-  margin-bottom: 4px;
+  border: 1px dashed var(--ink-600);
+  color: var(--text-secondary);
 }
 
 .state-container h4 {
-  font-size: 18px;
-  font-weight: 700;
-  color: #fff;
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--chalk);
 }
 
 .state-container p {
-  font-size: 14px;
-  color: #94a3b8;
-  max-width: 400px;
+  font-size: 0.92rem;
+  margin-bottom: 0.5rem;
 }
 
-.red-spinner {
-  width: 32px;
-  height: 32px;
-  border: 3px solid rgba(255, 85, 0, 0.2);
-  border-top-color: #FF5500;
-  border-radius: 50%;
-  animation: spin 0.8s linear infinite;
+.empty-icon {
+  color: var(--text-muted);
 }
 
-@keyframes spin {
-  to { transform: rotate(360deg); }
+.loader-bars {
+  display: flex;
+  gap: 5px;
+  height: 26px;
+  align-items: flex-end;
 }
 
-.btn-reset {
-  background: rgba(255, 85, 0, 0.15);
-  color: #f87171;
-  border: 1px solid rgba(255, 85, 0, 0.35);
-  padding: 8px 18px;
-  border-radius: 8px;
-  font-size: 13px;
-  font-weight: 600;
-  margin-top: 8px;
-  transition: all 0.15s;
+.loader-bars i {
+  width: 6px;
+  background: var(--signal);
+  animation: bars 0.9s var(--ease-wipe) infinite;
 }
 
-.btn-reset:hover {
-  background: rgba(255, 85, 0, 0.25);
-  color: #fff;
+.loader-bars i:nth-child(2) { animation-delay: 0.15s; }
+.loader-bars i:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes bars {
+  0%, 100% { height: 30%; }
+  50% { height: 100%; }
 }
 
-/* TABLE VIEW */
+/* ---------- TABLE ---------- */
 .table-card {
-  background: rgba(16, 20, 31, 0.7);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-
-  border-radius: 6px;
-  overflow: hidden;
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--surface-border);
+  background: var(--ink-850);
+  overflow-x: auto;
 }
 
 .esports-table {
   width: 100%;
   border-collapse: collapse;
+  min-width: 680px;
+}
+
+.esports-table .format-badge {
+  white-space: normal;
+}
+
+.esports-table .col-status .status-wrap {
+  white-space: normal;
+  max-width: 9.5rem;
+  line-height: 1.25;
+}
+
+.esports-table td.col-action {
+  padding-left: 0.25rem;
+}
+
+.esports-table thead th {
   text-align: left;
-}
-
-.esports-table thead tr {
-  background: rgba(10, 13, 20, 0.85);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.esports-table th {
-  padding: 14px 18px;
-  font-size: 11.5px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: #94a3b8;
+  padding: 0.8rem 1rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--ink-900);
+  border-bottom: 1px solid var(--surface-border);
 }
 
 .esports-table tbody tr {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
-  transition: background 0.15s ease;
+  position: relative;
+  cursor: pointer;
+  border-bottom: 1px solid var(--surface-border);
+  transition: background 0.2s ease;
 }
 
 .esports-table tbody tr:last-child {
-  border-bottom: none;
+  border-bottom: 0;
 }
 
 .esports-table tbody tr:hover {
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--ink-800);
 }
 
-.row-past {
-  opacity: 0.82;
+.esports-table tbody tr:hover .date-tile {
+  box-shadow: inset 4px 0 0 var(--signal);
 }
 
 .esports-table td {
-  padding: 16px 18px;
+  padding: 0.85rem 0.75rem;
   vertical-align: middle;
 }
 
-.col-game {
+.col-date {
+  width: 84px;
+}
+
+.date-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   width: 60px;
+  height: 60px;
+  background: var(--ink-900);
+  border: 1px solid var(--surface-border);
+  transition: box-shadow 0.25s var(--ease-out);
+}
+
+.date-day {
+  font-family: var(--font-display);
+  font-size: 1.9rem;
+  font-weight: 800;
+  line-height: 0.9;
+  color: var(--chalk);
+  font-variant-numeric: tabular-nums;
+}
+
+.date-month {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
 }
 
 .event-title-wrap {
   display: flex;
-  flex-direction: column;
-  gap: 3px;
+  align-items: center;
+  gap: 0.85rem;
+  min-width: 0;
 }
 
-.title-with-badge {
+.event-text {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
 }
 
 .event-title {
-  font-size: 15px;
-  font-weight: 700;
-  color: #ffffff;
-  cursor: pointer;
-  transition: color 0.15s ease;
-}
-
-.event-title:hover {
-  color: #f87171;
-}
-
-.badge-mini-hub {
-  font-size: 11px;
-  font-weight: 700;
-  color: #fbbf24;
-  background: rgba(245, 158, 11, 0.15);
-  border: 1px solid rgba(245, 158, 11, 0.35);
-  padding: 2px 7px;
-  border-radius: 5px;
-  text-decoration: none;
-  transition: all 0.15s;
-}
-
-.badge-mini-hub:hover {
-  background: rgba(245, 158, 11, 0.25);
-  color: #fff;
+  font-size: 1.02rem;
+  font-weight: 600;
+  color: var(--chalk);
+  line-height: 1.3;
 }
 
 .event-sub {
-  font-size: 12px;
-  color: #64748b;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.date-rel {
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.date-rel.text-red {
+  color: var(--signal-hot);
+}
+
+.date-rel.text-muted {
+  color: var(--text-muted);
+  font-weight: 500;
 }
 
 .format-badge {
   display: inline-block;
-  font-size: 12px;
-  font-weight: 600;
-  color: #cbd5e1;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  padding: 4px 10px;
-  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--chalk-dim);
+  background: var(--ink-800);
+  padding: 0.3rem 0.55rem;
   white-space: nowrap;
 }
-
-.date-val {
-  font-size: 13.5px;
-  font-weight: 600;
-  color: #f1f5f9;
-}
-
-.date-rel {
-  font-size: 11.5px;
-  display: block;
-  margin-top: 2px;
-}
-
-.text-muted { color: #64748b; }
-.text-red { color: #f87171; font-weight: 600; }
 
 .status-wrap {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 4px 10px;
-  border-radius: 8px;
-  font-size: 12px;
+  gap: 0.5rem;
+  font-size: 0.84rem;
   font-weight: 600;
   white-space: nowrap;
+  color: var(--text-secondary);
 }
 
-.status-live {
-  background: rgba(16, 185, 129, 0.12);
-  border: 1px solid rgba(16, 185, 129, 0.35);
-  color: #34d399;
+.status-dot {
+  width: 8px;
+  height: 8px;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+.status-approved {
+  color: var(--chalk);
+}
+
+.status-pending {
+  color: var(--warning);
+}
+
+.status-rejected,
+.status-cancelled {
+  color: var(--danger);
 }
 
 .status-past {
-  background: rgba(148, 163, 184, 0.1);
-  border: 1px solid rgba(148, 163, 184, 0.2);
-  color: #94a3b8;
+  color: var(--text-muted);
 }
 
-.status-indicator-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
+.row-past .event-title,
+.row-past .date-day {
+  color: var(--text-secondary);
 }
 
-.dot-live {
-  background: #10b981;
-  box-shadow: 0 0 8px #10b981;
-}
-
-.dot-past {
-  background: #64748b;
+.col-action {
+  text-align: right;
+  width: 1%;
 }
 
 .action-cell-btns {
-  display: flex;
-  align-items: center;
+  display: inline-flex;
+  gap: 0.4rem;
   justify-content: flex-end;
-  gap: 8px;
+  cursor: default;
 }
 
 .btn-subtle {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: #cbd5e1;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  padding: 6px 12px;
-  border-radius: 8px;
-  transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 0.85rem;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  box-shadow: inset 0 0 0 1px var(--ink-600);
+  transition: color 0.2s ease, box-shadow 0.2s ease;
+  white-space: nowrap;
 }
 
 .btn-subtle:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
-  border-color: rgba(255, 255, 255, 0.2);
-}
-
-.text-amber {
-  color: #fbbf24 !important;
-  border-color: rgba(245, 158, 11, 0.35) !important;
-  background: rgba(245, 158, 11, 0.1) !important;
-}
-
-.text-amber:hover {
-  background: rgba(245, 158, 11, 0.2) !important;
-  color: #fff !important;
+  color: var(--chalk);
+  box-shadow: inset 0 0 0 1px var(--chalk-dim);
 }
 
 .btn-row-register {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  background: linear-gradient(135deg, #FF5500 0%, #F97316 100%);
-  color: #ffffff;
-  font-size: 12.5px;
-  font-weight: 700;
-  padding: 6px 14px;
-  border-radius: 8px;
-  text-decoration: none;
-  box-shadow: 0 4px 12px rgba(255, 85, 0, 0.3);
-  transition: all 0.15s ease;
+  height: 36px;
+  padding: 0 1.1rem 0 0.85rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: #fff;
+  background-image: linear-gradient(90deg, var(--chalk) 0 50%, var(--signal) 50% 100%);
+  background-size: 205% 100%;
+  background-position: 100% 0;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  transition: background-position 0.35s var(--ease-wipe), color 0.25s ease;
 }
 
-.btn-row-register:hover:not(.disabled) {
-  transform: none;
-  box-shadow: 0 6px 18px rgba(255, 85, 0, 0.45);
+.btn-row-register:hover {
+  background-position: 0 0;
+  color: var(--ink-900);
 }
 
 .btn-row-register.disabled {
-  background: rgba(255, 255, 255, 0.05);
-  color: #64748b;
-  box-shadow: none;
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  cursor: default;
+  background: var(--ink-800);
+  color: var(--text-muted);
+  clip-path: none;
+  padding: 0 0.85rem;
 }
 
-/* CARDS VIEW */
+/* ---------- CARDS ---------- */
 .cards-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-  gap: 18px;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
 }
 
 .event-card {
-  background: rgba(16, 20, 31, 0.7);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-
-  border-radius: 6px;
-  padding: 20px;
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
-  transition: all 0.2s ease;
+  gap: 0.85rem;
+  padding: 1.1rem 1.15rem 1.15rem 1.3rem;
+  background: var(--ink-850);
+  border: 1px solid var(--surface-border);
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.event-card::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: -1px;
+  bottom: -1px;
+  width: 4px;
+  background: var(--signal);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 0.3s var(--ease-wipe);
 }
 
 .event-card:hover {
-  transform: none;
-  border-color: rgba(255, 85, 0, 0.35);
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.4);
+  background: var(--ink-800);
+  border-color: var(--surface-border-hover);
 }
 
-.card-past {
-  opacity: 0.82;
+.event-card:hover::before {
+  transform: scaleY(1);
 }
 
 .event-card-top {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-}
-
-.card-game-info {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+  gap: 0.6rem;
 }
 
 .card-disc-name {
-  font-size: 14px;
+  font-size: 0.8rem;
   font-weight: 700;
-  color: #fff;
-  display: block;
+  color: var(--text-secondary);
 }
 
-.card-host {
-  font-size: 11.5px;
-  color: #64748b;
-  display: block;
+.card-date {
+  margin-left: auto;
+  font-size: 0.8rem;
+  color: var(--text-muted);
 }
 
 .event-card-title {
-  font-size: 16px;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
   font-weight: 800;
-  color: #ffffff;
+  line-height: 0.98;
+  text-transform: uppercase;
+  color: var(--chalk);
   cursor: pointer;
-  line-height: 1.35;
-  transition: color 0.15s;
-}
-
-.event-card-title:hover {
-  color: #f87171;
 }
 
 .event-card-meta {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
-  background: rgba(0, 0, 0, 0.25);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  padding: 10px 12px;
-  border-radius: 10px;
-  font-size: 12.5px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.9rem;
 }
 
-.meta-row {
+.card-host {
   display: flex;
-  justify-content: space-between;
-}
-
-.m-label {
-  color: #64748b;
-  font-weight: 600;
-}
-
-.m-val {
-  color: #e2e8f0;
-  font-weight: 600;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  font-size: 0.82rem;
+  color: var(--text-muted);
 }
 
 .event-card-footer {
-  display: flex;
-  align-items: center;
-  gap: 8px;
   margin-top: auto;
-  padding-top: 6px;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--surface-border);
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
 }
 
-.btn-card-details {
-  flex: 1;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #cbd5e1;
-  padding: 8px 12px;
-  border-radius: 8px;
-  font-size: 12.5px;
-  font-weight: 600;
-  transition: all 0.15s;
-  text-align: center;
+.card-past .event-card-title {
+  color: var(--text-secondary);
 }
 
-.btn-card-details:hover {
-  background: rgba(255, 255, 255, 0.12);
-  color: #fff;
-}
-
-.btn-card-register {
-  background: linear-gradient(135deg, #FF5500 0%, #F97316 100%);
-  color: #ffffff;
-  padding: 8px 14px;
-  border-radius: 8px;
-  font-size: 12.5px;
-  font-weight: 700;
-  text-decoration: none;
-  box-shadow: 0 4px 12px rgba(255, 85, 0, 0.3);
-  transition: all 0.15s ease;
-  white-space: nowrap;
-}
-
-.btn-card-register:hover:not(.disabled) {
-  transform: none;
-}
-
-.btn-card-register.disabled {
-  background: rgba(255, 255, 255, 0.05);
-  color: #64748b;
-  box-shadow: none;
-  border: 1px solid rgba(255, 255, 255, 0.06);
-}
-
-/* SIDEBAR WIDGETS */
+/* ---------- SIDEBAR ---------- */
 .sidebar-column {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 1rem;
+  position: sticky;
+  top: 1rem;
 }
 
 .widget-box {
-  background: rgba(16, 20, 31, 0.7);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-
-  border-radius: 6px;
-  padding: 20px;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
-}
-
-.widget-header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 16px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--surface-border);
+  background: var(--ink-850);
 }
 
 .widget-title {
-  font-size: 15px;
+  font-family: var(--font-display);
+  font-size: 1.45rem;
   font-weight: 800;
-  color: #ffffff;
-}
-
-.live-dot-pulse {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #FF5500;
-  box-shadow: 0 0 10px #FF5500;
-  animation: pulse-dot 1.8s infinite;
+  text-transform: uppercase;
+  color: var(--chalk);
+  padding: 0.9rem 1.1rem 0.75rem;
+  border-bottom: 1px solid var(--surface-border);
 }
 
 .widget-empty {
-  font-size: 13px;
-  color: #64748b;
-  text-align: center;
-  padding: 20px 0;
+  padding: 1rem 1.1rem 1.2rem;
+  font-size: 0.88rem;
+  color: var(--text-muted);
 }
 
 .widget-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+  list-style: none;
 }
 
 .featured-item {
-  background: rgba(0, 0, 0, 0.25);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  border-radius: 6px;
-  padding: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  transition: all 0.15s;
+  padding: 0.85rem 1.1rem;
+  border-bottom: 1px solid var(--surface-border);
 }
 
-.featured-item:hover {
-  border-color: rgba(255, 85, 0, 0.35);
-  background: rgba(255, 255, 255, 0.02);
+.featured-item:last-child {
+  border-bottom: 0;
 }
 
 .featured-top {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  font-size: 11.5px;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  color: var(--text-muted);
 }
 
-.featured-disc {
-  font-weight: 700;
-  color: #f87171;
-  margin-left: 6px;
-  margin-right: auto;
+.featured-rel {
+  margin-left: auto;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-secondary);
 }
 
-.featured-date {
-  color: #64748b;
+.featured-rel.text-red {
+  color: var(--signal-hot);
 }
 
 .featured-title {
-  font-size: 13.5px;
-  font-weight: 700;
-  color: #fff;
-  cursor: pointer;
+  display: block;
+  margin: 0.4rem 0 0.5rem;
+  font-size: 0.98rem;
+  font-weight: 600;
+  text-align: left;
+  color: var(--chalk);
+  line-height: 1.3;
 }
 
 .featured-title:hover {
-  color: #f87171;
+  text-decoration: underline;
+  text-decoration-color: var(--signal);
+  text-underline-offset: 3px;
 }
 
 .featured-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 4px;
+  gap: 0.5rem;
 }
 
 .format-mini {
-  font-size: 11px;
-  color: #64748b;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .btn-mini-register {
-  font-size: 11.5px;
-  font-weight: 700;
-  color: #f87171;
-  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--signal-hot);
+  white-space: nowrap;
 }
 
 .btn-mini-register:hover {
-  text-decoration: underline;
+  color: var(--chalk);
 }
 
-/* Disciplines directory */
 .disc-directory {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  list-style: none;
+  padding: 0.35rem 0;
 }
 
 .disc-row {
+  width: 100%;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 8px 10px;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: background 0.15s;
+  gap: 0.75rem;
+  padding: 0.55rem 1.1rem;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  text-align: left;
+  transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.disc-row:hover {
-  background: rgba(255, 255, 255, 0.05);
-}
-
-.disc-left {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+.disc-row:hover,
+.disc-row.active {
+  background: var(--ink-800);
+  color: var(--chalk);
+  box-shadow: inset 3px 0 0 var(--signal);
 }
 
 .disc-name {
-  font-size: 13px;
-  font-weight: 600;
-  color: #cbd5e1;
+  flex: 1;
 }
 
 .disc-count {
-  font-size: 12px;
-  font-weight: 700;
-  color: #64748b;
-  background: rgba(255, 255, 255, 0.05);
-  padding: 2px 8px;
-  border-radius: 6px;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--chalk-dim);
+  font-variant-numeric: tabular-nums;
 }
 
-/* Telegram Widget */
 .widget-tg {
-  border-color: rgba(56, 189, 248, 0.25);
-  background: linear-gradient(180deg, rgba(56, 189, 248, 0.06) 0%, rgba(16, 20, 31, 0.7) 100%);
+  background: var(--chalk);
+  color: var(--ink-900);
+  padding: 0 0 1.1rem;
 }
 
-.tg-widget-content {
+.tg-head {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 10px;
+  align-items: stretch;
+  margin-bottom: 0.85rem;
 }
 
-.tg-icon-circle {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: rgba(56, 189, 248, 0.15);
-  border: 1px solid rgba(56, 189, 248, 0.35);
-  color: #38bdf8;
-  display: flex;
+.tg-tab {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: 46px;
+  background: var(--signal);
+  color: #fff;
 }
 
 .tg-title {
-  font-size: 15px;
+  display: flex;
+  align-items: center;
+  padding: 0.75rem 1rem 0.6rem;
+  font-family: var(--font-display);
+  font-size: 1.45rem;
   font-weight: 800;
-  color: #fff;
+  text-transform: uppercase;
+  line-height: 1;
 }
 
 .tg-desc {
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: #94a3b8;
+  padding: 0 1.1rem;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: #3A4562;
+  margin-bottom: 1rem;
 }
 
-.btn-widget-tg {
-  margin-top: 4px;
-  display: inline-block;
-  background: rgba(56, 189, 248, 0.15);
-  border: 1px solid rgba(56, 189, 248, 0.35);
-  color: #38bdf8;
-  padding: 8px 16px;
-  border-radius: 10px;
-  font-size: 13px;
-  font-weight: 700;
-  text-decoration: none;
-  transition: all 0.15s;
+.tg-btn {
+  margin: 0 1.1rem;
+  width: calc(100% - 2.2rem);
+  background-image: linear-gradient(90deg, var(--ink-900) 0 50%, var(--signal) 50% 100%);
 }
 
-.btn-widget-tg:hover {
-  background: rgba(56, 189, 248, 0.25);
+.tg-btn:hover {
   color: #fff;
-  transform: none;
 }
 
-/* MODAL STYLES */
+/* ---------- MODAL ---------- */
 .modal-overlay {
   position: fixed;
   inset: 0;
-  z-index: 200;
-  background: rgba(5, 7, 12, 0.85);
-
+  z-index: 1000;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
+  padding: 1rem;
+  background: rgba(var(--ink-rgb), 0.86);
+  backdrop-filter: blur(4px);
 }
 
 .modal {
-  background: #12151B;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 6px;
   width: 100%;
-  max-width: 620px;
-  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  max-height: 90vh;
-}
-
-.modal-wide {
-  max-width: 860px;
+  max-width: 640px;
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  background: var(--ink-850);
+  border: 1px solid var(--surface-border-hover);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
 }
 
 .modal-top {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  padding: 18px 24px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 1.25rem 1.25rem 0 0;
 }
 
-.modal-game-info {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+.modal-plate {
+  min-height: 42px;
+}
+
+.modal-plate .plate-tab {
+  padding: 0 0.55rem;
 }
 
 .modal-disc-label {
-  font-size: 14px;
-  font-weight: 700;
-  color: #fff;
-}
-
-.modal-mode-badge {
-  font-size: 12px;
-  font-weight: 700;
-  color: #fbbf24;
-  background: rgba(245, 158, 11, 0.15);
-  padding: 2px 8px;
-  border-radius: 6px;
-  border: 1px solid rgba(245, 158, 11, 0.3);
+  display: flex;
+  align-items: center;
+  padding: 0 0.5rem 0 0.85rem;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 800;
 }
 
 .btn-close {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  display: flex;
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #94a3b8;
-  font-size: 16px;
-  background: rgba(255, 255, 255, 0.05);
-  transition: all 0.15s;
+  color: var(--text-secondary);
+  box-shadow: inset 0 0 0 1px var(--ink-600);
 }
 
 .btn-close:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
+  color: var(--chalk);
+  box-shadow: inset 0 0 0 1px var(--chalk-dim);
 }
 
 .modal-content {
-  padding: 24px;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
+  padding: 1.25rem 1.5rem 0.5rem;
 }
 
 .modal-heading {
-  font-size: 22px;
-  font-weight: 800;
-  color: #ffffff;
-  letter-spacing: -0.01em;
+  font-size: clamp(2.1rem, 6vw, 3rem);
+  font-weight: 900;
+  text-transform: uppercase;
+  line-height: 0.92;
+  color: var(--chalk);
+  margin-bottom: 1.25rem;
 }
 
-.modal-sub-head {
-  font-size: 13.5px;
-  color: #94a3b8;
-  margin-top: 4px;
-}
-
-.modal-special-header {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.modal-stage-badges {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.stage-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 14px;
-  border-radius: 10px;
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.chip-completed {
-  background: rgba(245, 158, 11, 0.15);
-  border: 1px solid rgba(245, 158, 11, 0.4);
-  color: #fbbf24;
-}
-
-.chip-live {
-  background: rgba(16, 185, 129, 0.15);
-  border: 1px solid rgba(16, 185, 129, 0.4);
-  color: #34d399;
-}
-
-.chip-lan {
-  background: rgba(255, 85, 0, 0.15);
-  border: 1px solid rgba(255, 85, 0, 0.4);
-  color: #f87171;
-}
-
-.pulse-emerald {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #10b981;
-  box-shadow: 0 0 8px #10b981;
-}
-
-.modal-block {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.block-title {
-  font-size: 15px;
-  font-weight: 700;
-  color: #fff;
-}
-
-.block-title-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.link-ext {
-  font-size: 12.5px;
-  color: #38bdf8;
-  font-weight: 600;
-}
-
-.modal-timeline-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 14px;
-}
-
-.modal-stage-box {
-  background: rgba(0, 0, 0, 0.3);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 6px;
-  padding: 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.active-box {
-  border-color: rgba(16, 185, 129, 0.35);
-  background: linear-gradient(180deg, rgba(16, 185, 129, 0.05) 0%, rgba(0, 0, 0, 0.3) 100%);
-}
-
-.lan-box {
-  border-color: rgba(255, 85, 0, 0.35);
-  background: linear-gradient(180deg, rgba(255, 85, 0, 0.05) 0%, rgba(0, 0, 0, 0.3) 100%);
-}
-
-.box-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.day-num {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-  background: rgba(16, 185, 129, 0.2);
-  color: #34d399;
-  font-weight: 800;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 13px;
-  flex-shrink: 0;
-}
-
-.lan-num {
-  background: rgba(255, 85, 0, 0.2);
-  color: #f87171;
-}
-
-.box-head strong {
-  display: block;
-  font-size: 13.5px;
-  color: #fff;
-}
-
-.box-sub {
-  display: block;
-  font-size: 11.5px;
-  color: #94a3b8;
-}
-
-.box-points {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 12px;
-  color: #cbd5e1;
-}
-
-.box-points strong {
-  color: #fbbf24;
-}
-
-.modal-iframe-wrap {
-  width: 100%;
-  border-radius: 6px;
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.modal-challonge-frame {
-  width: 100%;
-  height: 480px;
-  border: none;
-  display: block;
-}
-
-.bracket-notice-banner {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  background: rgba(0, 0, 0, 0.35);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 10px;
-  padding: 12px 14px;
-  font-size: 13px;
-  color: #cbd5e1;
-}
-
-.notice-icon-box {
-  color: #38bdf8;
-  flex-shrink: 0;
-  margin-top: 1px;
-}
-
-.modal-rules-box {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.rule-quote {
-  font-size: 12.5px;
-  line-height: 1.55;
-  color: #cbd5e1;
-  background: rgba(0, 0, 0, 0.25);
-  border-left: 3px solid #FF5500;
-  padding: 10px 14px;
-  border-radius: 0 8px 8px 0;
-}
-
-.sub-quote {
-  border-left-color: #38bdf8;
-}
-
-/* Standard Modal Details */
 .meta-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 14px;
-  background: rgba(0, 0, 0, 0.25);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  padding: 16px;
-  border-radius: 6px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--surface-border);
+  border-left: 1px solid var(--surface-border);
+  margin-bottom: 1.25rem;
 }
 
 .meta-cell {
+  padding: 0.75rem 0.9rem;
+  border-right: 1px solid var(--surface-border);
+  border-bottom: 1px solid var(--surface-border);
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 0.2rem;
 }
 
 .meta-k {
-  font-size: 11px;
-  text-transform: uppercase;
-  color: #64748b;
-  font-weight: 700;
+  font-size: 0.76rem;
+  color: var(--text-muted);
 }
 
 .meta-v {
-  font-size: 14px;
+  font-size: 0.95rem;
   font-weight: 600;
-  color: #fff;
+  color: var(--chalk);
 }
 
 .meta-s {
-  font-size: 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
 }
 
-.rule-link-row {
-  margin-top: 4px;
+.meta-s.text-red {
+  color: var(--signal-hot);
 }
 
 .link-rulebook {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 13px;
+  gap: 0.6rem;
+  padding: 0.85rem 1rem;
+  margin-bottom: 1.25rem;
+  font-size: 0.92rem;
   font-weight: 600;
-  color: #38bdf8;
-  background: rgba(56, 189, 248, 0.08);
-  border: 1px solid rgba(56, 189, 248, 0.25);
-  padding: 8px 14px;
-  border-radius: 8px;
-  text-decoration: none;
+  color: var(--chalk);
+  background: var(--ink-800);
+  box-shadow: inset 3px 0 0 var(--signal);
 }
 
-.registration-guide {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-top: 6px;
+.link-rulebook span {
+  flex: 1;
+}
+
+.link-rulebook:hover {
+  background: var(--ink-700);
 }
 
 .guide-title {
-  font-size: 14px;
-  font-weight: 700;
-  color: #fff;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--chalk);
+  margin-bottom: 0.75rem;
 }
 
 .guide-steps {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
 }
 
 .step-item {
-  background: rgba(0, 0, 0, 0.25);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: 10px;
-  padding: 12px;
   display: flex;
-  flex-direction: column;
-  gap: 8px;
+  gap: 0.9rem;
+  align-items: flex-start;
 }
 
 .step-num {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: rgba(255, 85, 0, 0.15);
-  color: #f87171;
-  font-weight: 800;
-  font-size: 12px;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 900;
+  line-height: 0.9;
+  width: 1.4rem;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--chalk-dim);
+}
+
+.step-desc {
   display: flex;
-  align-items: center;
-  justify-content: center;
+  flex-direction: column;
+  gap: 0.1rem;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
 }
 
 .step-desc strong {
-  display: block;
-  font-size: 12.5px;
-  color: #fff;
-  margin-bottom: 2px;
-}
-
-.step-desc span {
-  font-size: 11.5px;
-  color: #94a3b8;
-  line-height: 1.4;
-  display: block;
+  font-weight: 600;
+  color: var(--chalk);
 }
 
 .modal-actions {
+  position: sticky;
+  bottom: 0;
   display: flex;
-  align-items: center;
   justify-content: flex-end;
-  gap: 12px;
-  padding: 18px 24px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(10, 13, 20, 0.5);
+  gap: 0.6rem;
+  padding: 1rem 1.5rem 1.25rem;
+  margin-top: 1rem;
+  background: var(--ink-850);
+  border-top: 1px solid var(--surface-border);
 }
 
-.btn-modal-hub {
-  font-size: 13px;
-  font-weight: 700;
-  color: #0f172a;
-  background: #fbbf24;
-  padding: 8px 16px;
-  border-radius: 8px;
-  text-decoration: none;
-}
-
-.btn-modal-register {
+.btn-disabled {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  background: linear-gradient(135deg, #FF5500 0%, #F97316 100%);
-  color: #ffffff;
-  font-size: 13px;
-  font-weight: 700;
-  padding: 9px 18px;
-  border-radius: 8px;
-  text-decoration: none;
-  box-shadow: 0 4px 14px rgba(255, 85, 0, 0.35);
+  min-height: 46px;
+  padding: 0 1.25rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--ink-800);
 }
 
-.btn-modal-register.disabled {
-  background: rgba(255, 255, 255, 0.05);
-  color: #64748b;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: none;
+.modal-enter-active,
+.modal-leave-active {
+  transition: opacity 0.25s ease;
 }
 
-/* Modal Transitions */
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 0.2s ease;
+.modal-enter-active .modal,
+.modal-leave-active .modal {
+  transition: transform 0.35s var(--ease-out), clip-path 0.4s var(--ease-wipe);
 }
 
-.fade-enter-from,
-.fade-leave-to {
+.modal-enter-from,
+.modal-leave-to {
   opacity: 0;
 }
 
-/* Responsive */
-@media (max-width: 1024px) {
+.modal-enter-from .modal {
+  transform: translateY(16px);
+  clip-path: inset(0 100% 0 0);
+}
+
+.modal-enter-to .modal {
+  clip-path: inset(0 0 0 0);
+}
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width: 1080px) {
   .layout-grid {
     grid-template-columns: 1fr;
   }
-  .hero-title {
-    font-size: 40px;
+
+  .sidebar-column {
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .stats-strip {
-    flex-wrap: wrap;
-    gap: 16px;
-    padding: 18px 20px;
+
+  .widget-tg {
+    grid-column: 1 / -1;
   }
-  .stat-divider {
-    display: none;
-  }
-  .stat-card {
-    flex: 1 1 40%;
+
+  .filter-bottom {
+    grid-template-columns: 1fr;
   }
 }
 
-@media (max-width: 768px) {
-  .tournaments-hero {
-    padding: 50px 16px 40px;
+@media (max-width: 760px) {
+  .scoreboard {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .hero-title {
-    font-size: 32px;
+
+  .score-cell {
+    padding: 0.85rem 0.9rem;
   }
-  .hero-description {
-    font-size: 15px;
+
+  .score-cell dd {
+    font-size: 2.4rem;
   }
-  .page-container {
-    padding: 24px 16px 60px;
+
+  .score-cell.score-text {
+    grid-column: 1 / -1;
+    border-top: 1px solid var(--surface-border);
   }
-  .filter-panel {
-    padding: 18px;
+
+  .score-cell.score-text dd {
+    padding-top: 0;
+    font-size: 1.4rem;
   }
-  .filter-title-box {
+
+  .score-cell:nth-child(3) {
+    border-right: 0;
+  }
+
+  .filter-top {
     flex-direction: column;
-    align-items: flex-start;
+    padding: 0;
   }
-  .filter-select-wrap {
-    width: 100%;
+
+  .status-tabs {
+    overflow-x: auto;
   }
-  .search-bar-row {
-    flex-direction: column;
-    align-items: stretch;
+
+  .status-tab {
+    flex: 1;
+    white-space: nowrap;
+    padding: 0.9rem 0.75rem;
   }
+
   .bar-right {
+    padding: 0.75rem 0.75rem 0;
     justify-content: space-between;
   }
-  .guide-steps {
+
+  .bar-right .select-wrap {
+    flex: 1;
+  }
+
+  .bar-right .t-select {
+    width: 100%;
+  }
+
+  .toggle-btn span {
+    display: none;
+  }
+
+  .toggle-btn {
+    width: 42px;
+    justify-content: center;
+  }
+
+  /* Table becomes a stacked list on phones */
+  .table-card {
+    background: transparent;
+    border: 0;
+  }
+
+  .esports-table {
+    min-width: 0;
+  }
+
+  .esports-table thead {
+    display: none;
+  }
+
+  .esports-table,
+  .esports-table tbody {
+    display: block;
+  }
+
+  .esports-table tbody tr {
+    display: grid;
+    grid-template-columns: 60px minmax(0, 1fr);
+    gap: 0.6rem 0.9rem;
+    padding: 0.9rem;
+    margin-bottom: 0.6rem;
+    background: var(--ink-850);
+    border: 1px solid var(--surface-border);
+  }
+
+  .esports-table tbody tr:last-child {
+    border-bottom: 1px solid var(--surface-border);
+  }
+
+  .esports-table td {
+    padding: 0;
+  }
+
+  .col-date {
+    grid-row: span 3;
+    width: auto;
+  }
+
+  .col-name .event-title-wrap :deep(.game-logo-wrapper) {
+    display: none;
+  }
+
+  .col-format,
+  .col-status {
+    display: block;
+  }
+
+  .col-action {
+    grid-column: 1 / -1;
+    width: auto;
+    text-align: left;
+  }
+
+  .action-cell-btns {
+    display: flex;
+    width: 100%;
+  }
+
+  .action-cell-btns > * {
+    flex: 1;
+    justify-content: center;
+    height: 42px;
+  }
+
+  .sidebar-column {
     grid-template-columns: 1fr;
   }
+
   .meta-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .modal-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .modal {
+    max-height: 92vh;
+  }
+
+  .modal-actions > * {
+    flex: 1;
+  }
+}
+
+@media (max-width: 420px) {
+  .hero-cta-group > * {
+    flex: 1 1 100%;
   }
 }
 </style>

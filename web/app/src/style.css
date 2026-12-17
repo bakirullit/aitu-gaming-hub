@@ -1,36 +1,82 @@
+/* ==========================================================================
+   AITU Gaming Hub — design tokens ("Эфир" / broadcast direction)
+   Base: stadium-night navy. Accent: signal red from the logo's pixel heart.
+   Signature: chalk lower-third plates with a red tab (see .plate).
+   ========================================================================== */
 :root {
-  --font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-display: "Unbounded", "Inter", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  /* Type */
+  --font-display: "Sofia Sans Extra Condensed", "Arial Narrow", sans-serif;
+  --font-family: "Onest", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-body: var(--font-family);
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  --bg-color: #0B0D10;
-  --surface-bg: #12151B;
-  --surface-hover: #181C24;
-  --surface-elevated: #1E232D;
-  --surface-border: rgba(255, 255, 255, 0.08);
-  --surface-border-hover: rgba(255, 255, 255, 0.16);
+  /* Type scale (1.25 minor third on a 16px base) */
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-md: 1rem;
+  --fs-lg: 1.25rem;
+  --fs-xl: 1.563rem;
+  --fs-2xl: 1.953rem;
+  --fs-3xl: 2.441rem;
+  --fs-4xl: 3.815rem;
+  --fs-hero: clamp(3.4rem, 9.5vw, 8.5rem);
 
-  --text-primary: #F4F5F7;
-  --text-secondary: #9CA3AF;
-  --text-muted: #6B7280;
+  /* Navy ramp */
+  --ink-rgb: 11, 18, 34;
+  --ink-950: #060A14;
+  --ink-900: #0B1222;
+  --ink-850: #0F172B;
+  --ink-800: #131D35;
+  --ink-700: #1A2644;
+  --ink-600: #243358;
+  --ink-500: #344670;
 
-  /* Tactical Esports Orange Accent */
-  --accent: #FF5500;
-  --accent-hover: #F97316;
-  --accent-subtle: rgba(255, 85, 0, 0.12);
-  --accent-border: rgba(255, 85, 0, 0.35);
-  --accent-glow: rgba(255, 85, 0, 0.16);
+  /* Chalk (plates, primary text) */
+  --chalk: #EEF1F6;
+  --chalk-dim: #C9D0DE;
 
-  --success: #10B981;
-  --success-subtle: rgba(16, 185, 129, 0.12);
-  --warning: #F59E0B;
-  --warning-subtle: rgba(245, 158, 11, 0.12);
-  --danger: #EF4444;
-  --danger-subtle: rgba(239, 68, 68, 0.12);
+  /* Signal red (logo heart) */
+  --signal-rgb: 255, 46, 63;
+  --signal: #FF2E3F;
+  --signal-hot: #FF5A68;
+  --signal-deep: #C8102E;
 
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
+  /* Semantic */
+  --success: #2BD67B;
+  --success-subtle: rgba(43, 214, 123, 0.12);
+  --warning: #FFB020;
+  --warning-subtle: rgba(255, 176, 32, 0.12);
+  --danger: #FF4D5E;
+  --danger-subtle: rgba(255, 77, 94, 0.12);
+  --info: #5AA9FF;
+  --info-subtle: rgba(90, 169, 255, 0.12);
+
+  /* Legacy aliases — every view reads these names */
+  --bg-color: var(--ink-900);
+  --surface-bg: var(--ink-850);
+  --surface-hover: var(--ink-800);
+  --surface-elevated: var(--ink-700);
+  --surface-border: rgba(160, 180, 230, 0.12);
+  --surface-border-hover: rgba(160, 180, 230, 0.26);
+
+  --text-primary: var(--chalk);
+  --text-secondary: #A6B1CC;
+  --text-muted: #6E7A9C;
+
+  --accent: var(--signal);
+  --accent-hover: var(--signal-hot);
+  --accent-subtle: rgba(var(--signal-rgb), 0.12);
+  --accent-border: rgba(var(--signal-rgb), 0.42);
+  --accent-glow: rgba(var(--signal-rgb), 0.18);
+
+  /* Shape: broadcast graphics are sharp; corners are cut, not rounded */
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --cut: 14px;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-wipe: cubic-bezier(0.77, 0, 0.18, 1);
 
   /* Safe Area insets for Telegram Web App / Mobile notches */
   --sat: env(safe-area-inset-top, 0px);
@@ -50,20 +96,18 @@ body {
   width: 100%;
   height: 100%;
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  inset: 0;
   overflow: hidden;
   background-color: var(--bg-color);
 }
 
 body {
   font-family: var(--font-family);
+  font-size: 16px;
   color: var(--text-primary);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  line-height: 1.5;
+  line-height: 1.55;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -77,8 +121,18 @@ body {
   flex-direction: column;
 }
 
+#app > *,
+#app > * > section,
+#app > * > header,
+#app > * > footer {
+  flex-shrink: 0;
+}
+
 h1, h2, .font-display {
   font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: 0.005em;
+  line-height: 0.95;
 }
 
 code, pre, .font-mono {
@@ -91,6 +145,7 @@ button {
   border: none;
   outline: none;
   background: none;
+  color: inherit;
   touch-action: manipulation;
 }
 
@@ -100,6 +155,12 @@ textarea {
   font-family: inherit;
   outline: none;
   font-size: 16px;
+  color: inherit;
+}
+
+select option {
+  background: var(--ink-850);
+  color: var(--chalk);
 }
 
 a {
@@ -107,7 +168,26 @@ a {
   text-decoration: none;
 }
 
-/* Base tactical surface */
+::selection {
+  background: var(--signal);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: none;
+}
+
+/* --------------------------------------------------------------------------
+   Shared primitives
+   -------------------------------------------------------------------------- */
+
 .glass-panel,
 .tactical-panel {
   background: var(--surface-bg);
@@ -115,19 +195,142 @@ a {
   border-radius: var(--radius-lg);
 }
 
+/* Small context label: sentence case, signal tab on the left */
 .section-kicker {
-  font-family: var(--font-mono);
-  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--font-body);
+  font-size: var(--fs-sm);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  color: var(--accent);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-secondary);
+}
+
+.section-kicker::before {
+  content: "";
+  width: 4px;
+  height: 1em;
+  background: var(--signal);
+}
+
+/* Lower-third plate — the signature element */
+.plate {
+  --plate-bg: var(--chalk);
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+  color: var(--ink-900);
+  background: var(--plate-bg);
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%);
+  padding-right: calc(var(--cut) + 0.4rem);
+}
+
+.plate-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--signal);
+  color: #fff;
+  padding: 0 0.75rem;
+  flex-shrink: 0;
+}
+
+/* Pixel heart (from the logo) — used as the live indicator */
+.pixel-heart {
+  --heart: var(--signal);
+  display: inline-block;
+  width: 9px;
+  height: 8px;
+  flex-shrink: 0;
+  background:
+    linear-gradient(var(--heart) 0 0) 1px 0 / 3px 1px,
+    linear-gradient(var(--heart) 0 0) 5px 0 / 3px 1px,
+    linear-gradient(var(--heart) 0 0) 0 1px / 9px 3px,
+    linear-gradient(var(--heart) 0 0) 1px 4px / 7px 1px,
+    linear-gradient(var(--heart) 0 0) 2px 5px / 5px 1px,
+    linear-gradient(var(--heart) 0 0) 3px 6px / 3px 1px,
+    linear-gradient(var(--heart) 0 0) 4px 7px / 1px 1px;
+  background-repeat: no-repeat;
+}
+
+.pixel-heart.beat {
+  animation: heart-beat 1.6s steps(1) infinite;
+}
+
+@keyframes heart-beat {
+  0%, 60% { opacity: 1; transform: scale(1); }
+  70% { opacity: 1; transform: scale(1.3); }
+  80% { opacity: 0.35; transform: scale(1); }
+}
+
+/* Buttons shared by public pages */
+.btn-signal,
+.btn-chalk,
+.btn-line {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 46px;
+  padding: 0 1.5rem 0 1.25rem;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  transition: color 0.25s var(--ease-out), background-position 0.35s var(--ease-wipe);
+  background-size: 205% 100%;
+  background-position: 100% 0;
+}
+
+.btn-signal {
+  color: #fff;
+  background-image: linear-gradient(90deg, var(--chalk) 0 50%, var(--signal) 50% 100%);
+}
+
+.btn-signal:hover {
+  color: var(--ink-900);
+  background-position: 0 0;
+}
+
+.btn-chalk {
+  color: var(--ink-900);
+  background-image: linear-gradient(90deg, var(--signal) 0 50%, var(--chalk) 50% 100%);
+}
+
+.btn-chalk:hover {
+  color: #fff;
+  background-position: 0 0;
+}
+
+.btn-line {
+  color: var(--chalk);
+  clip-path: none;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--ink-500);
+  transition: box-shadow 0.2s ease, color 0.2s ease;
+}
+
+.btn-line:hover {
+  box-shadow: inset 0 0 0 1px var(--chalk), inset 4px 0 0 var(--signal);
+}
+
+/* Shared public container */
+.wrap {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 clamp(1rem, 4vw, 2.5rem);
 }
 
 /* Crisp scrollbars */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
@@ -135,12 +338,11 @@ a {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.14);
-  border-radius: 3px;
+  background: var(--ink-600);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--accent);
+  background: var(--signal);
 }
 
 /* Mobile responsive horizontal scrolling helpers */
@@ -158,7 +360,8 @@ a {
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(5, 7, 10, 0.82);
+  background: rgba(var(--ink-rgb), 0.86);
+  backdrop-filter: blur(3px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -172,5 +375,15 @@ a {
   .modal-backdrop {
     padding: 0.5rem;
     align-items: flex-end;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
   }
 }

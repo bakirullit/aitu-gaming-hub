@@ -752,8 +752,8 @@ onMounted(() => {
 <style scoped>
 .admin-container {
   min-height: 100vh;
-  background-color: var(--bg-color, #090a0f);
-  color: var(--text-primary, #f8fafc);
+  background-color: var(--bg-color, var(--ink-900));
+  color: var(--text-primary, var(--chalk));
   padding-bottom: 5rem;
 }
 
@@ -762,7 +762,7 @@ onMounted(() => {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(9, 10, 15, 0.85);
+  background: rgba(var(--ink-rgb), 0.85);
 
   border-bottom: 1px solid var(--surface-border, rgba(255, 255, 255, 0.07));
 }
@@ -803,7 +803,7 @@ onMounted(() => {
   background: var(--surface-bg);
   border: 1px solid var(--surface-border);
   padding: 0.1rem 0.45rem;
-  border-radius: 9999px;
+  border-radius: var(--radius-sm);
   margin-left: 0.25rem;
 }
 
@@ -863,7 +863,7 @@ onMounted(() => {
   color: #fff;
 }
 
-.text-danger { color: #f87171 !important; }
+.text-danger { color: var(--danger) !important; }
 
 /* Body */
 .page-body {
@@ -932,7 +932,6 @@ onMounted(() => {
   padding: 0.85rem 1.25rem;
   font-size: 0.78rem;
   font-weight: 600;
-  text-transform: uppercase;
   letter-spacing: 0.5px;
   color: var(--text-muted);
   border-bottom: 1px solid var(--surface-border);
@@ -949,8 +948,8 @@ onMounted(() => {
 }
 
 .mono {
-  font-family: monospace;
-  color: #cbd5e1;
+  font-family: var(--font-mono);
+  color: var(--chalk-dim);
 }
 
 .contact-col {
@@ -981,7 +980,7 @@ onMounted(() => {
 .status-toggle-btn {
   background: transparent;
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   padding: 0.28rem 0.55rem;
   color: inherit;
   cursor: pointer;
@@ -1004,8 +1003,8 @@ onMounted(() => {
   border-radius: 50%;
 }
 
-.status-dot.verified { background: var(--success, #10b981); }
-.status-dot.pending { background: var(--warning, #f59e0b); }
+.status-dot.verified { background: var(--success, var(--success)); }
+.status-dot.pending { background: var(--warning, var(--warning)); }
 
 .status-text {
   font-size: 0.82rem;
@@ -1016,16 +1015,16 @@ onMounted(() => {
 
 .btn-delete {
   font-size: 0.8rem;
-  color: #f87171;
-  background: rgba(255, 85, 0, 0.08);
-  border: 1px solid rgba(255, 85, 0, 0.2);
+  color: var(--danger);
+  background: rgba(var(--signal-rgb), 0.08);
+  border: 1px solid rgba(var(--signal-rgb), 0.2);
   padding: 0.25rem 0.6rem;
   border-radius: var(--radius-sm);
   transition: all 0.15s;
 }
 
 .btn-delete:hover {
-  background: rgba(255, 85, 0, 0.2);
+  background: rgba(var(--signal-rgb), 0.2);
 }
 
 .empty-state {
@@ -1037,7 +1036,7 @@ onMounted(() => {
 .loading-overlay {
   position: absolute;
   inset: 0;
-  background: rgba(9, 10, 15, 0.6);
+  background: rgba(var(--ink-rgb), 0.6);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1160,7 +1159,7 @@ onMounted(() => {
   display: flex;
   background: rgba(255, 255, 255, 0.04);
   padding: 4px;
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   border: 1px solid var(--surface-border);
 }
 
@@ -1171,7 +1170,7 @@ onMounted(() => {
   font-size: 0.82rem;
   font-weight: 600;
   padding: 6px 14px;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -1189,22 +1188,22 @@ onMounted(() => {
   font-size: 0.7rem;
   background: rgba(255, 255, 255, 0.1);
   padding: 1px 6px;
-  border-radius: 9999px;
+  border-radius: var(--radius-sm);
 }
 
 .pill-count.warning {
-  background: rgba(245, 158, 11, 0.2);
-  color: #f59e0b;
+  background: rgba(255, 176, 32, 0.2);
+  color: var(--warning);
 }
 
 .btn-primary {
-  background: var(--accent, #FF5500);
+  background: var(--accent, var(--signal));
   color: #fff;
   border: none;
   font-size: 0.82rem;
   font-weight: 700;
   padding: 7px 14px;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   cursor: pointer;
   transition: opacity 0.2s;
 }
@@ -1220,7 +1219,7 @@ onMounted(() => {
   font-size: 0.82rem;
   font-weight: 600;
   padding: 7px 14px;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   cursor: pointer;
 }
 
@@ -1238,46 +1237,45 @@ onMounted(() => {
 .badge-role {
   font-weight: 700;
   font-size: 0.8rem;
-  color: #f59e0b;
+  color: var(--warning);
 }
 
 .badge-sub {
   font-size: 0.68rem;
   padding: 1px 6px;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   display: inline-block;
   width: fit-content;
 }
 
 .badge-sub.opened {
-  background: rgba(16, 185, 129, 0.15);
-  color: #10b981;
+  background: rgba(43, 214, 123, 0.15);
+  color: var(--success);
 }
 
 .badge-sub.sealed {
-  background: rgba(255, 85, 0, 0.15);
-  color: #FF5500;
+  background: rgba(var(--signal-rgb), 0.15);
+  color: var(--signal);
 }
 
 .staff-tag {
-  background: rgba(245, 158, 11, 0.12);
-  color: #f59e0b;
-  border: 1px solid rgba(245, 158, 11, 0.3);
+  background: rgba(255, 176, 32, 0.12);
+  color: var(--warning);
+  border: 1px solid rgba(255, 176, 32, 0.3);
   font-size: 0.75rem;
   font-weight: 700;
   padding: 3px 8px;
-  border-radius: 6px;
-  text-transform: uppercase;
+  border-radius: var(--radius-md);
 }
 
 .disc-pill {
-  background: rgba(255, 85, 0, 0.12);
-  color: #FF5500;
+  background: rgba(var(--signal-rgb), 0.12);
+  color: var(--signal);
   font-size: 0.72rem;
   font-weight: 800;
   padding: 2px 7px;
-  border-radius: 6px;
-  border: 1px solid rgba(255, 85, 0, 0.3);
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(var(--signal-rgb), 0.3);
 }
 
 /* Modals */
@@ -1294,9 +1292,9 @@ onMounted(() => {
 }
 
 .modal-card {
-  background: #111522;
+  background: var(--ink-850);
   border: 1px solid var(--surface-border-hover);
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   width: 100%;
   max-width: 520px;
   box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8);
@@ -1355,7 +1353,7 @@ onMounted(() => {
   border: 1px solid var(--surface-border);
   color: var(--text-primary);
   padding: 0.55rem 0.75rem;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   font-size: 0.85rem;
   outline: none;
 }
@@ -1391,7 +1389,7 @@ onMounted(() => {
   display: inline-block;
   background: rgba(255, 255, 255, 0.07);
   padding: 3px 6px;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   font-size: 0.75rem;
   margin-top: 4px;
 }
@@ -1402,7 +1400,7 @@ onMounted(() => {
   margin-bottom: 0.75rem;
   background: rgba(255, 255, 255, 0.04);
   padding: 4px;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
 }
 
 .subtab-btn {
@@ -1413,7 +1411,7 @@ onMounted(() => {
   font-size: 0.82rem;
   font-weight: 500;
   padding: 0.45rem 0.75rem;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   cursor: pointer;
   transition: all 0.15s ease;
 }
@@ -1437,14 +1435,14 @@ onMounted(() => {
   resize: vertical;
   background: rgba(255, 255, 255, 0.02);
   border: 1px solid var(--surface-border);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   padding: 0.75rem;
   color: #fff;
 }
 
 .file-upload-box {
   border: 2px dashed var(--surface-border-hover);
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   padding: 1.5rem;
   text-align: center;
   cursor: pointer;
@@ -1465,23 +1463,23 @@ onMounted(() => {
 }
 
 .file-name {
-  color: #10b981;
+  color: var(--success);
   font-size: 0.9rem;
 }
 
 .import-result {
-  background: rgba(16, 185, 129, 0.1);
-  border: 1px solid rgba(16, 185, 129, 0.3);
+  background: rgba(43, 214, 123, 0.1);
+  border: 1px solid rgba(43, 214, 123, 0.3);
   padding: 0.75rem;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   font-size: 0.85rem;
-  color: #10b981;
+  color: var(--success);
 }
 
 .import-result.has-errors {
-  background: rgba(255, 85, 0, 0.1);
-  border-color: rgba(255, 85, 0, 0.3);
-  color: #FF5500;
+  background: rgba(var(--signal-rgb), 0.1);
+  border-color: rgba(var(--signal-rgb), 0.3);
+  color: var(--signal);
 }
 
 .error-list {
@@ -1509,21 +1507,21 @@ onMounted(() => {
 }
 
 .toast-banner.success {
-  background: rgba(16, 185, 129, 0.12);
-  border: 1px solid rgba(16, 185, 129, 0.3);
-  color: #34d399;
+  background: rgba(43, 214, 123, 0.12);
+  border: 1px solid rgba(43, 214, 123, 0.3);
+  color: var(--success);
 }
 
 .toast-banner.error {
-  background: rgba(255, 85, 0, 0.12);
-  border: 1px solid rgba(255, 85, 0, 0.3);
-  color: #f87171;
+  background: rgba(var(--signal-rgb), 0.12);
+  border: 1px solid rgba(var(--signal-rgb), 0.3);
+  color: var(--danger);
 }
 
 .toast-banner.info {
-  background: rgba(59, 130, 246, 0.12);
-  border: 1px solid rgba(59, 130, 246, 0.3);
-  color: #60a5fa;
+  background: rgba(90, 169, 255, 0.12);
+  border: 1px solid rgba(90, 169, 255, 0.3);
+  color: var(--info);
 }
 
 .toast-close {

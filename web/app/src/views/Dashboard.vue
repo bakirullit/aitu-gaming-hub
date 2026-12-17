@@ -196,8 +196,8 @@ onMounted(() => {
 <style scoped>
 .admin-page {
   min-height: 100vh;
-  background-color: #090a0f;
-  color: #f8fafc;
+  background-color: var(--ink-900);
+  color: var(--chalk);
   padding-bottom: 4rem;
 }
 
@@ -218,13 +218,13 @@ onMounted(() => {
   font-size: 1.5rem;
   font-weight: 700;
   margin: 0;
-  color: #f1f5f9;
+  color: var(--chalk);
 }
 
 .page-subtitle {
   margin: 0.25rem 0 0;
   font-size: 0.85rem;
-  color: #64748b;
+  color: var(--text-muted);
 }
 
 .btn-refresh {
@@ -233,9 +233,9 @@ onMounted(() => {
   gap: 0.4rem;
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #cbd5e1;
+  color: var(--chalk-dim);
   padding: 0.45rem 0.9rem;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   font-size: 0.82rem;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -249,14 +249,14 @@ onMounted(() => {
 .loading-state {
   text-align: center;
   padding: 4rem 1rem;
-  color: #64748b;
+  color: var(--text-muted);
 }
 
 .spinner {
   width: 32px;
   height: 32px;
   border: 3px solid rgba(255, 255, 255, 0.1);
-  border-top-color: #FF5500;
+  border-top-color: var(--signal);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
   margin: 0 auto 1rem;
@@ -274,9 +274,9 @@ onMounted(() => {
 }
 
 .kpi-card {
-  background: #12151B;
+  background: var(--ink-850);
   border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   padding: 1.25rem;
   display: flex;
   align-items: center;
@@ -290,8 +290,8 @@ onMounted(() => {
 }
 
 .kpi-card.highlight-red {
-  border-color: rgba(255, 85, 0, 0.35);
-  background: linear-gradient(135deg, #12151B 0%, rgba(255, 85, 0, 0.06) 100%);
+  border-color: rgba(var(--signal-rgb), 0.35);
+  background: linear-gradient(135deg, var(--ink-850) 0%, rgba(var(--signal-rgb), 0.06) 100%);
 }
 
 .kpi-icon {
@@ -299,7 +299,7 @@ onMounted(() => {
   background: rgba(255, 255, 255, 0.04);
   width: 50px;
   height: 50px;
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -313,9 +313,8 @@ onMounted(() => {
 
 .kpi-label {
   font-size: 0.78rem;
-  color: #94a3b8;
+  color: var(--text-secondary);
   font-weight: 500;
-  text-transform: uppercase;
   letter-spacing: 0.03em;
 }
 
@@ -329,11 +328,11 @@ onMounted(() => {
 
 .kpi-sub {
   font-size: 0.75rem;
-  color: #64748b;
+  color: var(--text-muted);
 }
 
 .text-warning {
-  color: #f59e0b;
+  color: var(--warning);
 }
 
 .quick-actions-bar {
@@ -345,59 +344,29 @@ onMounted(() => {
 }
 
 .action-chip {
-  font-size: 0.8rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 38px;
+  font-size: 0.84rem;
   font-weight: 600;
-  padding: 0.45rem 0.85rem;
-  border-radius: 8px;
+  padding: 0 0.95rem;
   text-decoration: none;
-  transition: all 0.15s ease;
-  border: 1px solid transparent;
+  color: var(--chalk);
+  background: var(--ink-850);
+  box-shadow: inset 0 0 0 1px var(--ink-600);
+  transition: box-shadow 0.2s ease, background 0.2s ease;
 }
-
-.action-chip.red {
-  background: rgba(255, 85, 0, 0.12);
-  color: #FF5500;
-  border-color: rgba(255, 85, 0, 0.25);
+.action-chip:hover {
+  background: var(--ink-800);
+  box-shadow: inset 0 0 0 1px var(--chalk-dim), inset 3px 0 0 var(--signal);
 }
-.action-chip.red:hover {
-  background: rgba(255, 85, 0, 0.2);
-}
-
-.action-chip.blue {
-  background: rgba(59, 130, 246, 0.12);
-  color: #3b82f6;
-  border-color: rgba(59, 130, 246, 0.25);
-}
-.action-chip.blue:hover {
-  background: rgba(59, 130, 246, 0.2);
-}
-
-.action-chip.green {
-  background: rgba(34, 197, 94, 0.12);
-  color: #22c55e;
-  border-color: rgba(34, 197, 94, 0.25);
-}
-.action-chip.green:hover {
-  background: rgba(34, 197, 94, 0.2);
-}
-
-.action-chip.purple {
-  background: rgba(255, 85, 0, 0.12);
-  color: #FF5500;
-  border-color: rgba(255, 85, 0, 0.25);
-}
-.action-chip.purple:hover {
-  background: rgba(255, 85, 0, 0.2);
-}
-
-.action-chip.gold {
-  background: rgba(245, 158, 11, 0.12);
-  color: #f59e0b;
-  border-color: rgba(245, 158, 11, 0.25);
-}
-.action-chip.gold:hover {
-  background: rgba(245, 158, 11, 0.2);
-}
+.action-chip.red { color: var(--chalk); }
+.action-chip.red :deep(svg),
+.action-chip.purple :deep(svg) { color: var(--signal); }
+.action-chip.blue :deep(svg) { color: var(--info); }
+.action-chip.green :deep(svg) { color: var(--success); }
+.action-chip.gold :deep(svg) { color: var(--warning); }
 
 .dashboard-columns {
   display: grid;
@@ -412,9 +381,9 @@ onMounted(() => {
 }
 
 .panel {
-  background: #12151B;
+  background: var(--ink-850);
   border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   overflow: hidden;
 }
 
@@ -427,7 +396,7 @@ onMounted(() => {
   margin: 0;
   font-size: 0.95rem;
   font-weight: 600;
-  color: #f1f5f9;
+  color: var(--chalk);
 }
 
 .timeline-container {
@@ -459,7 +428,7 @@ onMounted(() => {
 .bar-fill {
   width: 100%;
   max-width: 38px;
-  background: linear-gradient(180deg, #FF5500 0%, #EA580C 100%);
+  background: linear-gradient(180deg, var(--signal) 0%, var(--signal-deep) 100%);
   border-radius: 5px 5px 0 0;
   transition: height 0.3s ease;
 }
@@ -472,11 +441,11 @@ onMounted(() => {
 .bar-tooltip {
   position: absolute;
   top: -24px;
-  background: #1e293b;
-  color: #f8fafc;
+  background: var(--ink-800);
+  color: var(--chalk);
   font-size: 0.7rem;
   padding: 0.15rem 0.4rem;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   opacity: 0;
   pointer-events: none;
   transition: all 0.15s ease;
@@ -485,7 +454,7 @@ onMounted(() => {
 
 .bar-date {
   font-size: 0.72rem;
-  color: #64748b;
+  color: var(--text-muted);
   margin-top: 0.5rem;
 }
 
@@ -508,7 +477,7 @@ onMounted(() => {
 .activity-icon {
   width: 34px;
   height: 34px;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -527,7 +496,7 @@ onMounted(() => {
 .activity-title {
   font-size: 0.84rem;
   font-weight: 500;
-  color: #f1f5f9;
+  color: var(--chalk);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -535,17 +504,17 @@ onMounted(() => {
 
 .activity-detail {
   font-size: 0.75rem;
-  color: #64748b;
+  color: var(--text-muted);
 }
 
 .activity-time {
   font-size: 0.72rem;
-  color: #475569;
+  color: var(--text-muted);
   flex-shrink: 0;
 }
 
 .empty-state {
-  color: #64748b;
+  color: var(--text-muted);
   font-size: 0.85rem;
   text-align: center;
   padding: 2rem 0;

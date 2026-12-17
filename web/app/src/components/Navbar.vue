@@ -1,35 +1,19 @@
 <template>
-  <header class="public-navbar">
+  <header class="public-navbar" :class="{ open: mobileMenuOpen }">
     <div class="nav-container">
-      <!-- Brand Logo -->
-      <router-link to="/" class="brand">
+      <router-link to="/" class="brand" aria-label="AITU Gaming — на главную">
         <img src="/logo.png" alt="AITU Gaming" class="brand-img" />
-        <div class="brand-text">
-          <span class="brand-name">AITU GAMING</span>
-          <span class="brand-tag">HUB</span>
-        </div>
       </router-link>
 
-      <!-- Desktop Navigation Links -->
-      <nav class="nav-links">
-        <router-link to="/" class="nav-link" active-class="active" exact>
-          <Home :size="15" />
-          <span>Главная</span>
-        </router-link>
-
+      <nav class="nav-links" aria-label="Основная навигация">
+        <router-link to="/" class="nav-link" active-class="" exact-active-class="active">Главная</router-link>
         <router-link to="/tournaments" class="nav-link" active-class="active">
-          <Trophy :size="15" />
           <span>Турниры</span>
-          <span class="live-indicator">LIVE</span>
+          <span class="live-indicator"><i class="pixel-heart beat"></i>Live</span>
         </router-link>
-
-        <router-link to="/about" class="nav-link" active-class="active">
-          <Info :size="15" />
-          <span>О клубе</span>
-        </router-link>
+        <router-link to="/about" class="nav-link" active-class="active">О клубе</router-link>
       </nav>
 
-      <!-- Right Actions -->
       <div class="nav-actions">
         <a
           href="https://t.me/aitu_gaming_bot"
@@ -37,59 +21,62 @@
           rel="noopener noreferrer"
           class="btn-telegram"
         >
-          <Send :size="14" />
-          <span>Telegram Бот</span>
+          <Send :size="15" />
+          <span>Telegram-бот</span>
         </a>
 
         <div v-if="isAuthenticated" class="user-pill">
           <router-link v-if="isAdmin" to="/admin" class="btn-admin-link">
-            <Shield :size="14" />
+            <Shield :size="15" />
             <span>Админка</span>
           </router-link>
-          <button @click="logout" class="btn-logout" title="Выйти">
-            <LogOut :size="14" />
+          <button @click="logout" class="btn-logout" title="Выйти" aria-label="Выйти">
+            <LogOut :size="15" />
           </button>
         </div>
-        <router-link v-else to="/login" class="btn-signin">
-          <span>Войти</span>
-        </router-link>
+        <router-link v-else to="/login" class="btn-signin">Войти</router-link>
 
-        <!-- Mobile Toggle Button -->
-        <button class="btn-burger" @click="mobileMenuOpen = !mobileMenuOpen" aria-label="Toggle Menu">
-          <Menu v-if="!mobileMenuOpen" :size="20" />
-          <X v-else :size="20" />
+        <button
+          class="btn-burger"
+          @click="mobileMenuOpen = !mobileMenuOpen"
+          :aria-expanded="mobileMenuOpen"
+          aria-label="Открыть меню"
+        >
+          <Menu v-if="!mobileMenuOpen" :size="22" />
+          <X v-else :size="22" />
         </button>
       </div>
     </div>
 
-    <!-- Mobile Drawer Menu -->
-    <div v-if="mobileMenuOpen" class="mobile-drawer">
-      <router-link to="/" class="mobile-link" @click="mobileMenuOpen = false">
-        <Home :size="16" />
-        <span>Главная</span>
-      </router-link>
-      <router-link to="/tournaments" class="mobile-link" @click="mobileMenuOpen = false">
-        <Trophy :size="16" />
-        <span>Турниры</span>
-      </router-link>
-      <router-link to="/about" class="mobile-link" @click="mobileMenuOpen = false">
-        <Info :size="16" />
-        <span>О клубе</span>
-      </router-link>
-      <div class="mobile-divider"></div>
-      <a href="https://t.me/aitu_gaming_bot" target="_blank" rel="noopener noreferrer" class="mobile-link highlight" @click="mobileMenuOpen = false">
-        <Send :size="16" />
-        <span>Telegram Бот</span>
-      </a>
-      <router-link v-if="isAuthenticated && isAdmin" to="/admin" class="mobile-link" @click="mobileMenuOpen = false">
-        <Shield :size="16" />
-        <span>Панель управления</span>
-      </router-link>
-      <router-link v-else-if="!isAuthenticated" to="/login" class="mobile-link" @click="mobileMenuOpen = false">
-        <KeyRound :size="16" />
-        <span>Вход для организаторов</span>
-      </router-link>
-    </div>
+    <transition name="drawer">
+      <div v-if="mobileMenuOpen" class="mobile-drawer">
+        <router-link to="/" class="mobile-link" @click="mobileMenuOpen = false">
+          <Home :size="18" />
+          <span>Главная</span>
+        </router-link>
+        <router-link to="/tournaments" class="mobile-link" @click="mobileMenuOpen = false">
+          <Trophy :size="18" />
+          <span>Турниры</span>
+        </router-link>
+        <router-link to="/about" class="mobile-link" @click="mobileMenuOpen = false">
+          <Info :size="18" />
+          <span>О клубе</span>
+        </router-link>
+        <div class="mobile-divider"></div>
+        <a href="https://t.me/aitu_gaming_bot" target="_blank" rel="noopener noreferrer" class="mobile-link highlight" @click="mobileMenuOpen = false">
+          <Send :size="18" />
+          <span>Telegram-бот</span>
+        </a>
+        <router-link v-if="isAuthenticated && isAdmin" to="/admin" class="mobile-link" @click="mobileMenuOpen = false">
+          <Shield :size="18" />
+          <span>Панель управления</span>
+        </router-link>
+        <router-link v-else-if="!isAuthenticated" to="/login" class="mobile-link" @click="mobileMenuOpen = false">
+          <KeyRound :size="18" />
+          <span>Вход для организаторов</span>
+        </router-link>
+      </div>
+    </transition>
   </header>
 </template>
 
@@ -131,224 +118,213 @@ onUnmounted(() => {
   position: sticky;
   top: 0;
   z-index: 100;
-  background: rgba(11, 13, 16, 0.94);
+  background: rgba(var(--ink-rgb), 0.92);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--surface-border);
-  width: 100%;
+  padding-top: var(--sat);
 }
 
 .nav-container {
   max-width: 1280px;
   margin: 0 auto;
-  padding: 0 24px;
-  height: 64px;
+  height: 68px;
+  padding: 0 clamp(1rem, 4vw, 2.5rem);
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 20px;
+  gap: 2.5rem;
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: 10px;
-  text-decoration: none;
+  flex-shrink: 0;
 }
 
 .brand-img {
-  height: 32px;
+  height: 40px;
   width: auto;
-  object-fit: contain;
-}
-
-.brand-text {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.brand-name {
-  font-family: var(--font-display);
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: var(--text-primary);
-}
-
-.brand-tag {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 700;
-  text-transform: uppercase;
-  background: var(--accent);
-  color: #ffffff;
-  padding: 2px 6px;
-  border-radius: var(--radius-sm);
-  letter-spacing: 0.08em;
+  display: block;
 }
 
 .nav-links {
   display: flex;
-  align-items: center;
-  gap: 4px;
+  align-items: stretch;
+  height: 100%;
+  gap: 0.25rem;
 }
 
 .nav-link {
-  display: flex;
+  position: relative;
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 12px;
-  border-radius: var(--radius-sm);
-  font-size: 13px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  gap: 0.6rem;
+  padding: 0 0.9rem;
+  font-size: 0.95rem;
+  font-weight: 500;
   color: var(--text-secondary);
-  border: 1px solid transparent;
-  transition: color 150ms ease, background 150ms ease, border-color 150ms ease;
+  transition: color 0.2s ease;
+}
+
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0.9rem;
+  right: 0.9rem;
+  bottom: -1px;
+  height: 3px;
+  background: var(--signal);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s var(--ease-wipe);
 }
 
 .nav-link:hover {
-  color: var(--text-primary);
-  background: var(--surface-hover);
+  color: var(--chalk);
 }
 
 .nav-link.active {
-  color: var(--text-primary);
-  background: var(--accent-subtle);
-  border-color: var(--accent-border);
+  color: var(--chalk);
 }
 
-.nav-link.active svg {
-  color: var(--accent);
+.nav-link.active::after,
+.nav-link:hover::after {
+  transform: scaleX(1);
 }
 
 .live-indicator {
-  font-family: var(--font-mono);
-  font-size: 9px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.72rem;
   font-weight: 700;
-  color: var(--accent);
-  background: var(--accent-subtle);
-  border: 1px solid var(--accent-border);
-  padding: 1px 5px;
-  border-radius: 3px;
+  color: var(--signal-hot);
 }
 
 .nav-actions {
+  margin-left: auto;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 0.6rem;
 }
 
-.btn-telegram {
-  display: flex;
+.btn-telegram,
+.btn-admin-link {
+  display: inline-flex;
   align-items: center;
-  gap: 7px;
-  background: var(--surface-bg);
-  color: var(--text-primary);
-  border: 1px solid var(--surface-border);
-  padding: 7px 12px;
-  border-radius: var(--radius-sm);
-  font-size: 13px;
-  font-weight: 600;
-  transition: border-color 150ms ease, background 150ms ease;
+  gap: 0.5rem;
+  height: 40px;
+  padding: 0 1rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--chalk);
+  box-shadow: inset 0 0 0 1px var(--ink-500);
+  transition: box-shadow 0.2s ease;
 }
 
-.btn-telegram:hover {
-  background: var(--surface-hover);
-  border-color: var(--surface-border-hover);
+.btn-telegram:hover,
+.btn-admin-link:hover {
+  box-shadow: inset 0 0 0 1px var(--chalk-dim), inset 3px 0 0 var(--signal);
 }
 
 .btn-signin {
-  padding: 7px 14px;
-  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 1.4rem 0 1.1rem;
+  font-size: 0.9rem;
   font-weight: 600;
-  color: #ffffff;
-  background: var(--accent);
-  border: 1px solid var(--accent);
-  border-radius: var(--radius-sm);
-  transition: background 150ms ease;
+  color: #fff;
+  background-image: linear-gradient(90deg, var(--chalk) 0 50%, var(--signal) 50% 100%);
+  background-size: 205% 100%;
+  background-position: 100% 0;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 100%, 0 100%);
+  transition: background-position 0.35s var(--ease-wipe), color 0.25s ease;
 }
 
 .btn-signin:hover {
-  background: var(--accent-hover);
+  background-position: 0 0;
+  color: var(--ink-900);
 }
 
 .user-pill {
   display: flex;
   align-items: center;
-  gap: 4px;
-  background: var(--surface-bg);
-  border: 1px solid var(--surface-border);
-  border-radius: var(--radius-sm);
-  padding: 3px;
-}
-
-.btn-admin-link {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--accent);
-  border-radius: 3px;
-  transition: background 150ms ease;
-}
-
-.btn-admin-link:hover {
-  background: var(--accent-subtle);
+  gap: 0.4rem;
 }
 
 .btn-logout {
-  padding: 5px 7px;
-  color: var(--text-secondary);
-  border-radius: 3px;
-  display: flex;
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
   align-items: center;
-  transition: color 150ms ease, background 150ms ease;
+  justify-content: center;
+  color: var(--text-secondary);
+  box-shadow: inset 0 0 0 1px var(--ink-600);
+  transition: color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .btn-logout:hover {
-  color: var(--danger);
-  background: var(--surface-hover);
+  color: var(--signal-hot);
+  box-shadow: inset 0 0 0 1px var(--signal);
 }
 
 .btn-burger {
   display: none;
-  padding: 8px;
-  color: var(--text-secondary);
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  color: var(--chalk);
 }
 
 .mobile-drawer {
   display: flex;
   flex-direction: column;
-  background: var(--surface-bg);
-  border-bottom: 1px solid var(--surface-border);
-  padding: 12px 24px;
-  gap: 4px;
+  padding: 0.5rem clamp(1rem, 4vw, 2.5rem) 1.25rem;
+  border-top: 1px solid var(--surface-border);
+  background: var(--ink-900);
 }
 
 .mobile-link {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text-secondary);
-  padding: 10px 8px;
-  border-radius: var(--radius-sm);
+  gap: 0.85rem;
+  padding: 0.95rem 0.25rem;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--chalk);
+  border-bottom: 1px solid var(--surface-border);
 }
 
-.mobile-link.highlight {
-  color: var(--accent);
+.mobile-link svg {
+  color: var(--text-muted);
+}
+
+.mobile-link.router-link-exact-active svg,
+.mobile-link.highlight svg {
+  color: var(--signal);
 }
 
 .mobile-divider {
-  height: 1px;
-  background: var(--surface-border);
-  margin: 4px 0;
+  height: 0.75rem;
+}
+
+.drawer-enter-active,
+.drawer-leave-active {
+  transition: clip-path 0.35s var(--ease-wipe);
+}
+
+.drawer-enter-from,
+.drawer-leave-to {
+  clip-path: inset(0 0 100% 0);
+}
+
+.drawer-enter-to,
+.drawer-leave-from {
+  clip-path: inset(0 0 0 0);
 }
 
 @media (max-width: 900px) {
@@ -356,9 +332,28 @@ onUnmounted(() => {
   .btn-telegram {
     display: none;
   }
+
   .btn-burger {
-    display: flex;
-    align-items: center;
+    display: inline-flex;
+  }
+
+  .nav-container {
+    height: 60px;
+    gap: 1rem;
+  }
+
+  .brand-img {
+    height: 30px;
+  }
+}
+
+@media (max-width: 420px) {
+  .btn-admin-link span {
+    display: none;
+  }
+
+  .btn-signin {
+    padding: 0 1.1rem 0 0.9rem;
   }
 }
 </style>

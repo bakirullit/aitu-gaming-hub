@@ -1,38 +1,36 @@
 <template>
   <div class="login-container">
-    <div class="login-box tactical-panel">
+    <div class="login-arcs"><SignalArcs /></div>
+
+    <div class="login-box">
       <div class="login-header">
         <router-link to="/tournaments" class="back-link">
-          <ArrowLeft :size="15" />
-          <span>Турниры</span>
+          <ArrowLeft :size="16" />
+          <span>К турнирам</span>
         </router-link>
-        <div class="brand">
-          <img src="/logo.png" alt="AITU Gaming" class="brand-logo-login" />
-          <div class="brand-text">
-            <h2>AITU GAMING HUB</h2>
-            <span class="badge-role">ADMIN / STAFF ACCESS</span>
-          </div>
+        <img src="/logo.png" alt="AITU Gaming" class="brand-logo-login" />
+        <h1 class="login-title">Вход для организаторов</h1>
+        <div class="plate login-plate">
+          <span class="plate-tab"><Shield :size="16" /></span>
+          <span class="plate-text">Админ-консоль и staff</span>
         </div>
-        <p class="subtitle">Вход через корпоративный Telegram-аккаунт организатора.</p>
+        <p class="subtitle">Код для входа придёт в Telegram на аккаунт организатора.</p>
       </div>
 
       <!-- Telegram Web App Auto-Authenticating State -->
       <div v-if="isTwaAuthenticating" class="twa-auth-box">
-        <div class="twa-icon-box">
-          <Send :size="24" />
-        </div>
-        <p class="twa-text">Авторизация через Telegram Web App...</p>
-        <div class="minimal-spinner"></div>
+        <div class="loader-bars"><i></i><i></i><i></i></div>
+        <p class="twa-text">Входим через Telegram…</p>
       </div>
 
       <!-- Telegram Web App Non-Admin Notification -->
       <div v-else-if="twaNonAdminUser" class="step">
         <div class="twa-notice-box">
           <span class="user-greeting">{{ twaNonAdminUser.first_name || 'Игрок' }}</span>
-          <p class="notice-desc">Вы авторизованы в Telegram Mini App, но у аккаунта нет прав администратора.</p>
+          <p class="notice-desc">Вы вошли через Telegram, но у этого аккаунта нет прав администратора.</p>
           <div class="user-pill font-mono">@{{ twaNonAdminUser.username || twaNonAdminUser.telegram_id }}</div>
         </div>
-        <router-link to="/tournaments" class="btn-submit text-center">
+        <router-link to="/tournaments" class="btn-submit">
           Перейти к турнирам
         </router-link>
         <button @click="resetToManualLogin" class="btn-resend">
@@ -48,17 +46,18 @@
           :disabled="loading"
           class="btn-twa"
         >
-          <Send :size="16" />
+          <Send :size="17" />
           <span>Войти через Telegram</span>
         </button>
 
         <div v-if="hasTwaData" class="divider">
-          <span>или по OTP-коду</span>
+          <span>или по коду</span>
         </div>
 
         <div class="input-wrap">
-          <label>Telegram ID или @username</label>
+          <label for="login-identifier">Telegram ID или @username</label>
           <input
+            id="login-identifier"
             v-model="identifier"
             type="text"
             placeholder="@username или 123456789"
@@ -68,16 +67,17 @@
           />
         </div>
         <button @click="requestOtp" :disabled="loading || !identifier.trim()" class="btn-submit">
-          {{ loading ? 'Отправка...' : 'Получить код в Telegram' }}
+          {{ loading ? 'Отправляем код…' : 'Получить код в Telegram' }}
         </button>
-        <p v-if="errorMsg" class="error-msg">{{ errorMsg }}</p>
+        <p v-if="errorMsg" class="error-msg" role="alert">{{ errorMsg }}</p>
       </div>
 
       <!-- Step 2: Enter 6-digit Code -->
       <div v-else class="step">
         <div class="input-wrap">
-          <label>6-значный код из Telegram</label>
+          <label for="login-code">6-значный код из Telegram</label>
           <input
+            id="login-code"
             v-model="code"
             type="text"
             placeholder="000000"
@@ -85,18 +85,18 @@
             inputmode="numeric"
             pattern="[0-9]*"
             @keyup.enter="verifyOtp"
-            class="minimal-input code-input font-mono"
+            class="minimal-input code-input"
             autocomplete="one-time-code"
           />
         </div>
         <button @click="verifyOtp" :disabled="loading || code.length !== 6" class="btn-submit">
-          {{ loading ? 'Проверка...' : 'Подтвердить и войти' }}
+          {{ loading ? 'Проверяем…' : 'Подтвердить и войти' }}
         </button>
 
-        <p class="cooldown-text font-mono" v-if="cooldown > 0">Повторный запрос через {{ cooldown }}s</p>
+        <p class="cooldown-text" v-if="cooldown > 0">Новый код можно запросить через {{ cooldown }} с</p>
         <button v-else @click="requestOtp" class="btn-resend">Запросить новый код</button>
 
-        <p v-if="errorMsg" class="error-msg">{{ errorMsg }}</p>
+        <p v-if="errorMsg" class="error-msg" role="alert">{{ errorMsg }}</p>
       </div>
     </div>
   </div>
@@ -105,7 +105,8 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { ArrowLeft, Send } from 'lucide-vue-next'
+import { ArrowLeft, Send, Shield } from 'lucide-vue-next'
+import SignalArcs from '../components/SignalArcs.vue'
 import { authApi } from '../services/api'
 
 const router = useRouter()
@@ -222,241 +223,292 @@ const verifyOtp = async () => {
 
 <style scoped>
 .login-container {
+  position: relative;
+  min-height: 100%;
   display: flex;
-  justify-content: center;
   align-items: center;
-  min-height: 100vh;
-  min-height: 100dvh;
-  background-color: var(--bg-color);
-  padding: 20px;
+  justify-content: center;
+  padding: calc(2rem + var(--sat)) 1rem calc(2rem + var(--sab));
+  overflow: hidden;
+  background: radial-gradient(ellipse 70% 60% at 50% 40%, var(--ink-800) 0%, var(--ink-900) 70%);
+}
+
+.login-arcs {
+  position: absolute;
+  width: min(140vw, 1100px);
+  aspect-ratio: 1;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  color: var(--ink-800);
+  pointer-events: none;
 }
 
 .login-box {
+  position: relative;
   width: 100%;
-  max-width: 400px;
-  padding: 28px;
+  max-width: 430px;
+  background: var(--ink-850);
+  border: 1px solid var(--surface-border-hover);
+  box-shadow: inset 4px 0 0 var(--signal), 0 30px 80px rgba(0, 0, 0, 0.45);
+  padding: 1.75rem 1.75rem 2rem 2rem;
+  animation: box-in 0.6s var(--ease-out) both;
 }
 
-.login-header {
-  margin-bottom: 24px;
+@keyframes box-in {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
 }
 
 .back-link {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  font-weight: 600;
+  gap: 0.4rem;
+  font-size: 0.85rem;
   color: var(--text-muted);
-  margin-bottom: 18px;
-  transition: color 150ms ease;
+  margin-bottom: 1.5rem;
+  transition: color 0.2s ease;
 }
 
 .back-link:hover {
-  color: var(--text-primary);
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 10px;
+  color: var(--chalk);
 }
 
 .brand-logo-login {
+  display: block;
+  height: 44px;
+  width: auto;
+  margin-bottom: 1.25rem;
+}
+
+.login-title {
+  font-size: 2.6rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  line-height: 0.9;
+  color: var(--chalk);
+  margin-bottom: 1rem;
+}
+
+.login-plate {
+  min-height: 36px;
+  margin-bottom: 1rem;
+}
+
+.login-plate .plate-tab {
   width: 36px;
-  height: 36px;
-  object-fit: contain;
+  padding: 0;
 }
 
-.brand-text h2 {
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--text-primary);
-}
-
-.badge-role {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: var(--accent);
+.login-plate .plate-text {
+  display: flex;
+  align-items: center;
+  padding: 0 0.25rem 0 0.75rem;
+  font-size: 0.88rem;
+  font-weight: 600;
 }
 
 .subtitle {
-  font-size: 13px;
+  font-size: 0.92rem;
+  line-height: 1.55;
   color: var(--text-secondary);
+  margin-bottom: 1.75rem;
 }
 
 .step {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 0.9rem;
 }
 
 .input-wrap {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 0.45rem;
 }
 
 .input-wrap label {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-size: 0.85rem;
+  font-weight: 500;
   color: var(--text-secondary);
 }
 
 .minimal-input {
-  width: 100%;
-  padding: 10px 12px;
-  background: var(--bg-color);
-  border: 1px solid var(--surface-border);
-  border-radius: var(--radius-sm);
-  color: var(--text-primary);
-  font-size: 14px;
-  transition: border-color 150ms ease;
+  height: 48px;
+  padding: 0 0.95rem;
+  background: var(--ink-950);
+  border: 1px solid var(--ink-600);
+  color: var(--chalk);
+  font-size: 1rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.minimal-input::placeholder {
+  color: var(--text-muted);
 }
 
 .minimal-input:focus {
-  border-color: var(--accent);
+  border-color: var(--chalk-dim);
+  box-shadow: inset 3px 0 0 var(--signal);
 }
 
 .code-input {
+  height: 64px;
+  font-family: var(--font-display);
+  font-size: 2.4rem;
+  font-weight: 800;
+  letter-spacing: 0.4em;
   text-align: center;
-  font-size: 22px;
-  font-weight: 700;
-  letter-spacing: 8px;
+  padding-left: 1.2rem;
 }
 
 .btn-submit,
 .btn-twa {
-  width: 100%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 11px 16px;
-  background: var(--accent);
-  color: #ffffff;
-  font-size: 13px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  border-radius: var(--radius-sm);
-  transition: background 150ms ease, opacity 150ms ease;
+  gap: 0.55rem;
+  min-height: 50px;
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: #fff;
+  background-image: linear-gradient(90deg, var(--chalk) 0 50%, var(--signal) 50% 100%);
+  background-size: 205% 100%;
+  background-position: 100% 0;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  transition: background-position 0.35s var(--ease-wipe), color 0.25s ease, opacity 0.2s ease;
 }
 
 .btn-submit:hover:not(:disabled),
 .btn-twa:hover:not(:disabled) {
-  background: var(--accent-hover);
+  background-position: 0 0;
+  color: var(--ink-900);
+}
+
+.btn-twa {
+  background-image: linear-gradient(90deg, var(--chalk) 0 50%, #2AABEE 50% 100%);
 }
 
 .btn-submit:disabled,
 .btn-twa:disabled {
-  opacity: 0.5;
+  opacity: 0.4;
   cursor: not-allowed;
 }
 
 .btn-resend {
+  min-height: 44px;
+  font-size: 0.9rem;
+  font-weight: 500;
   color: var(--text-secondary);
-  font-size: 12px;
-  font-weight: 600;
-  padding: 6px;
-  transition: color 150ms ease;
+  box-shadow: inset 0 0 0 1px var(--ink-600);
 }
 
 .btn-resend:hover {
-  color: var(--accent);
+  color: var(--chalk);
+  box-shadow: inset 0 0 0 1px var(--chalk-dim);
 }
 
 .cooldown-text {
+  font-size: 0.85rem;
   text-align: center;
-  font-size: 12px;
   color: var(--text-muted);
 }
 
 .error-msg {
-  font-size: 12.5px;
+  font-size: 0.88rem;
   color: var(--danger);
   background: var(--danger-subtle);
-  border: 1px solid rgba(239, 68, 68, 0.3);
-  border-radius: var(--radius-sm);
-  padding: 8px 10px;
+  box-shadow: inset 3px 0 0 var(--danger);
+  padding: 0.7rem 0.85rem;
 }
 
 .divider {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 0.75rem;
+  font-size: 0.8rem;
   color: var(--text-muted);
-  font-size: 11px;
-  text-transform: uppercase;
 }
 
 .divider::before,
 .divider::after {
-  content: '';
+  content: "";
   flex: 1;
   height: 1px;
   background: var(--surface-border);
 }
 
-.twa-auth-box,
-.twa-notice-box {
+.twa-auth-box {
   display: flex;
   flex-direction: column;
   align-items: center;
-  text-align: center;
-  gap: 10px;
-  padding: 16px;
-  background: var(--bg-color);
-  border: 1px solid var(--surface-border);
-  border-radius: var(--radius-sm);
+  gap: 1rem;
+  padding: 1.5rem 0 0.5rem;
 }
 
-.twa-icon-box {
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius-sm);
-  background: var(--accent-subtle);
-  color: var(--accent);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.twa-text,
-.notice-desc {
-  font-size: 13px;
+.twa-text {
+  font-size: 0.92rem;
   color: var(--text-secondary);
 }
 
+.loader-bars {
+  display: flex;
+  gap: 5px;
+  height: 28px;
+  align-items: flex-end;
+}
+
+.loader-bars i {
+  width: 6px;
+  background: var(--signal);
+  animation: bars 0.9s var(--ease-wipe) infinite;
+}
+
+.loader-bars i:nth-child(2) { animation-delay: 0.15s; }
+.loader-bars i:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes bars {
+  0%, 100% { height: 30%; }
+  50% { height: 100%; }
+}
+
+.twa-notice-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem;
+  background: var(--ink-900);
+  border: 1px solid var(--surface-border);
+}
+
 .user-greeting {
-  font-size: 15px;
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--chalk);
+}
+
+.notice-desc {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
 }
 
 .user-pill {
-  font-size: 12px;
-  color: var(--accent);
-  background: var(--accent-subtle);
-  padding: 3px 8px;
-  border-radius: var(--radius-sm);
+  align-self: flex-start;
+  font-size: 0.82rem;
+  padding: 0.3rem 0.6rem;
+  color: var(--chalk-dim);
+  background: var(--ink-800);
 }
 
-.minimal-spinner {
-  width: 20px;
-  height: 20px;
-  border: 2px solid var(--surface-border);
-  border-top-color: var(--accent);
-  border-radius: 50%;
-  animation: spin 0.7s linear infinite;
-}
+@media (max-width: 480px) {
+  .login-box {
+    padding: 1.5rem 1.25rem 1.75rem 1.5rem;
+  }
 
-@keyframes spin {
-  to { transform: rotate(360deg); }
+  .login-title {
+    font-size: 2.2rem;
+  }
 }
 </style>
